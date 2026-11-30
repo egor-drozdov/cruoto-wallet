@@ -109,7 +109,7 @@
           ],
           "list": [
             "Blockchain nodes and APIs: TON (tonapi.io, toncenter.com), Ethereum-compatible networks (publicnode, 1rpc, llamarpc and network endpoints), TRON (trongrid.io), Bitcoin (mempool.space, blockstream.info).",
-            "Price data: CoinGecko and, as a fallback, CryptoCompare.",
+            "Price data: CoinGecko and, as a fallback, the public market-data mirror of Binance.",
             "Swap quotes: STON.fi. Address risk checks: GoPlus.",
             "Hosting: the app is served by GitHub Pages, which sees ordinary web-server data such as your IP address.",
             "Telegram: when you open the app inside Telegram, Telegram provides its own web-app interface and may share limited technical data such as your language."
@@ -264,7 +264,7 @@
             "TON: tonapi.io, toncenter.com, mainnet.tonhubapi.com",
             "EVM: publicnode.com endpoints, mainnet.base.org, arb1.arbitrum.io, bsc-dataseed.bnbchain.org, polygon-rpc.com, 1rpc.io, eth.llamarpc.com",
             "TRON: api.trongrid.io. Bitcoin: mempool.space, blockstream.info",
-            "Prices: api.coingecko.com, min-api.cryptocompare.com",
+            "Prices: api.coingecko.com, data-api.binance.vision",
             "Swap quotes: api.ston.fi. Address risk: api.gopluslabs.io",
             "Telegram web-app SDK: telegram.org, loaded only inside Telegram"
           ]

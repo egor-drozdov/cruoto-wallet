@@ -10,33 +10,31 @@ export interface MarketCoin {
   cg: string | null;
   symbol: string;
   name: string;
-  /** Symbol understood by the CryptoCompare fallback source. */
-  ccSymbol: string | null;
   color: string;
 }
 
 export const MARKET_COINS: MarketCoin[] = [
-  { cg: 'bitcoin', symbol: 'BTC', name: 'Bitcoin', ccSymbol: 'BTC', color: '#F7931A' },
-  { cg: 'ethereum', symbol: 'ETH', name: 'Ethereum', ccSymbol: 'ETH', color: '#627EEA' },
-  { cg: 'tether', symbol: 'USDT', name: 'Tether', ccSymbol: 'USDT', color: '#26A17B' },
-  { cg: null, symbol: 'CRU', name: 'Cruoto', ccSymbol: null, color: '#C8F03C' },
-  { cg: 'the-open-network', symbol: 'TON', name: 'Toncoin', ccSymbol: 'TON', color: '#0098EA' },
-  { cg: 'usd-coin', symbol: 'USDC', name: 'USD Coin', ccSymbol: 'USDC', color: '#2775CA' },
-  { cg: 'binancecoin', symbol: 'BNB', name: 'BNB', ccSymbol: 'BNB', color: '#F3BA2F' },
-  { cg: 'solana', symbol: 'SOL', name: 'Solana', ccSymbol: 'SOL', color: '#9945FF' },
-  { cg: 'tron', symbol: 'TRX', name: 'TRON', ccSymbol: 'TRX', color: '#EB0029' },
-  { cg: 'polygon-ecosystem-token', symbol: 'POL', name: 'Polygon', ccSymbol: 'POL', color: '#8247E5' },
-  { cg: 'arbitrum', symbol: 'ARB', name: 'Arbitrum', ccSymbol: 'ARB', color: '#28A0F0' },
-  { cg: 'notcoin', symbol: 'NOT', name: 'Notcoin', ccSymbol: 'NOT', color: '#64748B' },
-  { cg: 'wrapped-bitcoin', symbol: 'WBTC', name: 'Wrapped Bitcoin', ccSymbol: 'WBTC', color: '#F7931A' },
-  { cg: 'dogecoin', symbol: 'DOGE', name: 'Dogecoin', ccSymbol: 'DOGE', color: '#C2A633' },
-  { cg: 'ripple', symbol: 'XRP', name: 'XRP', ccSymbol: 'XRP', color: '#23292F' },
-  { cg: 'cardano', symbol: 'ADA', name: 'Cardano', ccSymbol: 'ADA', color: '#0033AD' },
-  { cg: 'chainlink', symbol: 'LINK', name: 'Chainlink', ccSymbol: 'LINK', color: '#2A5ADA' },
-  { cg: 'uniswap', symbol: 'UNI', name: 'Uniswap', ccSymbol: 'UNI', color: '#FF007A' },
-  { cg: 'litecoin', symbol: 'LTC', name: 'Litecoin', ccSymbol: 'LTC', color: '#345D9D' },
-  { cg: 'dai', symbol: 'DAI', name: 'Dai', ccSymbol: 'DAI', color: '#F5AC37' },
-  { cg: 'avalanche-2', symbol: 'AVAX', name: 'Avalanche', ccSymbol: 'AVAX', color: '#E84142' },
+  { cg: 'bitcoin', symbol: 'BTC', name: 'Bitcoin', color: '#F7931A' },
+  { cg: 'ethereum', symbol: 'ETH', name: 'Ethereum', color: '#627EEA' },
+  { cg: 'tether', symbol: 'USDT', name: 'Tether', color: '#26A17B' },
+  { cg: null, symbol: 'CRU', name: 'Cruoto', color: '#C8F03C' },
+  { cg: 'the-open-network', symbol: 'TON', name: 'Toncoin', color: '#0098EA' },
+  { cg: 'usd-coin', symbol: 'USDC', name: 'USD Coin', color: '#2775CA' },
+  { cg: 'binancecoin', symbol: 'BNB', name: 'BNB', color: '#F3BA2F' },
+  { cg: 'solana', symbol: 'SOL', name: 'Solana', color: '#9945FF' },
+  { cg: 'tron', symbol: 'TRX', name: 'TRON', color: '#EB0029' },
+  { cg: 'polygon-ecosystem-token', symbol: 'POL', name: 'Polygon', color: '#8247E5' },
+  { cg: 'arbitrum', symbol: 'ARB', name: 'Arbitrum', color: '#28A0F0' },
+  { cg: 'notcoin', symbol: 'NOT', name: 'Notcoin', color: '#64748B' },
+  { cg: 'wrapped-bitcoin', symbol: 'WBTC', name: 'Wrapped Bitcoin', color: '#F7931A' },
+  { cg: 'dogecoin', symbol: 'DOGE', name: 'Dogecoin', color: '#C2A633' },
+  { cg: 'ripple', symbol: 'XRP', name: 'XRP', color: '#23292F' },
+  { cg: 'cardano', symbol: 'ADA', name: 'Cardano', color: '#0033AD' },
+  { cg: 'chainlink', symbol: 'LINK', name: 'Chainlink', color: '#2A5ADA' },
+  { cg: 'uniswap', symbol: 'UNI', name: 'Uniswap', color: '#FF007A' },
+  { cg: 'litecoin', symbol: 'LTC', name: 'Litecoin', color: '#345D9D' },
+  { cg: 'dai', symbol: 'DAI', name: 'Dai', color: '#F5AC37' },
+  { cg: 'avalanche-2', symbol: 'AVAX', name: 'Avalanche', color: '#E84142' },
 ];
 
 /** First eight coins shown on the Explore screen (BTC, ETH, USDT, CRU first). */
@@ -61,7 +59,7 @@ export interface MarketSnapshot {
   /** Units of each display currency per 1 USD. */
   fx: Record<DisplayCurrency, number>;
   at: number;
-  source: 'coingecko' | 'cryptocompare' | 'cache';
+  source: 'coingecko' | 'binance' | 'cache';
 }
 
 export const FALLBACK_FX: Record<DisplayCurrency, number> = {
@@ -136,51 +134,60 @@ async function fromCoinGecko(): Promise<MarketSnapshot> {
   return { prices, fx, at: Date.now(), source: 'coingecko' };
 }
 
-async function fromCryptoCompare(): Promise<MarketSnapshot> {
-  const bySym = new Map<string, MarketCoin>();
-  for (const c of MARKET_COINS) if (c.cg && c.ccSymbol) bySym.set(c.ccSymbol, c);
-  const fsyms = [...bySym.keys()].join(',');
-  const [full, fiat] = await Promise.all([
-    fetchWithTimeout(
-      `https://min-api.cryptocompare.com/data/pricemultifull?fsyms=${fsyms}&tsyms=USD`,
-      { method: 'GET' },
-      RPC_TIMEOUT_MS
-    ),
-    fetchWithTimeout(
-      `https://min-api.cryptocompare.com/data/price?fsym=USD&tsyms=${FIAT.filter((f) => f !== 'USD').join(',')}`,
-      { method: 'GET' },
-      RPC_TIMEOUT_MS
-    ),
-  ]);
-  if (!full.ok) throw new Error(`CryptoCompare ${full.status}`);
-  const raw = (await full.json()) as {
-    RAW?: Record<string, { USD?: { PRICE?: number; CHANGEPCT24HOUR?: number } }>;
-  };
+/** Binance public market-data mirror (CORS enabled, no key). Prices are in USDT, treated as USD. */
+const BINANCE_PAIRS: Record<string, string> = {
+  bitcoin: 'BTCUSDT',
+  ethereum: 'ETHUSDT',
+  'the-open-network': 'TONUSDT',
+  'usd-coin': 'USDCUSDT',
+  binancecoin: 'BNBUSDT',
+  solana: 'SOLUSDT',
+  tron: 'TRXUSDT',
+  'polygon-ecosystem-token': 'POLUSDT',
+  arbitrum: 'ARBUSDT',
+  notcoin: 'NOTUSDT',
+  dogecoin: 'DOGEUSDT',
+  ripple: 'XRPUSDT',
+  cardano: 'ADAUSDT',
+  chainlink: 'LINKUSDT',
+  uniswap: 'UNIUSDT',
+  litecoin: 'LTCUSDT',
+  'avalanche-2': 'AVAXUSDT',
+};
+
+async function fromBinance(): Promise<MarketSnapshot> {
+  const symbols = encodeURIComponent(JSON.stringify(Object.values(BINANCE_PAIRS)));
+  const res = await fetchWithTimeout(
+    `https://data-api.binance.vision/api/v3/ticker/24hr?symbols=${symbols}`,
+    { method: 'GET' },
+    RPC_TIMEOUT_MS
+  );
+  if (!res.ok) throw new Error(`Binance ${res.status}`);
+  const rows = (await res.json()) as { symbol: string; lastPrice: string; priceChangePercent: string }[];
+  const bySymbol = new Map(rows.map((r) => [r.symbol, r]));
   const prices: Record<string, PriceQuote> = {};
-  for (const [sym, row] of Object.entries(raw.RAW ?? {})) {
-    const coin = bySym.get(sym);
-    const price = row.USD?.PRICE;
-    if (coin?.cg && typeof price === 'number' && price > 0) {
-      prices[coin.cg] = { usd: price, change24h: Number((row.USD?.CHANGEPCT24HOUR ?? 0).toFixed(2)) };
+  for (const [cg, pair] of Object.entries(BINANCE_PAIRS)) {
+    const r = bySymbol.get(pair);
+    const usd = r ? Number(r.lastPrice) : NaN;
+    if (r && Number.isFinite(usd) && usd > 0) {
+      prices[cg] = { usd, change24h: Number(Number(r.priceChangePercent).toFixed(2)) };
     }
   }
-  if (Object.keys(prices).length === 0) throw new Error('CryptoCompare empty');
-  const fx = { ...FALLBACK_FX } as Record<DisplayCurrency, number>;
-  if (fiat.ok) {
-    const f = (await fiat.json()) as Record<string, number>;
-    for (const cur of FIAT) {
-      if (cur !== 'USD' && typeof f[cur] === 'number' && f[cur] > 0) fx[cur] = f[cur];
-    }
-  }
-  return { prices, fx, at: Date.now(), source: 'cryptocompare' };
+  if (Object.keys(prices).length === 0) throw new Error('Binance empty');
+  // Stablecoins and the wrapped BTC are pegged, so they follow their anchor.
+  prices.tether = { usd: 1, change24h: 0 };
+  prices.dai = { usd: 1, change24h: 0 };
+  if (prices.bitcoin) prices['wrapped-bitcoin'] = { ...prices.bitcoin };
+  // Binance has no fiat rates: keep the last known ones.
+  return { prices, fx: { ...(latest?.fx ?? FALLBACK_FX) }, at: Date.now(), source: 'binance' };
 }
 
 /**
  * Loads live prices and fiat rates. CoinGecko is the primary source; when it is rate limited
- * or unreachable CryptoCompare is used. If both fail the last cached snapshot is returned.
+ * or unreachable the Binance public data mirror is used. If both fail the last cached snapshot is returned.
  */
 export async function refreshMarketSnapshot(): Promise<{ snapshot: MarketSnapshot | null; live: boolean }> {
-  for (const source of [fromCoinGecko, fromCryptoCompare]) {
+  for (const source of [fromCoinGecko, fromBinance]) {
     try {
       const snap = await source();
       latest = snap;

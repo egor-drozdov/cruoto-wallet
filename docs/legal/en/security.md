@@ -33,7 +33,7 @@ The browser calls these hosts directly. The list is enforced by the app's Conten
 - TON: tonapi.io, toncenter.com, mainnet.tonhubapi.com
 - EVM: publicnode.com endpoints, mainnet.base.org, arb1.arbitrum.io, bsc-dataseed.bnbchain.org, polygon-rpc.com, 1rpc.io, eth.llamarpc.com
 - TRON: api.trongrid.io. Bitcoin: mempool.space, blockstream.info
-- Prices: api.coingecko.com, min-api.cryptocompare.com
+- Prices: api.coingecko.com, data-api.binance.vision
 - Swap quotes: api.ston.fi. Address risk: api.gopluslabs.io
 - Telegram web-app SDK: telegram.org, loaded only inside Telegram
 

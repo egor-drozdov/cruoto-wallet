@@ -26,7 +26,7 @@ Stored without encryption: settings, language, theme, address book, watch-only l
 To show balances, prices and send transactions, your browser contacts public services directly. These services can see your IP address, your browser type and the public addresses you query. Depending on what you do, this includes:
 
 - Blockchain nodes and APIs: TON (tonapi.io, toncenter.com), Ethereum-compatible networks (publicnode, 1rpc, llamarpc and network endpoints), TRON (trongrid.io), Bitcoin (mempool.space, blockstream.info).
-- Price data: CoinGecko and, as a fallback, CryptoCompare.
+- Price data: CoinGecko and, as a fallback, the public market-data mirror of Binance.
 - Swap quotes: STON.fi. Address risk checks: GoPlus.
 - Hosting: the app is served by GitHub Pages, which sees ordinary web-server data such as your IP address.
 - Telegram: when you open the app inside Telegram, Telegram provides its own web-app interface and may share limited technical data such as your language.

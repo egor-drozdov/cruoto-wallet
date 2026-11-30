@@ -33,7 +33,7 @@
 - TON: tonapi.io, toncenter.com, mainnet.tonhubapi.com
 - EVM: точки publicnode.com, mainnet.base.org, arb1.arbitrum.io, bsc-dataseed.bnbchain.org, polygon-rpc.com, 1rpc.io, eth.llamarpc.com
 - TRON: api.trongrid.io. Bitcoin: mempool.space, blockstream.info
-- Цены: api.coingecko.com, min-api.cryptocompare.com
+- Цены: api.coingecko.com, data-api.binance.vision
 - Котировки обмена: api.ston.fi. Риск адреса: api.gopluslabs.io
 - SDK мини-приложений Telegram: telegram.org, загружается только внутри Telegram
 
