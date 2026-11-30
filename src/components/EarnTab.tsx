@@ -11,12 +11,7 @@ import {
 import { useWallet } from '../context/WalletContext';
 import { EARN_PROTOCOLS, formatCurrency, formatTvl } from '../services/blockchainRpc';
 import { t as tr } from '../i18n';
-
-function getProtocolTile(chain: string, idx: number): { bg: string; fg: string } {
-  if (chain === 'TON') return { bg: 'var(--t2)', fg: '#0098ea' };
-  if (idx % 2 === 0) return { bg: 'var(--t3)', fg: 'var(--ac2)' };
-  return { bg: 'var(--t1)', fg: 'var(--ok)' };
-}
+import { ProtocolIcon } from './ProtocolIcon';
 
 export const EarnTab: React.FC = () => {
   const {
@@ -239,17 +234,11 @@ export const EarnTab: React.FC = () => {
 
       {/* 11 External DeFi Protocol Cards */}
       <div className="space-y-2.5">
-        {filteredProtocols.map((p, idx) => {
-          const tile = getProtocolTile(p.chain, idx);
+        {filteredProtocols.map((p) => {
           return (
             <div key={p.id} className="cru-card p-3.5 space-y-3">
               <div className="flex items-center gap-3">
-                <div
-                  className="w-[46px] h-[46px] rounded-[14px] flex items-center justify-center text-[17px] font-bold shrink-0"
-                  style={{ backgroundColor: tile.bg, color: tile.fg }}
-                >
-                  {p.name.slice(0, 1)}
-                </div>
+                <ProtocolIcon id={p.id} name={p.name} size={46} />
                 <div className="flex-1 min-w-0">
                   <div className="text-[16px] font-semibold truncate">{p.name}</div>
                   <div className="text-[12px] mt-0.5 truncate" style={{ color: 'var(--tx2)' }}>
