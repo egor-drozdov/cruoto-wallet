@@ -1,0 +1,173 @@
+import React, { useEffect, useState } from 'react';
+import { Wallet, ArrowLeftRight, TrendingUp, Gift, ExternalLink } from 'lucide-react';
+import { QRCodeSVG } from 'qrcode.react';
+import { useWallet } from './context/WalletContext';
+import { BRAND_CONFIG } from './config/brand';
+import { t } from './i18n';
+import { Header } from './components/Header';
+import { WalletTab } from './components/WalletTab';
+import { SwapTab } from './components/SwapTab';
+import { EarnTab } from './components/EarnTab';
+import { BonusesTab } from './components/BonusesTab';
+import { LegalShieldModal, OnboardingVaultModal } from './components/LegalShieldModal';
+import { TokenDetailAndPaperModal } from './components/ChartsAndPaperTrading';
+import { SettingsModal } from './components/SettingsModal';
+import { SuperAppModals } from './components/modals';
+import type { ActiveTab } from './types/wallet';
+
+// C13: TrendingUp for Earn, Gift for Bonuses, permanent 11px labels
+const NAV_ITEMS: { id: ActiveTab; labelKey: 'nav.wallet' | 'nav.swap' | 'nav.earn' | 'nav.bonuses'; icon: React.FC<{ className?: string }> }[] = [
+  { id: 'wallet', labelKey: 'nav.wallet', icon: Wallet },
+  { id: 'swap', labelKey: 'nav.swap', icon: ArrowLeftRight },
+  { id: 'earn', labelKey: 'nav.earn', icon: TrendingUp },
+  { id: 'bonuses', labelKey: 'nav.bonuses', icon: Gift },
+];
+
+export const App: React.FC = () => {
+  const { activeTab, setActiveTab, toast } = useWallet();
+  const [swWaiting, setSwWaiting] = useState<ServiceWorker | null>(null);
+
+  useEffect(() => {
+    const onSwUpdate = (e: Event) => {
+      const worker = (e as CustomEvent<{ worker?: ServiceWorker }>).detail?.worker;
+      if (worker) setSwWaiting(worker);
+    };
+    window.addEventListener('cruoto-sw-update', onSwUpdate);
+    return () => window.removeEventListener('cruoto-sw-update', onSwUpdate);
+  }, []);
+
+  const tgBotUrl = `https://t.me/${BRAND_CONFIG.TELEGRAM_BOT_USERNAME}`;
+
+  return (
+    <div
+      className="min-h-screen w-full md:py-6 md:px-4 flex justify-center items-start"
+      style={{
+        backgroundColor: 'var(--desktop-bg)',
+        color: 'var(--tx)',
+        fontFamily: 'var(--ff)',
+      }}
+    >
+      {/* C22: Centered 430px phone column on desktop (>768px) with rounded border & shadow */}
+      <div
+        className="w-full max-w-[430px] min-h-screen md:min-h-[844px] flex flex-col relative md:rounded-[32px] md:shadow-2xl md:border overflow-x-clip"
+        style={{
+          backgroundColor: 'var(--bg)',
+          borderColor: 'var(--bd)',
+        }}
+      >
+        <Header />
+
+        {/* C14: Safe-area aware bottom padding so last element is always fully visible above nav */}
+        <main
+          className="flex-1 w-full px-4 pt-2"
+          style={{ paddingBottom: 'calc(72px + env(safe-area-inset-bottom, 0px) + 24px)' }}
+        >
+          {activeTab === 'wallet' && <WalletTab />}
+          {activeTab === 'swap' && <SwapTab />}
+          {activeTab === 'earn' && <EarnTab />}
+          {activeTab === 'bonuses' && <BonusesTab />}
+        </main>
+
+        {/* C13: Clean Bottom Navigation Bar with permanent 11px labels */}
+        <nav
+          className="fixed md:sticky bottom-0 inset-x-0 z-30 border-t md:rounded-b-[32px]"
+          style={{
+            backgroundColor: 'var(--navbg)',
+            borderColor: 'var(--bd)',
+            paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+          }}
+        >
+          <div className="max-w-[430px] mx-auto h-[72px] px-3 grid grid-cols-4 items-center">
+            {NAV_ITEMS.map((item) => {
+              const active = activeTab === item.id;
+              const label = t(item.labelKey);
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => setActiveTab(item.id)}
+                  aria-label={label}
+                  className="tap flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl"
+                  style={{ color: active ? 'var(--navact)' : 'var(--tx2)' }}
+                >
+                  <item.icon className="w-[22px] h-[22px] stroke-[2]" />
+                  <span className="text-[11px] leading-none font-semibold">{label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </nav>
+      </div>
+
+      {/* C22: Desktop (>1100px) right-side Telegram Mini App hint & local QR (zero external trackers) */}
+      <aside className="hidden min-[1100px]:flex flex-col gap-3 w-[230px] ml-8 sticky top-8">
+        <div
+          className="p-5 rounded-[24px] border shadow-sm space-y-3 text-center"
+          style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--bd)' }}
+        >
+          <div className="flex items-center justify-center gap-2 font-bold text-[15px]">
+            <span
+              className="w-7 h-7 rounded-full flex items-center justify-center text-[13px] font-bold"
+              style={{ backgroundColor: 'var(--ac)', color: 'var(--acfg)' }}
+            >
+              C
+            </span>
+            <span>Cruoto Wallet</span>
+          </div>
+          <p className="text-[12px] leading-[17px]" style={{ color: 'var(--tx2)' }}>
+            {t('desktop.bestInTelegram')}
+          </p>
+          <div className="p-3 rounded-[16px] bg-white inline-flex mx-auto">
+            <QRCodeSVG value={tgBotUrl} size={136} />
+          </div>
+          <a
+            href={tgBotUrl}
+            target="_blank"
+            rel="noreferrer"
+            className="tap w-full h-10 cru-btn-primary text-[13px] inline-flex items-center justify-center gap-1.5"
+          >
+            {t('desktop.openInTelegram')} <ExternalLink className="w-3.5 h-3.5" />
+          </a>
+        </div>
+      </aside>
+
+      {/* Modals & Legal Shield */}
+      <LegalShieldModal />
+      <OnboardingVaultModal />
+      <TokenDetailAndPaperModal />
+      <SettingsModal />
+      <SuperAppModals />
+
+      {/* Service Worker Update Toast (A2) */}
+      {swWaiting && (
+        <div
+          className="fixed top-4 left-1/2 -translate-x-1/2 z-[70] w-[90%] max-w-[380px] px-4 py-3 rounded-2xl text-[13px] font-semibold shadow-2xl flex items-center justify-between gap-3 sheetin"
+          style={{ backgroundColor: 'var(--tx)', color: 'var(--bg)' }}
+        >
+          <span>{t('sw.newVersion')}</span>
+          <button
+            onClick={() => swWaiting.postMessage({ type: 'SKIP_WAITING' })}
+            className="tap px-3 py-1.5 rounded-xl text-[12px] font-bold shrink-0"
+            style={{ backgroundColor: 'var(--ac)', color: 'var(--acfg)' }}
+          >
+            {t('sw.reload')}
+          </button>
+        </div>
+      )}
+
+      {/* Top Toast Notification */}
+      {toast && (
+        <div
+          className="fixed top-16 left-1/2 -translate-x-1/2 z-[60] w-[90%] max-w-[380px] px-4 py-3 rounded-2xl text-[13px] font-semibold shadow-2xl text-center sheetin"
+          style={{
+            backgroundColor: 'var(--tx)',
+            color: 'var(--bg)',
+          }}
+        >
+          {toast}
+        </div>
+      )}
+    </div>
+  );
+};
+
+export default App;

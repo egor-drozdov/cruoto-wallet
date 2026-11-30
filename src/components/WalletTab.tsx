@@ -1,0 +1,713 @@
+import React, { useState } from 'react';
+import {
+  ArrowUpRight,
+  ArrowDownLeft,
+  ArrowLeftRight,
+  Grid2x2,
+  Star,
+  Gift,
+  Users,
+  Layers,
+  Sparkles,
+  Smartphone,
+  Plus,
+  AlertTriangle,
+  RefreshCw,
+  ChevronDown,
+  ChevronUp,
+  CheckCircle2,
+  Lock,
+  Binoculars,
+  PackageOpen,
+  Clock,
+} from 'lucide-react';
+import { useWallet } from '../context/WalletContext';
+import { BRAND_CONFIG } from '../config/brand';
+import { formatCurrency } from '../services/blockchainRpc';
+import { formatChangePct } from '../utils/format';
+import { t as tr } from '../i18n';
+
+function getTokenTileStyle(symbol: string, verified: boolean): { bg: string; fg: string; glyph: string } {
+  if (!verified) return { bg: 'color-mix(in srgb, var(--bad) 16%, transparent)', fg: 'var(--bad)', glyph: '?' };
+  const s = symbol.toUpperCase();
+  if (s === 'TON') return { bg: 'var(--t2)', fg: '#0098ea', glyph: 'T' };
+  if (s === 'USDT' || s === 'USDC') return { bg: 'var(--t2)', fg: '#1aa37a', glyph: '$' };
+  if (s === 'ETH') return { bg: 'var(--t3)', fg: 'var(--ac2)', glyph: 'E' };
+  if (s === 'CRU') return { bg: 'var(--ac)', fg: 'var(--acfg)', glyph: 'C' };
+  return { bg: 'var(--t1)', fg: 'var(--ok)', glyph: s.slice(0, 1) };
+}
+
+export const WalletTab: React.FC = () => {
+  const {
+    hasVault,
+    isUnlocked,
+    activeWatchOnly,
+    watchOnlyAccounts,
+    addWatchOnly,
+    selectWatchOnly,
+    tokens,
+    nfts,
+    txs,
+    gasStatus,
+    totalPortfolioUsd,
+    currency,
+    privacyMode,
+    feeTier,
+    questCruBalance,
+    isRefreshing,
+    pricesStale,
+    networkUnavailable,
+    weakPinWarning,
+    dismissWeakPinWarning,
+    refreshLiveData,
+    openModal,
+    setActiveTab,
+    setSelectedToken,
+    setSelectedTx,
+    claimQuest,
+    addCustomToken,
+    showToast,
+  } = useWallet();
+
+  const [view, setView] = useState<'tokens' | 'nfts' | 'whales'>('tokens');
+  const [showMoreTools, setShowMoreTools] = useState(false);
+  const [showCustomImport, setShowCustomImport] = useState(false);
+  const [whaleLabel, setWhaleLabel] = useState('');
+  const [whaleAddr, setWhaleAddr] = useState('');
+  const [customContract, setCustomContract] = useState('');
+
+  const handleInstallShortcut = () => {
+    const tg = (window as unknown as { Telegram?: { WebApp?: { addToHomeScreen?: () => void } } }).Telegram?.WebApp;
+    if (tg?.addToHomeScreen) tg.addToHomeScreen();
+    claimQuest('home-screen');
+  };
+
+  // === EXPLORE MODE (s-Explore) when no local vault exists yet ===
+  if (!hasVault) {
+    return (
+      <div className="space-y-5 pt-2">
+        <div>
+          <div className="text-[14px] font-medium" style={{ color: 'var(--tx2)' }}>
+            {tr('wallet.market')}
+          </div>
+          <h1 className="text-[32px] leading-[38px] font-bold tracking-[-0.02em] mt-1">
+            {tr('wallet.exploreHeadline1')}
+            <br />
+            {tr('wallet.exploreHeadline2')}
+          </h1>
+        </div>
+
+        {/* Live Indicative Market List (tap any token for Charts & Paper Trading) */}
+        <div className="space-y-3">
+          {tokens
+            .filter((t) => t.priceUsd > 0)
+            .slice(0, 5)
+            .map((t) => {
+              const tile = getTokenTileStyle(t.symbol, t.verified);
+              const ch = formatChangePct(t.change24h);
+              return (
+                <button
+                  key={t.id}
+                  onClick={() => {
+                    setSelectedToken(t);
+                    openModal('token-detail', false);
+                  }}
+                  className="tap w-full cru-card p-3 flex items-center gap-3 text-left"
+                >
+                  <div
+                    className="w-[46px] h-[46px] rounded-[14px] flex items-center justify-center text-[17px] font-bold shrink-0"
+                    style={{ backgroundColor: tile.bg, color: tile.fg }}
+                  >
+                    {tile.glyph}
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="text-[16px] font-semibold truncate">{t.name}</div>
+                    <div className="text-[12px] mt-0.5" style={{ color: 'var(--tx2)' }}>
+                      Indicative Spot Rate · {t.chain}
+                    </div>
+                  </div>
+                  <div className="text-right tabular-nums">
+                    <div className="text-[16px] font-semibold">
+                      {formatCurrency(t.priceUsd, currency)}
+                    </div>
+                    <div className="text-[13px] mt-0.5 font-medium" style={{ color: ch.color }}>
+                      {ch.text}
+                    </div>
+                  </div>
+                </button>
+              );
+            })}
+        </div>
+
+        {/* Lime Onboarding Hero Banner (matches s-Explore + B7) */}
+        <div
+          className="p-5 rounded-[18px] space-y-4"
+          style={{ backgroundColor: 'var(--ac)', color: 'var(--acfg)' }}
+        >
+          <div className="space-y-2">
+            <div className="text-[20px] leading-[26px] font-bold">
+              {tr('wallet.ctaTitle')}
+            </div>
+            <div
+              className="inline-flex text-[12px] font-bold px-2.5 py-1 rounded-full"
+              style={{ backgroundColor: 'rgba(0,0,0,0.12)' }}
+            >
+              {BRAND_CONFIG.IS_CRU_DEPLOYED
+                ? tr('wallet.ctaRewardLive')
+                : tr('wallet.ctaRewardPreLaunch')}
+            </div>
+          </div>
+          <button
+            onClick={() => openModal('onboarding', true)}
+            className="tap w-full h-[52px] rounded-[16px] text-[16px] font-semibold flex items-center justify-center"
+            style={{ backgroundColor: 'var(--cta-dark-bg)', color: 'var(--cta-dark-fg)' }}
+          >
+            {tr('wallet.getStarted')}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  // Weighted 24h portfolio change
+  const delta24hUsd = tokens.reduce(
+    (sum, t) => sum + t.balance * t.priceUsd * (t.change24h / 100),
+    0
+  );
+  const delta24hPct = totalPortfolioUsd > 0 ? (delta24hUsd / totalPortfolioUsd) * 100 : 0;
+  const gasLabel =
+    gasStatus.level === 'low' ? 'Gas Low' : gasStatus.level === 'normal' ? 'Gas Normal' : 'Gas High';
+
+  return (
+    <div className="space-y-5">
+      {/* Locked Vault Prompt Banner */}
+      {hasVault && !isUnlocked && (
+        <button
+          onClick={() => openModal('onboarding', true)}
+          className="tap w-full p-4 rounded-[18px] flex items-center justify-between gap-3 text-left"
+          style={{ backgroundColor: 'var(--ac)', color: 'var(--acfg)' }}
+        >
+          <div className="flex items-center gap-3">
+            <div
+              className="w-10 h-10 rounded-[12px] flex items-center justify-center shrink-0"
+              style={{ backgroundColor: 'rgba(0,0,0,0.12)' }}
+            >
+              <Lock className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="text-[14px] font-bold">Vault Locked</div>
+              <div className="text-[12px] opacity-80">Tap to enter PIN &amp; sign transactions</div>
+            </div>
+          </div>
+          <span
+            className="px-3 py-1.5 rounded-xl text-[12px] font-bold shrink-0"
+            style={{ backgroundColor: 'var(--cta-dark-bg)', color: 'var(--cta-dark-fg)' }}
+          >
+            Unlock
+          </span>
+        </button>
+      )}
+
+      {/* Soft Weak-PIN Strengthening Prompt (A1) */}
+      {isUnlocked && weakPinWarning && (
+        <div
+          className="p-3.5 rounded-[18px] flex items-start justify-between gap-3"
+          style={{
+            backgroundColor: 'color-mix(in srgb, var(--warn) 13%, var(--surf))',
+            border: '1px solid color-mix(in srgb, var(--warn) 38%, transparent)',
+          }}
+        >
+          <div className="space-y-1">
+            <div className="text-[13px] font-bold">Consider strengthening your PIN</div>
+            <div className="text-[12px]" style={{ color: 'var(--tx2)' }}>
+              A password (8+ chars) or 8+ digit PIN protects better against offline brute-force.
+            </div>
+            <div className="flex gap-2 pt-1">
+              <button
+                onClick={() => openModal('settings')}
+                className="tap px-3 py-1 rounded-lg text-[12px] font-bold"
+                style={{ backgroundColor: 'var(--ac)', color: 'var(--acfg)' }}
+              >
+                Update in Settings
+              </button>
+              <button
+                onClick={dismissWeakPinWarning}
+                className="tap px-2.5 py-1 rounded-lg text-[12px] font-semibold"
+                style={{ color: 'var(--tx2)' }}
+              >
+                Later
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Centered Portfolio Hero (matches s-Wallet) */}
+      <div className="text-center pt-2">
+        <div className="text-[14px] font-medium flex items-center justify-center gap-1.5" style={{ color: 'var(--tx2)' }}>
+          <span>{activeWatchOnly ? `Watch-Only · ${activeWatchOnly.label}` : 'Total Balance'}</span>
+          {(pricesStale || networkUnavailable) && (
+            <span
+              className="text-[11px] font-semibold px-2 py-0.5 rounded-md"
+              style={{
+                backgroundColor: 'color-mix(in srgb, var(--warn) 15%, transparent)',
+                color: 'var(--warn)',
+              }}
+            >
+              {networkUnavailable ? 'Network unavailable · last known' : 'Prices stale · last known'}
+            </span>
+          )}
+        </div>
+        <div className="text-[42px] leading-[1.1] font-bold tracking-[-0.02em] mt-1">
+          {formatCurrency(totalPortfolioUsd, currency, privacyMode)}
+        </div>
+        <div className="text-[13px] font-semibold mt-1.5 flex items-center justify-center gap-1.5 tabular-nums">
+          {(() => {
+            const ch = formatChangePct(delta24hPct);
+            return (
+              <>
+                <span style={{ color: ch.tone === 'neutral' ? 'var(--tx2)' : 'var(--ac2)' }}>
+                  {ch.tone === 'neutral'
+                    ? formatCurrency(0, currency, privacyMode)
+                    : `${delta24hUsd >= 0 ? '+' : ''}${formatCurrency(delta24hUsd, currency, privacyMode)}`}
+                </span>
+                <span style={{ color: ch.color }}>{ch.text}</span>
+              </>
+            );
+          })()}
+        </div>
+        <button
+          onClick={() => refreshLiveData()}
+          className="tap inline-flex items-center gap-1.5 text-[12px] font-medium mt-2 px-3 py-1 rounded-full"
+          style={{ color: 'var(--tx2)', backgroundColor: 'var(--surf)' }}
+        >
+          <span>
+            Live On-Chain · {gasLabel} · {feeTier.label} {feeTier.swapFeePct.toFixed(2)}%
+          </span>
+          <RefreshCw className={`w-3 h-3 ${isRefreshing ? 'animate-spin' : ''}`} />
+        </button>
+      </div>
+
+      {/* Stale Prices Warning Banner (matches s-Wallet-Loading) */}
+      {pricesStale && (
+        <div
+          className="flex items-start gap-3 p-3.5 rounded-[18px]"
+          style={{
+            backgroundColor: 'color-mix(in srgb, var(--warn) 13%, var(--surf))',
+            border: '1px solid color-mix(in srgb, var(--warn) 38%, transparent)',
+          }}
+        >
+          <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" style={{ color: 'var(--warn)' }} />
+          <div>
+            <div className="text-[14px] font-semibold">Prices stale</div>
+            <div className="text-[12px] mt-0.5" style={{ color: 'var(--tx2)' }}>
+              Showing last known values. Reconnecting to price feeds…
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 4 Signature Lime Squircle Action Tiles (Send / Receive / Swap / Tools) */}
+      <div className="grid grid-cols-4 gap-2.5">
+        {[
+          { label: tr('wallet.send'), icon: ArrowUpRight, action: () => openModal('send', true) },
+          { label: tr('wallet.receive'), icon: ArrowDownLeft, action: () => openModal('receive', false) },
+          { label: tr('wallet.swap'), icon: ArrowLeftRight, action: () => setActiveTab('swap') },
+          {
+            label: showMoreTools ? tr('wallet.less') : tr('wallet.tools'),
+            icon: Grid2x2,
+            action: () => setShowMoreTools((v) => !v),
+          },
+        ].map((item) => (
+          <button
+            key={item.label}
+            onClick={item.action}
+            className="tap flex flex-col items-center gap-2 text-[12px] font-medium"
+            style={{ color: 'var(--tx2)' }}
+          >
+            <span
+              className="w-[58px] h-[58px] rounded-[18px] flex items-center justify-center"
+              style={{ backgroundColor: 'var(--ac)', color: 'var(--acfg)' }}
+            >
+              <item.icon className="w-6 h-6 stroke-[2.1]" />
+            </span>
+            <span>{item.label}</span>
+          </button>
+        ))}
+      </div>
+
+      {/* Collapsible Tools Grid (matches s-Wallet-Tools) */}
+      {showMoreTools && (
+        <div className="grid grid-cols-2 gap-2.5 sheetin">
+          {[
+            { label: 'Fragment / TG Stars', icon: Star, bg: 'var(--t1)', fg: 'var(--ok)', action: () => openModal('fragment', true) },
+            { label: 'Gift Check', icon: Gift, bg: 'var(--t3)', fg: 'var(--ac2)', action: () => openModal('gift', true) },
+            { label: 'Split Bill', icon: Users, bg: 'var(--t2)', fg: '#1aa37a', action: () => openModal('split', true) },
+            { label: 'Multi-Send', icon: Layers, bg: 'var(--t3)', fg: 'var(--ac2)', action: () => openModal('multisender', true) },
+            { label: 'Dust to $CRU', icon: Sparkles, bg: 'var(--t1)', fg: 'var(--ok)', action: () => setActiveTab('swap') },
+            { label: 'Add to Home +50', icon: Smartphone, bg: 'var(--t2)', fg: '#0098ea', action: handleInstallShortcut },
+          ].map((tool) => (
+            <button
+              key={tool.label}
+              onClick={tool.action}
+              className="tap cru-card p-3 flex items-center gap-2.5 text-left"
+            >
+              <span
+                className="w-9 h-9 rounded-[12px] flex items-center justify-center shrink-0"
+                style={{ backgroundColor: tool.bg, color: tool.fg }}
+              >
+                <tool.icon className="w-4 h-4 stroke-[2]" />
+              </span>
+              <span className="text-[13px] font-semibold leading-tight">{tool.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Clean Underline Tabs (Tokens / NFTs & Gifts / Whales) */}
+      <div className="flex gap-6 border-b" style={{ borderColor: 'var(--bd)' }}>
+        {(
+          [
+            ['tokens', tr('wallet.tabTokens')],
+            ['nfts', tr('wallet.tabNfts')],
+            ['whales', tr('wallet.tabWhales')],
+          ] as const
+        ).map(([k, lbl]) => {
+          const active = view === k;
+          return (
+            <button
+              key={k}
+              onClick={() => setView(k)}
+              className="pb-2.5 text-[15px] transition"
+              style={{
+                fontWeight: active ? 700 : 500,
+                color: active ? 'var(--tx)' : 'var(--tx2)',
+                borderBottom: active ? '2px solid var(--ac)' : '2px solid transparent',
+                marginBottom: '-1px',
+              }}
+            >
+              {lbl}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* === TOKENS LIST === */}
+      {view === 'tokens' && (
+        <div className="space-y-2.5">
+          {isRefreshing && tokens.length === 0 ? (
+            <>
+              {[1, 2, 3].map((i) => (
+                <div key={i} className="h-[70px] rounded-[18px] sk" />
+              ))}
+            </>
+          ) : (
+            tokens.map((t) => {
+              const valUsd = t.balance * t.priceUsd;
+              const tile = getTokenTileStyle(t.symbol, t.verified);
+              const ch = formatChangePct(t.change24h);
+              return (
+                <button
+                  key={t.id}
+                  onClick={() => {
+                    setSelectedToken(t);
+                    openModal('token-detail', false);
+                  }}
+                  className="tap w-full cru-card p-3 flex items-center gap-3 text-left"
+                >
+                  <div
+                    className="w-[46px] h-[46px] rounded-[14px] flex items-center justify-center text-[17px] font-bold shrink-0"
+                    style={{ backgroundColor: tile.bg, color: tile.fg }}
+                  >
+                    {tile.glyph}
+                  </div>
+
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-1.5">
+                      <span className="text-[16px] font-semibold truncate">
+                        {t.symbol === 'CRU' ? '$CRU' : t.symbol}
+                      </span>
+                      {t.verified ? (
+                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--ok)' }} />
+                      ) : (
+                        <span
+                          className="text-[10px] font-bold px-1.5 py-0.5 rounded-md"
+                          style={{
+                            color: 'var(--bad)',
+                            backgroundColor: 'color-mix(in srgb, var(--bad) 15%, transparent)',
+                          }}
+                        >
+                          FAKE
+                        </span>
+                      )}
+                      {t.symbol === 'CRU' && questCruBalance > 0 && (
+                        <span
+                          className="text-[10px] font-bold px-1.5 py-0.5 rounded-md"
+                          style={{ backgroundColor: 'var(--t1)', color: 'var(--ok)' }}
+                        >
+                          +{questCruBalance} quest
+                        </span>
+                      )}
+                    </div>
+                    <div className="text-[13px] mt-0.5 truncate tabular-nums" style={{ color: 'var(--tx2)' }}>
+                      {privacyMode
+                        ? '•••'
+                        : `${t.balance.toFixed(t.balance > 0 ? 4 : 2)} ${t.symbol}`}{' '}
+                      · {t.chain}
+                    </div>
+                  </div>
+
+                  <div className="text-right shrink-0 tabular-nums">
+                    <div className="text-[15px] font-semibold">
+                      {t.symbol === 'CRU' && t.priceUsd === 0
+                        ? 'Pre-Launch'
+                        : formatCurrency(valUsd, currency, privacyMode)}
+                    </div>
+                    {t.priceUsd > 0 && (
+                      <div className="text-[13px] mt-0.5 font-medium" style={{ color: ch.color }}>
+                        {ch.text}
+                      </div>
+                    )}
+                  </div>
+                </button>
+              );
+            })
+          )}
+
+          {/* Custom Token / Copycat Siren */}
+          <div className="cru-card px-4 py-3">
+            <button
+              onClick={() => setShowCustomImport((v) => !v)}
+              className="w-full flex items-center justify-between text-[13px] font-semibold"
+              style={{ color: 'var(--tx2)' }}
+            >
+              <span className="flex items-center gap-2">
+                <Plus className="w-4 h-4" /> Import Custom Token (Copycat Siren)
+              </span>
+              {showCustomImport ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
+            </button>
+            {showCustomImport && (
+              <div className="flex gap-2 mt-3">
+                <input
+                  value={customContract}
+                  onChange={(e) => setCustomContract(e.target.value)}
+                  placeholder="Contract address (0x... or EQ...)"
+                  className="flex-1 cru-input px-3 h-10 text-[12px] font-mono"
+                />
+                <button
+                  onClick={() => {
+                    if (!customContract.trim()) return;
+                    addCustomToken({
+                      id: `custom-${Date.now()}`,
+                      symbol: 'USDT*',
+                      name: 'Unverified Custom Token',
+                      chain: customContract.startsWith('0x') ? 'BASE' : 'TON',
+                      contractAddress: customContract.trim(),
+                      decimals: 6,
+                      balance: 0,
+                      priceUsd: 0,
+                      change24h: 0,
+                      verified: false,
+                      isFakeCopycat: true,
+                      logoColor: '#c43737',
+                    });
+                    setCustomContract('');
+                    showToast('FAKE COPYCAT TOKEN CONTRACT siren flagged!');
+                  }}
+                  className="tap cru-btn-primary px-4 h-10 text-[13px]"
+                >
+                  Add
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* === NFTs & TELEGRAM GIFTS (matches s-Empty-States) === */}
+      {view === 'nfts' &&
+        (nfts.length === 0 ? (
+          <div className="cru-card p-6 text-center space-y-2">
+            <div
+              className="w-12 h-12 mx-auto rounded-[14px] flex items-center justify-center"
+              style={{ backgroundColor: 'var(--elev)', color: 'var(--tx2)' }}
+            >
+              <PackageOpen className="w-6 h-6" />
+            </div>
+            <div className="text-[16px] font-semibold">No NFTs or gifts yet</div>
+            <div className="text-[13px]" style={{ color: 'var(--tx2)' }}>
+              Gifts you receive in Telegram will appear here.
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-3">
+            {nfts.map((n) => (
+              <div key={n.id} className="cru-card p-3.5 space-y-2">
+                <div
+                  className="h-24 rounded-[14px] flex items-center justify-center text-4xl"
+                  style={{ backgroundColor: 'var(--t3)' }}
+                >
+                  {n.emoji}
+                </div>
+                <div className="text-[14px] font-semibold truncate">{n.name}</div>
+                <div className="flex items-center justify-between text-[12px]" style={{ color: 'var(--tx2)' }}>
+                  <span>{n.collection}</span>
+                  <span className="font-semibold" style={{ color: 'var(--ok)' }}>
+                    ~${n.floorPriceUsd}
+                  </span>
+                </div>
+              </div>
+            ))}
+          </div>
+        ))}
+
+      {/* === WHALES (matches s-Empty-States) === */}
+      {view === 'whales' && (
+        <div className="space-y-3">
+          {activeWatchOnly && (
+            <button
+              onClick={() => selectWatchOnly(null)}
+              className="tap w-full h-11 rounded-[14px] text-[13px] font-semibold"
+              style={{ backgroundColor: 'var(--t3)', color: 'var(--ac2)' }}
+            >
+              ← Return to My Personal Wallet
+            </button>
+          )}
+
+          {watchOnlyAccounts.length === 0 ? (
+            <div className="cru-card p-6 text-center space-y-2">
+              <div
+                className="w-12 h-12 mx-auto rounded-[14px] flex items-center justify-center"
+                style={{ backgroundColor: 'var(--elev)', color: 'var(--tx2)' }}
+              >
+                <Binoculars className="w-6 h-6" />
+              </div>
+              <div className="text-[16px] font-semibold">No whales tracked</div>
+              <div className="text-[13px]" style={{ color: 'var(--tx2)' }}>
+                Add a wallet address to follow it in watch-only mode.
+              </div>
+            </div>
+          ) : (
+            watchOnlyAccounts.map((w) => (
+              <button
+                key={w.id}
+                onClick={() => selectWatchOnly(w.id)}
+                className="tap w-full cru-card p-3.5 flex items-center justify-between text-left"
+                style={
+                  activeWatchOnly?.id === w.id
+                    ? { boxShadow: 'inset 0 0 0 1.5px var(--ac2)' }
+                    : undefined
+                }
+              >
+                <div>
+                  <div className="text-[15px] font-semibold">{w.label}</div>
+                  <div className="text-[12px] font-mono mt-0.5" style={{ color: 'var(--tx2)' }}>
+                    {w.address.slice(0, 10)}...{w.address.slice(-6)} · {w.chain}
+                  </div>
+                </div>
+                <div className="text-[14px] font-bold" style={{ color: 'var(--ac2)' }}>
+                  {formatCurrency(w.cachedUsdValue, currency)}
+                </div>
+              </button>
+            ))
+          )}
+
+          <div className="cru-card p-4 space-y-2.5">
+            <div className="text-[14px] font-semibold">Add address to watch</div>
+            <input
+              value={whaleLabel}
+              onChange={(e) => setWhaleLabel(e.target.value)}
+              placeholder="Label (e.g. TON Whale)"
+              className="w-full cru-input px-3 h-11 text-[13px]"
+            />
+            <div className="flex gap-2">
+              <input
+                value={whaleAddr}
+                onChange={(e) => setWhaleAddr(e.target.value)}
+                placeholder="TON or EVM address"
+                className="flex-1 cru-input px-3 h-11 text-[13px] font-mono"
+              />
+              <button
+                onClick={() => {
+                  if (!whaleAddr.trim()) return;
+                  addWatchOnly({
+                    label: whaleLabel.trim() || 'Tracked Whale',
+                    address: whaleAddr.trim(),
+                    chain: whaleAddr.startsWith('0x') ? 'EVM' : 'TON',
+                    cachedUsdValue: 0,
+                  });
+                  setWhaleLabel('');
+                  setWhaleAddr('');
+                  showToast('Added to Watch-Only Whale Watcher.');
+                }}
+                className="tap cru-btn-primary px-4 h-11 text-[13px]"
+              >
+                Track
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* === RECENT ACTIVITY === */}
+      <div className="space-y-2.5 pt-1">
+        <div className="flex items-center justify-between px-1">
+          <span className="text-[14px] font-semibold">Recent Activity</span>
+          {txs.length > 0 && (
+            <span className="text-[12px] font-medium" style={{ color: 'var(--tx2)' }}>
+              {txs.length} tx
+            </span>
+          )}
+        </div>
+
+        {txs.length === 0 ? (
+          <div className="cru-card p-5 flex items-center gap-3.5">
+            <div
+              className="w-11 h-11 rounded-[14px] flex items-center justify-center shrink-0"
+              style={{ backgroundColor: 'var(--elev)', color: 'var(--tx2)' }}
+            >
+              <Clock className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="text-[14px] font-semibold">No activity yet</div>
+              <div className="text-[12px] mt-0.5" style={{ color: 'var(--tx2)' }}>
+                Your confirmed and pending transactions show up here.
+              </div>
+            </div>
+          </div>
+        ) : (
+          txs.slice(0, 6).map((tx) => (
+            <button
+              key={tx.id}
+              onClick={() => {
+                setSelectedTx(tx);
+                openModal('explorer', false);
+              }}
+              className="tap w-full cru-card p-3.5 flex items-center justify-between text-left"
+            >
+              <div>
+                <div className="text-[14px] font-semibold uppercase">
+                  {tx.type} · {tx.symbol}
+                </div>
+                <div className="text-[12px] mt-0.5" style={{ color: 'var(--tx2)' }}>
+                  {tx.chain} · {new Date(tx.timestamp).toLocaleTimeString()}
+                </div>
+              </div>
+              <div className="text-right">
+                <div className="text-[14px] font-semibold">
+                  {tx.amount} {tx.symbol}
+                </div>
+                <div
+                  className="text-[11px] font-semibold uppercase mt-0.5"
+                  style={{ color: tx.status === 'confirmed' ? 'var(--ok)' : 'var(--warn)' }}
+                >
+                  {tx.status}
+                </div>
+              </div>
+            </button>
+          ))
+        )}
+      </div>
+    </div>
+  );
+};

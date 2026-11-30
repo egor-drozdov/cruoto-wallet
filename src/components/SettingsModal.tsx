@@ -1,0 +1,565 @@
+import React, { useState } from 'react';
+import {
+  X,
+  ShieldCheck,
+  Download,
+  Copy,
+  Activity,
+  Volume2,
+  VolumeX,
+  Code2,
+  ShieldAlert,
+  RotateCcw,
+  ExternalLink,
+  Sun,
+  Moon,
+  Sparkles,
+  FileText,
+  Eye,
+  EyeOff,
+  KeyRound,
+  AlertTriangle,
+} from 'lucide-react';
+import { useWallet } from '../context/WalletContext';
+import { BRAND_CONFIG } from '../config/brand';
+import { CURRENCY_RATES } from '../services/blockchainRpc';
+import { evaluateSecretStrength, exportCruotoKeyfile, PBKDF2_ITERATIONS } from '../services/cryptoCore';
+import { AVAILABLE_LOCALES, t as tr } from '../i18n';
+import type { DisplayCurrency, ThemeMode } from '../types/wallet';
+
+const CURRENCIES: DisplayCurrency[] = ['USD', 'EUR', 'KZT', 'TRY', 'GBP'];
+const THEMES: { id: ThemeMode; label: string; vip?: boolean }[] = [
+  { id: 'light', label: 'Light' },
+  { id: 'dark', label: 'Dark' },
+  { id: 'auto', label: 'Auto' },
+  { id: 'vip-gold', label: 'VIP Gold', vip: true },
+  { id: 'vip-neon', label: 'Cyber Neon', vip: true },
+];
+
+const MIT_LICENSE_TEXT = `MIT License
+
+Copyright (c) 2026 Cruoto Wallet Open-Source Contributors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the "Software"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.`;
+
+export const SettingsModal: React.FC = () => {
+  const {
+    activeModal,
+    closeModal,
+    rpcHealth,
+    activeAccount,
+    isUnlocked,
+    isDecoySession,
+    exportMnemonicForBackup,
+    changeVaultPin,
+    clearAllData,
+    soundEnabled,
+    setSoundEnabled,
+    theme,
+    setTheme,
+    locale,
+    setLocale,
+    currency,
+    setCurrency,
+    privacyMode,
+    togglePrivacyMode,
+    showToast,
+  } = useWallet();
+
+  const [backupPass, setBackupPass] = useState('');
+  const [showLicense, setShowLicense] = useState(false);
+
+  // A1: Strengthen PIN/Password
+  const [newSecret, setNewSecret] = useState('');
+  const [updatingPin, setUpdatingPin] = useState(false);
+
+  // A3: Clear all data confirmation bottom sheet
+  const [showClearConfirm, setShowClearConfirm] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
+
+  if (activeModal !== 'settings') return null;
+
+  const healthyNodes = rpcHealth.filter((r) => r.healthy && r.latencyMs > 0);
+  const avgLatency =
+    healthyNodes.length > 0
+      ? Math.round(healthyNodes.reduce((s, r) => s + r.latencyMs, 0) / healthyNodes.length)
+      : null;
+
+  const newSecretStrength = evaluateSecretStrength(newSecret, /^\d+$/.test(newSecret) ? 'pin' : 'password');
+
+  const copyFounderConfig = () => {
+    const ton = activeAccount?.tonAddress ?? 'REPLACE_WITH_YOUR_TON_W5_ADDRESS';
+    const evm = activeAccount?.evmAddress ?? 'REPLACE_WITH_YOUR_EVM_ADDRESS';
+    const snippet = `VITE_FEE_RECIPIENT_TON=${ton}\nVITE_FEE_RECIPIENT_EVM=${evm}`;
+    navigator.clipboard.writeText(snippet);
+    showToast('Copied your wallet addresses as .env Fee Config.');
+  };
+
+  const handleExportKeyfile = async () => {
+    const mnemonic = exportMnemonicForBackup();
+    if (!mnemonic) {
+      showToast('Unlock your wallet first to export an encrypted .cruoto keyfile.');
+      return;
+    }
+    if (backupPass.length < 6) {
+      showToast('Use a backup password of at least 6 characters.');
+      return;
+    }
+    const json = await exportCruotoKeyfile(mnemonic, backupPass);
+    const blob = new Blob([json], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `cruoto-backup-${new Date().toISOString().slice(0, 10)}.cruoto`;
+    a.click();
+    URL.revokeObjectURL(url);
+    setBackupPass('');
+    showToast('Encrypted .cruoto backup downloaded.');
+  };
+
+  const handleUpdateSecret = async () => {
+    if (newSecret.length < 8) {
+      showToast('Use at least 8 characters (or 8+ digits).');
+      return;
+    }
+    setUpdatingPin(true);
+    const ok = await changeVaultPin(newSecret);
+    setUpdatingPin(false);
+    if (ok) setNewSecret('');
+  };
+
+  return (
+    <div
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4"
+      style={{ backgroundColor: 'var(--scrim)' }}
+      onClick={closeModal}
+    >
+      <div
+        className="w-full max-w-[430px] cru-sheet sheetin p-5 max-h-[90vh] overflow-y-auto space-y-3.5"
+        onClick={(e) => e.stopPropagation()}
+      >
+        <div className="w-10 h-1 rounded-full mx-auto -mt-1" style={{ backgroundColor: 'var(--bd2)' }} />
+
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-[20px] font-bold">{tr('settings.title')}</h2>
+            <div className="text-[11px]" style={{ color: 'var(--tx2)' }}>
+              Cruoto Wallet v{BRAND_CONFIG.APP_VERSION}
+            </div>
+          </div>
+          <button onClick={closeModal} aria-label="Close settings" className="tap cru-icon-btn">
+            <X className="w-5 h-5" />
+          </button>
+        </div>
+
+        {/* Appearance & Preferences */}
+        <div className="cru-card p-4 space-y-3">
+          <div className="text-[13px] font-semibold" style={{ color: 'var(--tx2)' }}>
+            {tr('settings.themeDisplay')}
+          </div>
+          <div className="flex flex-wrap gap-1.5">
+            {THEMES.map((t) => (
+              <button
+                key={t.id}
+                onClick={() => setTheme(t.id)}
+                className="tap inline-flex items-center gap-1.5 px-3 h-9 rounded-[12px] text-[12px] font-semibold"
+                style={
+                  theme === t.id
+                    ? { backgroundColor: 'var(--ac)', color: 'var(--acfg)' }
+                    : { backgroundColor: 'var(--elev)', color: 'var(--tx2)' }
+                }
+              >
+                {t.id === 'light' && <Sun className="w-3.5 h-3.5" />}
+                {t.id === 'dark' && <Moon className="w-3.5 h-3.5" />}
+                {t.vip && <Sparkles className="w-3.5 h-3.5" />}
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Language Switcher (EN / RU) */}
+          <div className="grid grid-cols-2 gap-2 pt-1">
+            {AVAILABLE_LOCALES.map((loc) => {
+              const active = locale === loc.id;
+              return (
+                <button
+                  key={loc.id}
+                  onClick={() => setLocale(loc.id)}
+                  className="tap h-10 px-3 rounded-[12px] flex items-center justify-between text-[13px] font-semibold"
+                  style={
+                    active
+                      ? { backgroundColor: 'var(--ac)', color: 'var(--acfg)' }
+                      : { backgroundColor: 'var(--elev)', color: 'var(--tx)' }
+                  }
+                >
+                  <span>{loc.label}</span>
+                  <span className="text-[11px] font-bold opacity-80">{loc.short}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="grid grid-cols-2 gap-2 pt-1">
+            <button
+              onClick={() => {
+                const idx = CURRENCIES.indexOf(currency);
+                setCurrency(CURRENCIES[(idx + 1) % CURRENCIES.length]);
+              }}
+              className="tap h-10 px-3 rounded-[12px] flex items-center justify-between text-[13px] font-semibold"
+              style={{ backgroundColor: 'var(--elev)' }}
+            >
+              <span style={{ color: 'var(--tx2)' }}>Currency</span>
+              <span className="tabular-nums">
+                {CURRENCY_RATES[currency].symbol} {currency}
+              </span>
+            </button>
+
+            <button
+              onClick={togglePrivacyMode}
+              className="tap h-10 px-3 rounded-[12px] flex items-center justify-between text-[13px] font-semibold"
+              style={{ backgroundColor: 'var(--elev)' }}
+            >
+              <span style={{ color: 'var(--tx2)' }}>Privacy</span>
+              <span className="inline-flex items-center gap-1">
+                {privacyMode ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                {privacyMode ? 'Hidden' : 'Visible'}
+              </span>
+            </button>
+          </div>
+
+          <button
+            onClick={() => setSoundEnabled(!soundEnabled)}
+            className="tap w-full h-10 px-3 rounded-[12px] flex items-center justify-between text-[13px] font-semibold"
+            style={{ backgroundColor: 'var(--elev)' }}
+          >
+            <span className="inline-flex items-center gap-2">
+              {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+              VIP Coin-Clink Sound
+            </span>
+            <span style={{ color: soundEnabled ? 'var(--ok)' : 'var(--tx2)' }}>
+              {soundEnabled ? 'ON' : 'OFF'}
+            </span>
+          </button>
+        </div>
+
+        {/* Client-Side Architecture + Honest Threat Model (A1) */}
+        <div className="cru-card p-4 space-y-2.5">
+          <div className="flex items-center gap-3">
+            <div
+              className="w-11 h-11 rounded-[14px] flex items-center justify-center shrink-0"
+              style={{ backgroundColor: 'var(--t1)', color: 'var(--ok)' }}
+            >
+              <ShieldCheck className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="text-[15px] font-semibold">Client-Side Architecture</div>
+              <div className="text-[12px]" style={{ color: 'var(--tx2)' }}>
+                Zero backend. Keys never leave this device.
+              </div>
+            </div>
+          </div>
+          <div className="grid grid-cols-2 gap-2 pt-1 text-[11px]" style={{ color: 'var(--tx2)' }}>
+            <div className="px-3 py-2 rounded-[12px]" style={{ backgroundColor: 'var(--elev)' }}>
+              Cipher: <strong style={{ color: 'var(--tx)' }}>AES-256-GCM</strong>
+            </div>
+            <div className="px-3 py-2 rounded-[12px]" style={{ backgroundColor: 'var(--elev)' }}>
+              KDF: <strong style={{ color: 'var(--tx)' }}>{(PBKDF2_ITERATIONS / 1000).toFixed(0)}k PBKDF2</strong>
+            </div>
+          </div>
+          <p className="text-[11px] leading-[16px]" style={{ color: 'var(--tx2)' }}>
+            Security note: anyone who extracts the encrypted vault from localStorage can attempt offline brute-force. A long password (8+ characters) is significantly safer than a short numeric PIN.
+          </p>
+        </div>
+
+        {/* Strengthen PIN / Password (A1) */}
+        {isUnlocked && !isDecoySession && (
+          <div className="cru-card p-4 space-y-2.5">
+            <div className="flex items-center gap-2 text-[14px] font-semibold">
+              <KeyRound className="w-4 h-4" style={{ color: 'var(--ac2)' }} />
+              Strengthen Vault PIN / Password
+            </div>
+            <div className="flex gap-2">
+              <input
+                type="password"
+                value={newSecret}
+                onChange={(e) => setNewSecret(e.target.value)}
+                placeholder="New password or 8+ digit PIN"
+                className="flex-1 cru-input px-3 h-10 text-[13px]"
+              />
+              <button
+                disabled={updatingPin || newSecret.length < 8}
+                onClick={handleUpdateSecret}
+                className="tap cru-btn-primary px-4 h-10 text-[13px] disabled:opacity-40"
+              >
+                {updatingPin ? 'Saving...' : 'Update'}
+              </button>
+            </div>
+            {newSecret.length > 0 && (
+              <div className="text-[11px]" style={{ color: 'var(--tx2)' }}>
+                Strength: <strong>{newSecretStrength.label}</strong> · {newSecretStrength.hint}
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Public RPC Pool */}
+        <div className="cru-card p-4 space-y-2.5">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div
+                className="w-11 h-11 rounded-[14px] flex items-center justify-center shrink-0"
+                style={{ backgroundColor: 'var(--t2)', color: '#1aa37a' }}
+              >
+                <Activity className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="text-[15px] font-semibold">Public RPC Pool</div>
+                <div className="text-[12px]" style={{ color: 'var(--tx2)' }}>
+                  {avgLatency !== null ? `Healthy · Avg ${avgLatency}ms` : 'Standby · Multi-node failover'}
+                </div>
+              </div>
+            </div>
+            <span
+              className="px-2.5 py-1 rounded-lg text-[11px] font-semibold"
+              style={{ backgroundColor: 'var(--t1)', color: 'var(--ok)' }}
+            >
+              Online
+            </span>
+          </div>
+          <div className="space-y-1 pt-1">
+            {rpcHealth.map((r) => (
+              <div key={r.chain} className="flex items-center justify-between text-[12px]" style={{ color: 'var(--tx2)' }}>
+                <span className="font-semibold" style={{ color: 'var(--tx)' }}>{r.chain}</span>
+                <span className="truncate max-w-[170px] tabular-nums">{r.activeUrl.replace('https://', '')}</span>
+                <span className="tabular-nums" style={{ color: r.healthy ? 'var(--ok)' : 'var(--bad)' }}>
+                  {r.latencyMs > 0 ? `${r.latencyMs}ms` : '—'}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Export .cruoto */}
+        <div className="cru-card p-4 space-y-3">
+          <div className="flex items-center gap-3">
+            <div
+              className="w-11 h-11 rounded-[14px] flex items-center justify-center shrink-0"
+              style={{ backgroundColor: 'var(--t3)', color: 'var(--ac2)' }}
+            >
+              <Download className="w-5 h-5" />
+            </div>
+            <div>
+              <div className="text-[15px] font-semibold">Export .cruoto</div>
+              <div className="text-[12px]" style={{ color: 'var(--tx2)' }}>
+                Encrypted keyfile backup
+              </div>
+            </div>
+          </div>
+          <div className="flex gap-2">
+            <input
+              type="password"
+              value={backupPass}
+              onChange={(e) => setBackupPass(e.target.value)}
+              placeholder="Backup password (6+ chars)"
+              className="flex-1 cru-input px-3 h-10 text-[13px]"
+            />
+            <button onClick={handleExportKeyfile} className="tap cru-btn-primary px-4 h-10 text-[13px]">
+              Export
+            </button>
+          </div>
+        </div>
+
+        {/* External Links */}
+        <div className="space-y-2">
+          <a
+            href="https://revoke.cash"
+            target="_blank"
+            rel="noreferrer"
+            className="tap cru-card p-3.5 flex items-center justify-between"
+          >
+            <div className="flex items-center gap-3">
+              <div
+                className="w-10 h-10 rounded-[12px] flex items-center justify-center"
+                style={{ backgroundColor: 'color-mix(in srgb, var(--bad) 12%, transparent)', color: 'var(--bad)' }}
+              >
+                <ShieldAlert className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="text-[14px] font-semibold">Revoke.cash</div>
+                <div className="text-[12px]" style={{ color: 'var(--tx2)' }}>
+                  Review EVM token approvals
+                </div>
+              </div>
+            </div>
+            <ExternalLink className="w-4 h-4" style={{ color: 'var(--tx2)' }} />
+          </a>
+
+          <a
+            href="https://tonviewer.com"
+            target="_blank"
+            rel="noreferrer"
+            className="tap cru-card p-3.5 flex items-center justify-between"
+          >
+            <div className="flex items-center gap-3">
+              <div
+                className="w-10 h-10 rounded-[12px] flex items-center justify-center"
+                style={{ backgroundColor: 'var(--t2)', color: '#0098ea' }}
+              >
+                <ExternalLink className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="text-[14px] font-semibold">Tonviewer</div>
+                <div className="text-[12px]" style={{ color: 'var(--tx2)' }}>
+                  TON Blockchain Explorer
+                </div>
+              </div>
+            </div>
+            <ExternalLink className="w-4 h-4" style={{ color: 'var(--tx2)' }} />
+          </a>
+
+          <div className="cru-card p-3.5 space-y-2">
+            <div className="flex items-center justify-between">
+              <button
+                onClick={() => setShowLicense((v) => !v)}
+                className="flex items-center gap-3 text-left"
+              >
+                <div
+                  className="w-10 h-10 rounded-[12px] flex items-center justify-center"
+                  style={{ backgroundColor: 'var(--elev)', color: 'var(--tx)' }}
+                >
+                  <FileText className="w-5 h-5" />
+                </div>
+                <div>
+                  <div className="text-[14px] font-semibold">MIT License</div>
+                  <div className="text-[12px]" style={{ color: 'var(--tx2)' }}>
+                    Open source · {showLicense ? 'Hide' : 'Inspect'}
+                  </div>
+                </div>
+              </button>
+              <a
+                href={BRAND_CONFIG.GITHUB_REPO_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="text-[12px] font-semibold inline-flex items-center gap-1"
+                style={{ color: 'var(--ac2)' }}
+              >
+                GitHub <ExternalLink className="w-3.5 h-3.5" />
+              </a>
+            </div>
+            {showLicense && (
+              <pre
+                className="text-[10px] leading-relaxed whitespace-pre-wrap p-3 rounded-[12px] max-h-44 overflow-y-auto"
+                style={{ backgroundColor: 'var(--elev)', color: 'var(--tx2)' }}
+              >
+                {MIT_LICENSE_TEXT}
+              </pre>
+            )}
+          </div>
+        </div>
+
+        {/* Founder & Danger Zone (A3) */}
+        <div className="cru-card p-4 space-y-2.5">
+          <div className="flex items-center gap-2 text-[14px] font-semibold">
+            <Code2 className="w-4 h-4" style={{ color: 'var(--ac2)' }} />
+            Founder &amp; Local Data
+          </div>
+          <div className="text-[12px]" style={{ color: 'var(--tx2)' }}>
+            Fee Recipient:{' '}
+            <strong style={{ color: 'var(--tx)' }}>
+              {BRAND_CONFIG.IS_FEE_CONFIGURED ? 'Configured' : 'Not Set (0 bps safe default)'}
+            </strong>
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            <button
+              onClick={copyFounderConfig}
+              className="tap h-10 rounded-[12px] text-[12px] font-semibold inline-flex items-center justify-center gap-1.5"
+              style={{ backgroundColor: 'var(--elev)', color: 'var(--tx)' }}
+            >
+              <Copy className="w-3.5 h-3.5" /> Copy .env
+            </button>
+            <button
+              onClick={() => {
+                setDeleteConfirmText('');
+                setShowClearConfirm(true);
+              }}
+              className="tap h-10 rounded-[12px] text-[12px] font-semibold inline-flex items-center justify-center gap-1.5"
+              style={{
+                backgroundColor: 'color-mix(in srgb, var(--bad) 12%, transparent)',
+                color: 'var(--bad)',
+              }}
+            >
+              <RotateCcw className="w-3.5 h-3.5" /> Clear all data
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* A3: Clear All Data Confirmation Bottom Sheet */}
+      {showClearConfirm && (
+        <div
+          className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center sm:p-4"
+          style={{ backgroundColor: 'var(--scrim)' }}
+          onClick={() => setShowClearConfirm(false)}
+        >
+          <div
+            className="w-full max-w-[430px] cru-sheet sheetin p-5 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="w-10 h-1 rounded-full mx-auto -mt-1" style={{ backgroundColor: 'var(--bd2)' }} />
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2 text-[18px] font-bold" style={{ color: 'var(--bad)' }}>
+                <AlertTriangle className="w-5 h-5" /> Clear all data
+              </div>
+              <button onClick={() => setShowClearConfirm(false)} className="tap cru-icon-btn">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <p
+              className="text-[13px] leading-[19px] font-semibold p-3.5 rounded-[14px]"
+              style={{
+                backgroundColor: 'color-mix(in srgb, var(--bad) 12%, var(--surf))',
+                color: 'var(--bad)',
+              }}
+            >
+              This permanently deletes the encrypted wallet from this device. Without your recovery phrase the funds cannot be restored.
+            </p>
+
+            <div className="space-y-1.5">
+              <label className="text-[12px] font-semibold" style={{ color: 'var(--tx2)' }}>
+                Type DELETE to confirm
+              </label>
+              <input
+                value={deleteConfirmText}
+                onChange={(e) => setDeleteConfirmText(e.target.value)}
+                placeholder="DELETE"
+                className="w-full cru-input px-3.5 h-12 text-[14px] font-bold"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                onClick={() => setShowClearConfirm(false)}
+                className="tap h-12 cru-btn-secondary text-[14px]"
+              >
+                Cancel
+              </button>
+              <button
+                disabled={deleteConfirmText.trim() !== 'DELETE'}
+                onClick={() => clearAllData()}
+                className="tap h-12 rounded-[16px] text-[14px] font-bold disabled:opacity-35"
+                style={{ backgroundColor: 'var(--bad)', color: '#ffffff' }}
+              >
+                Delete wallet
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

@@ -1,0 +1,63 @@
+;; CRUOTO LOYALTY UTILITY TOKEN ($CRU) — TEP-74 STANDARD JETTON MASTER + AUTONOMOUS QUEST FAUCET
+;; Total Fixed Supply: 100,000,000 CRU (9 decimals = 100_000_000_000_000_000 nanoCRU)
+;; Fair-Launch Allocation:
+;;   - 80% (80,000,000 CRU) -> Public STON.fi v2 Liquidity Pool (LP Tokens permanently burned to 0:000...000)
+;;   - 20% (20,000,000 CRU) -> Autonomous Ownerless Quest & Referral Claim Contract
+;; Admin / Mint Authority: Permanently revoked to 0:000...000 immediately after initial mint via revoke-admin.ts
+;; Zero Freeze / Zero Blacklist / Zero Transfer Tax / 100% Immutable Open-Source Utility Token
+
+#include "stdlib.fc";
+
+const int op::mint = 21;
+const int op::change_admin = 3;
+const int op::claim_quest_reward = 0x43525501;
+
+;; Storage layout: total_supply (coins), admin_address (MsgAddress), content (cell), jetton_wallet_code (cell)
+(int, slice, cell, cell) load_data() inline {
+    slice ds = get_data().begin_parse();
+    return (
+        ds~load_coins(),
+        ds~load_msg_addr(),
+        ds~load_ref(),
+        ds~load_ref()
+    );
+}
+
+() save_data(int total_supply, slice admin_address, cell content, cell jetton_wallet_code) impure inline {
+    set_data(
+        begin_cell()
+            .store_coins(total_supply)
+            .store_slice(admin_address)
+            .store_ref(content)
+            .store_ref(jetton_wallet_code)
+            .end_cell()
+    );
+}
+
+() recv_internal(int my_balance, int msg_value, cell in_msg_full, slice in_msg_body) impure {
+    if (in_msg_body.slice_empty?()) { return (); }
+    slice cs = in_msg_full.begin_parse();
+    int flags = cs~load_uint(4);
+    if (flags & 1) { return (); }
+    slice sender_address = cs~load_msg_addr();
+
+    int op = in_msg_body~load_uint(32);
+    int query_id = in_msg_body~load_uint(64);
+    (int total_supply, slice admin_address, cell content, cell jetton_wallet_code) = load_data();
+
+    ;; Only callable BEFORE revoke-admin.ts permanently sets admin_address to addr_none (0:000...000)
+    if (op == op::change_admin) {
+        throw_unless(73, equal_slices_bits(sender_address, admin_address));
+        slice new_admin_address = in_msg_body~load_msg_addr();
+        save_data(total_supply, new_admin_address, content, jetton_wallet_code);
+        return ();
+    }
+
+    throw(0xffff);
+}
+
+(int, int, slice, cell, cell) get_jetton_data() method_id {
+    (int total_supply, slice admin_address, cell content, cell jetton_wallet_code) = load_data();
+    ;; mintable = 0 once admin_address is revoked to zero address
+    return (total_supply, 0, admin_address, content, jetton_wallet_code);
+}

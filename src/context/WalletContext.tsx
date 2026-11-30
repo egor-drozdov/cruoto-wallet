@@ -1,0 +1,653 @@
+import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react';
+import { BRAND_CONFIG, type FeeTierId } from '../config/brand';
+import type {
+  ActiveTab,
+  AddressBookContact,
+  DerivedAccount,
+  DisplayCurrency,
+  EncryptedVaultBlob,
+  GasStatus,
+  LimitOrder,
+  NftAsset,
+  PaperPosition,
+  QuestItem,
+  RpcHealthStatus,
+  SavingsGoal,
+  ThemeMode,
+  TokenAsset,
+  TxRecord,
+  WatchOnlyAccount,
+} from '../types/wallet';
+import { playVipCoinSound } from '../services/soundAndExport';
+import { usePersistedState } from '../hooks/usePersistedState';
+import { useVault } from '../hooks/useVault';
+import { usePortfolio } from '../hooks/usePortfolio';
+import { useTransactions } from '../hooks/useTransactions';
+import { setLocale as applyI18nLocale, type LocaleCode } from '../i18n';
+
+const INITIAL_QUESTS: QuestItem[] = [
+  {
+    id: 'invite-friend',
+    title: 'Invite a Friend',
+    description: '+100 CRU preview credit for you, +50 CRU welcome credit to friend via Telegram ?startapp link.',
+    rewardCru: 100,
+    completed: false,
+  },
+  {
+    id: 'home-screen',
+    title: 'Add Cruoto to Phone Home Screen',
+    description: 'Install offline PWA / Telegram Home Screen shortcut for instant boot.',
+    rewardCru: 50,
+    completed: false,
+  },
+  {
+    id: 'daily-checkin',
+    title: 'Daily Check-In Streak',
+    description: 'Claim +10 CRU local preview credit every 24 hours.',
+    rewardCru: 10,
+    completed: false,
+    repeatable24h: true,
+  },
+  {
+    id: 'first-swap',
+    title: 'First Swap or Limit Order',
+    description: 'Try decentralized swap routing or conditional limit order.',
+    rewardCru: 150,
+    completed: false,
+  },
+  {
+    id: 'first-earn',
+    title: 'First Earn / Savings Goal',
+    description: 'Create a Smart Savings Goal linked to any of the 11 external DeFi protocols.',
+    rewardCru: 200,
+    completed: false,
+  },
+  {
+    id: 'gift-split',
+    title: 'Send Gift Check or Split Bill',
+    description: 'Create a non-custodial #hash Gift Envelope or Group Split Bill link.',
+    rewardCru: 50,
+    completed: false,
+  },
+];
+
+interface PersistedSettings {
+  theme: ThemeMode;
+  locale: LocaleCode;
+  currency: DisplayCurrency;
+  privacyMode: boolean;
+  legalAccepted: boolean;
+  soundEnabled: boolean;
+  questCruBalance: number;
+  swapVolumeUsd: number;
+  feeSavingsUsd: number;
+  paperVirtualCashUsd: number;
+}
+
+const DEFAULT_SETTINGS: PersistedSettings = {
+  theme: 'light',
+  locale: 'en',
+  currency: 'USD',
+  privacyMode: false,
+  legalAccepted: false,
+  soundEnabled: true,
+  questCruBalance: 0,
+  swapVolumeUsd: 0,
+  feeSavingsUsd: 0,
+  paperVirtualCashUsd: 10_000,
+};
+
+export type ActiveModal =
+  | null
+  | 'send'
+  | 'receive'
+  | 'fragment'
+  | 'gift'
+  | 'split'
+  | 'multisender'
+  | 'analytics'
+  | 'explorer'
+  | 'settings'
+  | 'dapp-scanner'
+  | 'token-detail'
+  | 'onboarding';
+
+interface WalletContextValue {
+  hasVault: boolean;
+  isUnlocked: boolean;
+  isDecoySession: boolean;
+  legalAccepted: boolean;
+  accounts: DerivedAccount[];
+  activeAccountIndex: number;
+  activeAccount: DerivedAccount | null;
+  activeWatchOnly: WatchOnlyAccount | null;
+  watchOnlyAccounts: WatchOnlyAccount[];
+  referredBy: string | null;
+
+  activeTab: ActiveTab;
+  setActiveTab: (tab: ActiveTab) => void;
+  activeModal: ActiveModal;
+  openModal: (modal: ActiveModal, requireWallet?: boolean) => void;
+  closeModal: () => void;
+  selectedToken: TokenAsset | null;
+  setSelectedToken: (t: TokenAsset | null) => void;
+  selectedTx: TxRecord | null;
+  setSelectedTx: (tx: TxRecord | null) => void;
+  showLegalGate: boolean;
+  setShowLegalGate: (v: boolean) => void;
+  pendingActionAfterLegal: (() => void) | null;
+  requestWalletAction: (cb: () => void) => void;
+
+  theme: ThemeMode;
+  setTheme: (t: ThemeMode) => void;
+  locale: LocaleCode;
+  setLocale: (l: LocaleCode) => void;
+  currency: DisplayCurrency;
+  setCurrency: (c: DisplayCurrency) => void;
+  privacyMode: boolean;
+  togglePrivacyMode: () => void;
+  soundEnabled: boolean;
+  setSoundEnabled: (v: boolean) => void;
+
+  tokens: TokenAsset[];
+  nfts: NftAsset[];
+  txs: TxRecord[];
+  gasStatus: GasStatus;
+  rpcHealth: RpcHealthStatus[];
+  isRefreshing: boolean;
+  pricesStale: boolean;
+  networkUnavailable: boolean;
+  lastUpdatedAt: number | null;
+  refreshLiveData: () => Promise<void>;
+  totalPortfolioUsd: number;
+
+  questCruBalance: number;
+  swapVolumeUsd: number;
+  feeSavingsUsd: number;
+  totalCruBalance: number;
+  feeTier: (typeof BRAND_CONFIG.FEE_TIERS)[FeeTierId];
+  unlockedTransferableCru: number;
+  quests: QuestItem[];
+  claimQuest: (questId: string) => void;
+
+  contacts: AddressBookContact[];
+  addContact: (c: Omit<AddressBookContact, 'id'>) => void;
+  removeContact: (id: string) => void;
+  addWatchOnly: (w: Omit<WatchOnlyAccount, 'id'>) => void;
+  selectWatchOnly: (id: string | null) => void;
+  savingsGoals: SavingsGoal[];
+  addSavingsGoal: (g: Omit<SavingsGoal, 'id' | 'createdAt'>) => void;
+  depositToGoal: (id: string, amountUsd: number) => void;
+  paperPositions: PaperPosition[];
+  paperVirtualCashUsd: number;
+  openPaperPosition: (p: Omit<PaperPosition, 'id' | 'openedAt' | 'status'>) => void;
+  closePaperPosition: (id: string, exitPrice: number) => void;
+  limitOrders: LimitOrder[];
+  addLimitOrder: (o: Omit<LimitOrder, 'id' | 'createdAt' | 'status'>) => void;
+  cancelLimitOrder: (id: string) => void;
+  addCustomToken: (t: TokenAsset) => void;
+  recordTx: (tx: Omit<TxRecord, 'id' | 'timestamp'>) => void;
+  updateTxStatus: (id: string, status: TxRecord['status']) => void;
+  executeTransfer: (params: {
+    token: TokenAsset;
+    to: string;
+    amountToken: number;
+    memo?: string;
+  }) => Promise<{ mode: 'on-chain' | 'simulated'; hash: string }>;
+
+  completeLegalAndProceed: () => void;
+  setupNewVault: (mnemonic: string, pin: string, decoyPin?: string) => Promise<void>;
+  changeVaultPin: (newPin: string, newDecoyPin?: string) => Promise<boolean>;
+  unlockWithPin: (pin: string) => Promise<{ ok: boolean; error?: string; lockoutUntil?: number }>;
+  lockWallet: () => void;
+  clearAllData: () => void;
+  weakPinWarning: boolean;
+  dismissWeakPinWarning: () => void;
+  createSubAccount: (name: string) => Promise<void>;
+  switchAccount: (index: number) => void;
+  exportMnemonicForBackup: () => string | null;
+  vaultBlob: EncryptedVaultBlob | null;
+  toast: string | null;
+  showToast: (msg: string) => void;
+}
+
+const WalletContext = createContext<WalletContextValue | null>(null);
+
+export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [toast, setToast] = useState<string | null>(null);
+  const showToast = useCallback((msg: string) => {
+    setToast(msg);
+    setTimeout(() => setToast((prev) => (prev === msg ? null : prev)), 3200);
+  }, []);
+  const handleQuotaError = useCallback(() => showToast('Storage is full'), [showToast]);
+
+  const [referredBy] = useState<string | null>(() => {
+    try {
+      const tgStart = (
+        window as unknown as { Telegram?: { WebApp?: { initDataUnsafe?: { start_param?: string } } } }
+      ).Telegram?.WebApp?.initDataUnsafe?.start_param;
+      if (tgStart && tgStart.startsWith('ref_')) return tgStart.slice(4);
+      return new URLSearchParams(window.location.search).get('ref') || null;
+    } catch {
+      return null;
+    }
+  });
+
+  // D24: Unified persisted state hooks replacing repetitive localStorage useEffects
+  const [settings, setSettings] = usePersistedState<PersistedSettings>(
+    'cruoto_settings_v1',
+    DEFAULT_SETTINGS,
+    handleQuotaError
+  );
+  const [watchOnlyAccounts, setWatchOnlyAccounts] = usePersistedState<WatchOnlyAccount[]>(
+    'cruoto_watch_only_v1',
+    [],
+    handleQuotaError
+  );
+  const [quests, setQuests] = usePersistedState<QuestItem[]>('cruoto_quests_v1', INITIAL_QUESTS, handleQuotaError);
+  const [contacts, setContacts] = usePersistedState<AddressBookContact[]>('cruoto_contacts_v1', [], handleQuotaError);
+  const [savingsGoals, setSavingsGoals] = usePersistedState<SavingsGoal[]>('cruoto_goals_v1', [], handleQuotaError);
+  const [paperPositions, setPaperPositions] = usePersistedState<PaperPosition[]>('cruoto_paper_v1', [], handleQuotaError);
+  const [limitOrders, setLimitOrders] = usePersistedState<LimitOrder[]>('cruoto_limit_orders_v1', [], handleQuotaError);
+
+  const [activeWatchOnlyId, setActiveWatchOnlyId] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<ActiveTab>('wallet');
+  const [activeModal, setActiveModal] = useState<ActiveModal>(null);
+  const [selectedToken, setSelectedToken] = useState<TokenAsset | null>(null);
+  const [selectedTx, setSelectedTx] = useState<TxRecord | null>(null);
+  const [showLegalGate, setShowLegalGate] = useState(false);
+  const [pendingActionAfterLegal, setPendingActionAfterLegal] = useState<(() => void) | null>(null);
+
+  const activeWatchOnly = watchOnlyAccounts.find((w) => w.id === activeWatchOnlyId) ?? null;
+
+  // D23: Modular Vault Hook
+  const vault = useVault({
+    soundEnabled: settings.soundEnabled,
+    showToast,
+    onVaultCreated: () => {
+      setActiveWatchOnlyId(null);
+      setSettings((s) => ({ ...s, questCruBalance: s.questCruBalance === 0 ? 50 : s.questCruBalance }));
+      setActiveModal(null);
+    },
+    onUnlocked: () => {
+      setActiveWatchOnlyId(null);
+      setActiveModal(null);
+    },
+  });
+
+  // D23: Modular Portfolio Hook
+  const portfolio = usePortfolio({
+    activeAccount: vault.activeAccount,
+    isUnlocked: vault.isUnlocked,
+    activeWatchOnly,
+    onQuotaError: handleQuotaError,
+  });
+
+  const onChainCru = portfolio.tokens.find((t) => t.symbol === 'CRU')?.balance ?? 0;
+  const totalCruBalance = onChainCru + settings.questCruBalance;
+
+  const feeTier = useMemo(() => {
+    if (totalCruBalance >= BRAND_CONFIG.FEE_TIERS.VIP_GOLD.minCru) return BRAND_CONFIG.FEE_TIERS.VIP_GOLD;
+    if (totalCruBalance >= BRAND_CONFIG.FEE_TIERS.SILVER.minCru) return BRAND_CONFIG.FEE_TIERS.SILVER;
+    return BRAND_CONFIG.FEE_TIERS.STARTER;
+  }, [totalCruBalance]);
+
+  const unlockedTransferableCru = useMemo(() => {
+    const unlockedByVolume = Math.floor(settings.swapVolumeUsd * 2);
+    return Math.min(settings.questCruBalance, unlockedByVolume) + onChainCru;
+  }, [settings.questCruBalance, settings.swapVolumeUsd, onChainCru]);
+
+  // D23: Modular Transactions Hook
+  const transactions = useTransactions({
+    sessionMnemonic: vault.sessionMnemonic,
+    activeAccount: vault.activeAccount,
+    swapFeePct: feeTier.swapFeePct,
+    onRealSwapRecorded: useCallback(
+      (usdValue: number, savedUsd: number) => {
+        setSettings((s) => ({
+          ...s,
+          swapVolumeUsd: s.swapVolumeUsd + usdValue,
+          feeSavingsUsd: s.feeSavingsUsd + savedUsd,
+        }));
+      },
+      [setSettings]
+    ),
+    showToast,
+    onQuotaError: handleQuotaError,
+  });
+
+  // Global Escape key handler
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setActiveModal(null);
+        setShowLegalGate(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
+
+  // Synchronously sync i18n locale before rendering children so t() is always up to date
+  const currentLocale: LocaleCode = settings.locale === 'ru' ? 'ru' : 'en';
+  applyI18nLocale(currentLocale);
+
+  useEffect(() => {
+    document.documentElement.lang = currentLocale;
+  }, [currentLocale]);
+
+  const setLocale = useCallback(
+    (next: LocaleCode) => {
+      applyI18nLocale(next);
+      setSettings((s) => ({ ...s, locale: next }));
+    },
+    [setSettings]
+  );
+
+  // Theme application
+  useEffect(() => {
+    let resolved: string = settings.theme;
+    if (settings.theme === 'auto') {
+      const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+      resolved = prefersLight ? 'light' : 'dark';
+    }
+    document.documentElement.setAttribute('data-theme', resolved);
+    if (resolved === 'light') {
+      document.documentElement.classList.remove('dark');
+    } else {
+      document.documentElement.classList.add('dark');
+    }
+    const themeColorMap: Record<string, string> = {
+      light: '#ffffff',
+      dark: '#0f1014',
+      'vip-gold': '#0c0a07',
+      'vip-neon': '#070914',
+    };
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', themeColorMap[resolved] ?? '#ffffff');
+  }, [settings.theme]);
+
+  const setTheme = useCallback(
+    (next: ThemeMode) => {
+      if ((next === 'vip-gold' || next === 'vip-neon') && feeTier.id !== 'VIP_GOLD') {
+        showToast('VIP Gold & Cyber Neon themes unlock at 2,000 $CRU (VIP Gold Tier).');
+        return;
+      }
+      setSettings((s) => ({ ...s, theme: next }));
+      if (next === 'vip-gold') playVipCoinSound(settings.soundEnabled);
+    },
+    [feeTier.id, settings.soundEnabled, setSettings, showToast]
+  );
+
+  const setCurrency = useCallback((c: DisplayCurrency) => setSettings((s) => ({ ...s, currency: c })), [setSettings]);
+  const togglePrivacyMode = useCallback(() => setSettings((s) => ({ ...s, privacyMode: !s.privacyMode })), [setSettings]);
+  const setSoundEnabled = useCallback((v: boolean) => setSettings((s) => ({ ...s, soundEnabled: v })), [setSettings]);
+
+  const requestWalletAction = useCallback(
+    (cb: () => void) => {
+      if (!settings.legalAccepted) {
+        setPendingActionAfterLegal(() => cb);
+        setShowLegalGate(true);
+        return;
+      }
+      if (!vault.hasVault || !vault.isUnlocked) {
+        setActiveModal('onboarding');
+        return;
+      }
+      cb();
+    },
+    [settings.legalAccepted, vault.hasVault, vault.isUnlocked]
+  );
+
+  const openModal = useCallback(
+    (modal: ActiveModal, requireWallet = false) => {
+      if (requireWallet) {
+        requestWalletAction(() => setActiveModal(modal));
+        return;
+      }
+      setActiveModal(modal);
+    },
+    [requestWalletAction]
+  );
+
+  const closeModal = useCallback(() => setActiveModal(null), []);
+
+  const completeLegalAndProceed = useCallback(() => {
+    setSettings((s) => ({ ...s, legalAccepted: true }));
+    setShowLegalGate(false);
+    if (pendingActionAfterLegal) {
+      const fn = pendingActionAfterLegal;
+      setPendingActionAfterLegal(null);
+      if (!vault.hasVault || !vault.isUnlocked) {
+        setActiveModal('onboarding');
+      } else {
+        fn();
+      }
+    } else if (!vault.hasVault || !vault.isUnlocked) {
+      setActiveModal('onboarding');
+    }
+  }, [pendingActionAfterLegal, vault.hasVault, vault.isUnlocked, setSettings]);
+
+  const clearAllData = useCallback(() => {
+    vault.resetVaultState();
+    transactions.resetTransactions();
+    setActiveWatchOnlyId(null);
+    setWatchOnlyAccounts([]);
+    setContacts([]);
+    setSavingsGoals([]);
+    setPaperPositions([]);
+    setLimitOrders([]);
+    setQuests(INITIAL_QUESTS);
+    setSettings(DEFAULT_SETTINGS);
+    setActiveModal(null);
+    try {
+      localStorage.clear();
+    } catch {
+      // Ignore
+    }
+    window.location.reload();
+  }, [vault, transactions, setWatchOnlyAccounts, setContacts, setSavingsGoals, setPaperPositions, setLimitOrders, setQuests, setSettings]);
+
+  const claimQuest = useCallback(
+    (questId: string) => {
+      requestWalletAction(() => {
+        const target = quests.find((q) => q.id === questId);
+        if (!target) return;
+        if (target.repeatable24h && target.lastClaimedAt && Date.now() - target.lastClaimedAt < 86_400_000) {
+          showToast('Daily check-in already claimed. Come back in 24h!');
+          return;
+        }
+        if (!target.repeatable24h && target.completed) return;
+
+        setQuests((prev) =>
+          prev.map((q) => (q.id === questId ? { ...q, completed: true, lastClaimedAt: Date.now() } : q))
+        );
+        setSettings((s) => ({ ...s, questCruBalance: s.questCruBalance + target.rewardCru }));
+        playVipCoinSound(settings.soundEnabled);
+        showToast(`+${target.rewardCru} $CRU local preview credit added!`);
+      });
+    },
+    [quests, requestWalletAction, settings.soundEnabled, setQuests, setSettings, showToast]
+  );
+
+  const addContact = useCallback(
+    (c: Omit<AddressBookContact, 'id'>) => setContacts((prev) => [...prev, { ...c, id: `ct-${Date.now()}` }]),
+    [setContacts]
+  );
+  const removeContact = useCallback(
+    (id: string) => setContacts((prev) => prev.filter((c) => c.id !== id)),
+    [setContacts]
+  );
+  const addWatchOnly = useCallback(
+    (w: Omit<WatchOnlyAccount, 'id'>) => setWatchOnlyAccounts((prev) => [...prev, { ...w, id: `wo-${Date.now()}` }]),
+    [setWatchOnlyAccounts]
+  );
+  const selectWatchOnly = useCallback((id: string | null) => setActiveWatchOnlyId(id), []);
+
+  const addSavingsGoal = useCallback(
+    (g: Omit<SavingsGoal, 'id' | 'createdAt'>) => {
+      setSavingsGoals((prev) => [...prev, { ...g, id: `goal-${Date.now()}`, createdAt: Date.now() }]);
+      showToast(`Smart Savings Goal "${g.name}" created!`);
+    },
+    [setSavingsGoals, showToast]
+  );
+
+  const depositToGoal = useCallback(
+    (id: string, amountUsd: number) => {
+      setSavingsGoals((prev) =>
+        prev.map((g) => (g.id === id ? { ...g, currentUsd: Math.min(g.targetUsd * 2, g.currentUsd + amountUsd) } : g))
+      );
+    },
+    [setSavingsGoals]
+  );
+
+  const openPaperPosition = useCallback(
+    (p: Omit<PaperPosition, 'id' | 'openedAt' | 'status'>) => {
+      if (p.sizeUsd > settings.paperVirtualCashUsd) {
+        showToast('Insufficient virtual play credits in Paper Trading Sandbox.');
+        return;
+      }
+      setSettings((s) => ({ ...s, paperVirtualCashUsd: s.paperVirtualCashUsd - p.sizeUsd }));
+      setPaperPositions((prev) => [{ ...p, id: `pp-${Date.now()}`, openedAt: Date.now(), status: 'open' }, ...prev]);
+      showToast(`Opened Virtual ${p.side} ${p.symbol} position ($${p.sizeUsd} play credits).`);
+    },
+    [settings.paperVirtualCashUsd, setSettings, setPaperPositions, showToast]
+  );
+
+  const closePaperPosition = useCallback(
+    (id: string, exitPrice: number) => {
+      const pos = paperPositions.find((p) => p.id === id && p.status === 'open');
+      if (!pos) return;
+      const pct = pos.entryPrice > 0 ? (exitPrice - pos.entryPrice) / pos.entryPrice : 0;
+      const signedPct = pos.side === 'LONG' ? pct : -pct;
+      const pnl = pos.sizeUsd * signedPct;
+      setPaperPositions((prev) =>
+        prev.map((p) => (p.id === id ? { ...p, status: 'closed', closedPnlUsd: pnl } : p))
+      );
+      setSettings((s) => ({ ...s, paperVirtualCashUsd: Math.max(0, s.paperVirtualCashUsd + pos.sizeUsd + pnl) }));
+      showToast(`Closed virtual ${pos.symbol} position: ${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)} play credits.`);
+    },
+    [paperPositions, setPaperPositions, setSettings, showToast]
+  );
+
+  const addLimitOrder = useCallback(
+    (o: Omit<LimitOrder, 'id' | 'createdAt' | 'status'>) => {
+      setLimitOrders((prev) => [{ ...o, id: `lo-${Date.now()}`, createdAt: Date.now(), status: 'active' }, ...prev]);
+      showToast(`Created local preview ${o.orderKind} order (${o.protocol}).`);
+    },
+    [setLimitOrders, showToast]
+  );
+
+  const cancelLimitOrder = useCallback(
+    (id: string) => setLimitOrders((prev) => prev.map((o) => (o.id === id ? { ...o, status: 'cancelled' } : o))),
+    [setLimitOrders]
+  );
+
+  const switchAccount = useCallback(
+    (index: number) => {
+      vault.switchAccount(index);
+      setActiveWatchOnlyId(null);
+    },
+    [vault]
+  );
+
+  return (
+    <WalletContext.Provider
+      value={{
+        hasVault: vault.hasVault,
+        isUnlocked: vault.isUnlocked,
+        isDecoySession: vault.isDecoySession,
+        legalAccepted: settings.legalAccepted,
+        accounts: vault.accounts,
+        activeAccountIndex: vault.activeAccountIndex,
+        activeAccount: vault.activeAccount,
+        activeWatchOnly,
+        watchOnlyAccounts,
+        referredBy,
+        activeTab,
+        setActiveTab,
+        activeModal,
+        openModal,
+        closeModal,
+        selectedToken,
+        setSelectedToken,
+        selectedTx,
+        setSelectedTx,
+        showLegalGate,
+        setShowLegalGate,
+        pendingActionAfterLegal,
+        requestWalletAction,
+        theme: settings.theme,
+        setTheme,
+        locale: currentLocale,
+        setLocale,
+        currency: settings.currency,
+        setCurrency,
+        privacyMode: settings.privacyMode,
+        togglePrivacyMode,
+        soundEnabled: settings.soundEnabled,
+        setSoundEnabled,
+        tokens: portfolio.tokens,
+        nfts: portfolio.nfts,
+        txs: transactions.txs,
+        gasStatus: portfolio.gasStatus,
+        rpcHealth: portfolio.rpcHealth,
+        isRefreshing: portfolio.isRefreshing,
+        pricesStale: portfolio.pricesStale,
+        networkUnavailable: portfolio.networkUnavailable,
+        lastUpdatedAt: portfolio.lastUpdatedAt,
+        refreshLiveData: portfolio.refreshLiveData,
+        totalPortfolioUsd: portfolio.totalPortfolioUsd,
+        questCruBalance: settings.questCruBalance,
+        swapVolumeUsd: settings.swapVolumeUsd,
+        feeSavingsUsd: settings.feeSavingsUsd,
+        totalCruBalance,
+        feeTier,
+        unlockedTransferableCru,
+        quests,
+        claimQuest,
+        contacts,
+        addContact,
+        removeContact,
+        addWatchOnly,
+        selectWatchOnly,
+        savingsGoals,
+        addSavingsGoal,
+        depositToGoal,
+        paperPositions,
+        paperVirtualCashUsd: settings.paperVirtualCashUsd,
+        openPaperPosition,
+        closePaperPosition,
+        limitOrders,
+        addLimitOrder,
+        cancelLimitOrder,
+        addCustomToken: portfolio.addCustomToken,
+        recordTx: transactions.recordTx,
+        updateTxStatus: transactions.updateTxStatus,
+        executeTransfer: transactions.executeTransfer,
+        completeLegalAndProceed,
+        setupNewVault: vault.setupNewVault,
+        changeVaultPin: vault.changeVaultPin,
+        unlockWithPin: vault.unlockWithPin,
+        lockWallet: vault.lockWallet,
+        clearAllData,
+        weakPinWarning: vault.weakPinWarning,
+        dismissWeakPinWarning: vault.dismissWeakPinWarning,
+        createSubAccount: vault.createSubAccount,
+        switchAccount,
+        exportMnemonicForBackup: vault.exportMnemonicForBackup,
+        vaultBlob: vault.vaultBlob,
+        toast,
+        showToast,
+      }}
+    >
+      {children}
+    </WalletContext.Provider>
+  );
+};
+
+export function useWallet(): WalletContextValue {
+  const ctx = useContext(WalletContext);
+  if (!ctx) throw new Error('useWallet must be used inside WalletProvider');
+  return ctx;
+}

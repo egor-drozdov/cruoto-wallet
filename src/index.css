@@ -1,0 +1,327 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Self-hosted Plus Jakarta Sans (A4 — zero external Google Fonts requests) */
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('../fonts/plus-jakarta-sans-400.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('../fonts/plus-jakarta-sans-500.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url('../fonts/plus-jakarta-sans-600.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('../fonts/plus-jakarta-sans-700.woff2') format('woff2');
+}
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url('../fonts/plus-jakarta-sans-800.woff2') format('woff2');
+}
+
+@layer base {
+  html,
+  body {
+    overscroll-behavior-y: none;
+    -webkit-tap-highlight-color: transparent;
+    font-family: var(--ff);
+    background-color: var(--bg);
+    color: var(--tx);
+  }
+}
+
+/* === 1. LIGHT THEME (Default — WCAG AA Contrast Hardened, C18) === */
+:root,
+[data-theme='light'] {
+  --ff: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --nf: 'Plus Jakarta Sans', -apple-system, sans-serif;
+  --desktop-bg: #ebebf0;
+  --bg: #ffffff;
+  --surf: #f5f5f7;
+  --elev: #ebebef;
+  --tx: #141416;
+  --tx2: #575761;
+  --bd: rgba(0, 0, 0, 0.08);
+  --bd2: rgba(0, 0, 0, 0.24);
+  --ac: #c8f03c;
+  --acfg: #141600;
+  --ac2: #5b3f95;
+  --keypad: #5b3f95;
+  --keypad-fg: #ffffff;
+  --ok: #3f6400;
+  --bad: #b82e2e;
+  --warn: #7d5100;
+  --chart: #5b3f95;
+  --scrim: rgba(20, 20, 22, 0.45);
+  --sheet: #ffffff;
+  --navbg: #ffffff;
+  --navact: #4f6f00;
+  --navactfg: #ffffff;
+  --t1: #eef7c9;
+  --t2: #d6f1ea;
+  --t3: #e5dcfa;
+  --coral: #ff6b6b;
+  --cta-dark-bg: #101200;
+  --cta-dark-fg: #c8f03c;
+}
+
+/* === 2. DARK THEME (WCAG AA Contrast Hardened, C18) === */
+[data-theme='dark'] {
+  --ff: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --nf: 'Plus Jakarta Sans', -apple-system, sans-serif;
+  --desktop-bg: #08090c;
+  --bg: #0f1014;
+  --surf: #191b22;
+  --elev: #232630;
+  --tx: #f5f6f8;
+  --tx2: #a5a8b8;
+  --bd: rgba(255, 255, 255, 0.08);
+  --bd2: rgba(255, 255, 255, 0.22);
+  --ac: #c8f03c;
+  --acfg: #141600;
+  --ac2: #a98ef0;
+  --keypad: #4a3280;
+  --keypad-fg: #ffffff;
+  --ok: #a6e22e;
+  --bad: #ff7373;
+  --warn: #f5b942;
+  --chart: #a98ef0;
+  --scrim: rgba(0, 0, 0, 0.68);
+  --sheet: #16181f;
+  --navbg: #16181f;
+  --navact: #c8f03c;
+  --navactfg: #141600;
+  --t1: rgba(200, 240, 60, 0.16);
+  --t2: rgba(45, 212, 191, 0.16);
+  --t3: rgba(169, 142, 240, 0.2);
+  --coral: #ff7373;
+  --cta-dark-bg: #141600;
+  --cta-dark-fg: #c8f03c;
+}
+
+/* === 3. VIP ROYAL GOLD (WCAG AA Contrast Hardened, C18) === */
+[data-theme='vip-gold'] {
+  --ff: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --nf: 'Plus Jakarta Sans', -apple-system, sans-serif;
+  --desktop-bg: #070604;
+  --bg: #0c0a07;
+  --surf: #18140d;
+  --elev: #241e13;
+  --tx: #fef7e0;
+  --tx2: #d4bc88;
+  --bd: rgba(245, 190, 66, 0.18);
+  --bd2: rgba(245, 190, 66, 0.36);
+  --ac: #f5be42;
+  --acfg: #1a1200;
+  --ac2: #e5ad4c;
+  --keypad: #3a2b12;
+  --keypad-fg: #fef7e0;
+  --ok: #a8df60;
+  --bad: #ff7b7b;
+  --warn: #fbbf24;
+  --chart: #f5be42;
+  --scrim: rgba(8, 6, 3, 0.75);
+  --sheet: #14100a;
+  --navbg: #14100a;
+  --navact: #f5be42;
+  --navactfg: #1a1200;
+  --t1: rgba(245, 190, 66, 0.18);
+  --t2: rgba(224, 159, 62, 0.16);
+  --t3: rgba(254, 243, 199, 0.12);
+  --coral: #fb7185;
+  --cta-dark-bg: #1a1200;
+  --cta-dark-fg: #f5be42;
+}
+
+/* === 4. VIP CYBER NEON (WCAG AA Contrast Hardened, C18) === */
+[data-theme='vip-neon'] {
+  --ff: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --nf: 'Plus Jakarta Sans', -apple-system, sans-serif;
+  --desktop-bg: #04060d;
+  --bg: #070914;
+  --surf: #101528;
+  --elev: #19213d;
+  --tx: #eaf6ff;
+  --tx2: #93b9df;
+  --bd: rgba(0, 245, 212, 0.16);
+  --bd2: rgba(0, 245, 212, 0.34);
+  --ac: #00f5d4;
+  --acfg: #031917;
+  --ac2: #c084fc;
+  --keypad: #2e1d5c;
+  --keypad-fg: #ffffff;
+  --ok: #00f5d4;
+  --bad: #ff6b96;
+  --warn: #fbbf24;
+  --chart: #c084fc;
+  --scrim: rgba(4, 6, 15, 0.78);
+  --sheet: #0c1020;
+  --navbg: #0c1020;
+  --navact: #00f5d4;
+  --navactfg: #031917;
+  --t1: rgba(0, 245, 212, 0.16);
+  --t2: rgba(56, 189, 248, 0.16);
+  --t3: rgba(192, 132, 252, 0.2);
+  --coral: #ff6b96;
+  --cta-dark-bg: #031917;
+  --cta-dark-fg: #00f5d4;
+}
+
+/* Interactive micro-animations from reference design */
+.tap {
+  transition: transform 0.18s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.18s, opacity 0.18s;
+  cursor: pointer;
+}
+.tap:active:not(:disabled) {
+  transform: scale(0.95);
+  filter: brightness(0.94);
+}
+
+.sheetin {
+  animation: sheetUp 0.36s cubic-bezier(0.34, 1.25, 0.64, 1);
+}
+@keyframes sheetUp {
+  from {
+    transform: translateY(48px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+@keyframes sh {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+.sk {
+  background: linear-gradient(90deg, var(--surf) 25%, var(--elev) 50%, var(--surf) 75%);
+  background-size: 200% 100%;
+  animation: sh 1.6s linear infinite;
+}
+
+/* Surface helpers */
+.cru-card {
+  background-color: var(--surf);
+  border-radius: 18px;
+}
+
+.cru-sheet {
+  background-color: var(--sheet);
+  color: var(--tx);
+  border-radius: 28px 28px 0 0;
+  box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.16);
+}
+
+@media (min-width: 640px) {
+  .cru-sheet {
+    border-radius: 28px;
+  }
+}
+
+.cru-icon-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background-color: var(--surf);
+  color: var(--tx);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cru-input {
+  background-color: var(--surf);
+  color: var(--tx);
+  border: 1px solid var(--bd);
+  border-radius: 14px;
+  outline: none;
+  transition: border-color 0.15s;
+}
+.cru-input:focus {
+  border-color: var(--bd2);
+}
+
+.cru-btn-primary {
+  background-color: var(--ac);
+  color: var(--acfg);
+  border-radius: 16px;
+  font-weight: 600;
+}
+
+.cru-btn-secondary {
+  background-color: var(--surf);
+  color: var(--tx);
+  border-radius: 16px;
+  font-weight: 600;
+}
+
+.cru-btn-outline {
+  background-color: transparent;
+  color: var(--tx);
+  border: 1px solid var(--bd2);
+  border-radius: 16px;
+  font-weight: 600;
+}
+
+.vip-gold-border {
+  box-shadow: 0 0 0 1.5px rgba(245, 190, 66, 0.65), 0 8px 28px rgba(245, 190, 66, 0.16);
+}
+
+.vip-neon-border {
+  box-shadow: 0 0 0 1.5px rgba(0, 245, 212, 0.55), 0 8px 28px rgba(0, 245, 212, 0.16);
+}
+
+/* Custom range slider styled cleanly */
+input[type='range'].cru-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--elev);
+  outline: none;
+}
+input[type='range'].cru-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--ac);
+  border: 3px solid var(--acfg);
+  cursor: pointer;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

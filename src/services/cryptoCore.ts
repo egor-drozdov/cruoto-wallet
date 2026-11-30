@@ -1,0 +1,418 @@
+import { Buffer } from 'buffer';
+import { generateMnemonic, validateMnemonic } from '@scure/bip39';
+import { wordlist } from '@scure/bip39/wordlists/english';
+import { mnemonicToPrivateKey } from '@ton/crypto';
+import { WalletContractV5R1 } from '@ton/ton';
+import { mnemonicToAccount } from 'viem/accounts';
+import type { DerivedAccount, EncryptedVaultBlob } from '../types/wallet';
+
+// OWASP 2024+ recommended PBKDF2-SHA256 iterations (>= 600,000)
+export const PBKDF2_ITERATIONS = 600_000;
+
+// Fixed plaintext byte length for vault slots so primary and decoy ciphertexts are identical in size (A6)
+const VAULT_SLOT_PADDED_BYTES = 320;
+
+export interface SecretStrengthResult {
+  score: 0 | 1 | 2 | 3;
+  label: 'Weak' | 'Fair' | 'Strong' | 'Very strong';
+  isRecommended: boolean;
+  hint: string;
+}
+
+/**
+ * Evaluates PIN or Password strength (A1).
+ * - PIN mode: 6–12 digits (8+ recommended).
+ * - Password mode: 8+ characters with mixed classes recommended.
+ */
+export function evaluateSecretStrength(secret: string, mode: 'pin' | 'password'): SecretStrengthResult {
+  const len = secret.length;
+  if (mode === 'pin') {
+    const uniqueDigits = new Set(secret.split('')).size;
+    const isSequential = /^012345|123456|234567|345678|456789|987654|654321/.test(secret);
+    if (len < 6 || uniqueDigits <= 2 || isSequential) {
+      return {
+        score: 0,
+        label: 'Weak',
+        isRecommended: false,
+        hint: 'Use 8–12 non-repeating digits, or switch to Password mode.',
+      };
+    }
+    if (len < 8) {
+      return {
+        score: 1,
+        label: 'Fair',
+        isRecommended: false,
+        hint: '6–7 digits work, but 8+ digits or a password is much safer offline.',
+      };
+    }
+    if (len < 10) {
+      return {
+        score: 2,
+        label: 'Strong',
+        isRecommended: true,
+        hint: 'Good PIN length. A mixed password is even harder to brute-force offline.',
+      };
+    }
+    return {
+      score: 3,
+      label: 'Very strong',
+      isRecommended: true,
+      hint: 'Strong numeric PIN.',
+    };
+  }
+
+  // Password mode
+  if (len < 8) {
+    return {
+      score: 0,
+      label: 'Weak',
+      isRecommended: false,
+      hint: 'Password must be at least 8 characters.',
+    };
+  }
+  let classes = 0;
+  if (/[a-z]/.test(secret)) classes += 1;
+  if (/[A-Z]/.test(secret)) classes += 1;
+  if (/[0-9]/.test(secret)) classes += 1;
+  if (/[^a-zA-Z0-9]/.test(secret)) classes += 1;
+
+  if (len >= 12 && classes >= 3) {
+    return { score: 3, label: 'Very strong', isRecommended: true, hint: 'Resistant to offline brute-force.' };
+  }
+  if (len >= 10 || classes >= 3) {
+    return { score: 2, label: 'Strong', isRecommended: true, hint: 'Good passphrase strength.' };
+  }
+  return {
+    score: 1,
+    label: 'Fair',
+    isRecommended: false,
+    hint: 'Add uppercase, numbers, or symbols (12+ chars recommended).',
+  };
+}
+
+function padVaultPlaintext(json: string): string {
+  // Pad with spaces (valid JSON whitespace) to a fixed byte length so ciphertext lengths match
+  const enc = new TextEncoder();
+  const bytes = enc.encode(json).length;
+  if (bytes >= VAULT_SLOT_PADDED_BYTES) return json;
+  return json + ' '.repeat(VAULT_SLOT_PADDED_BYTES - bytes);
+}
+
+export function createNewMnemonic(wordCount: 12 | 24 = 12): string {
+  const strength = wordCount === 24 ? 256 : 128;
+  return generateMnemonic(wordlist, strength);
+}
+
+/**
+ * Validates standard BIP-39 English mnemonics (12, 15, 18, 21, or 24 words).
+ */
+export function isValidMnemonicPhrase(phrase: string): boolean {
+  const cleaned = phrase.trim().toLowerCase().replace(/\s+/g, ' ');
+  const words = cleaned.split(' ').filter(Boolean);
+  if (![12, 15, 18, 21, 24].includes(words.length)) return false;
+  return validateMnemonic(cleaned, wordlist);
+}
+
+/**
+ * 100% Standard Official Account Derivation (P1-2 Hardened):
+ * - TON: Standard WalletContractV5R1 (W5) from the EXACT mnemonic using standard `subwalletNumber: index`.
+ *   Fully recoverable in standard W5-compatible TON wallets — zero custom word suffixes, zero silent fallbacks!
+ * - EVM: Standard BIP-44 m/44'/60'/0'/0/{index} (MetaMask / Rabby / Ledger compatible).
+ */
+export async function deriveMultiChainAccount(
+  mnemonic: string,
+  index: number,
+  name: string,
+  isDecoy = false
+): Promise<DerivedAccount> {
+  const cleaned = mnemonic.trim().toLowerCase().replace(/\s+/g, ' ');
+  if (!isValidMnemonicPhrase(cleaned)) {
+    throw new Error('Cannot derive account: invalid BIP-39 mnemonic phrase.');
+  }
+  const words = cleaned.split(' ');
+
+  // 1. Standard EVM EOA derivation (secp256k1 BIP-44 m/44'/60'/0'/0/{index})
+  const evmAccount = mnemonicToAccount(cleaned, { addressIndex: index });
+
+  // 2. Standard TON WalletContractV5R1 (W5) derivation using standard subwalletNumber (NO silent fallback)
+  const tonKeyPair = await mnemonicToPrivateKey(words);
+  const walletV5 = WalletContractV5R1.create({
+    publicKey: tonKeyPair.publicKey,
+    walletId: {
+      networkGlobalId: -239,
+      context: { workchain: 0, subwalletNumber: index, walletVersion: 'v5r1' },
+    },
+  });
+  const tonAddress = walletV5.address.toString({ bounceable: false, urlSafe: true });
+
+  return {
+    index,
+    name,
+    tonAddress,
+    evmAddress: evmAccount.address,
+    isDecoy,
+  };
+}
+
+// --- AES-256-GCM Local Vault Encryption (600,000 PBKDF2-SHA256 iterations) ---
+
+function toBase64(bytes: Uint8Array): string {
+  let bin = '';
+  for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+  return btoa(bin);
+}
+
+function fromBase64(b64: string): Uint8Array {
+  const bin = atob(b64);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+async function deriveAesKey(pin: string, salt: Uint8Array, iterations = PBKDF2_ITERATIONS): Promise<CryptoKey> {
+  const enc = new TextEncoder();
+  const keyMaterial = await crypto.subtle.importKey('raw', enc.encode(pin), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    {
+      name: 'PBKDF2',
+      salt: salt as BufferSource,
+      iterations,
+      hash: 'SHA-256',
+    },
+    keyMaterial,
+    { name: 'AES-GCM', length: 256 },
+    false,
+    ['encrypt', 'decrypt']
+  );
+}
+
+export async function encryptPayload(
+  plaintext: string,
+  pin: string,
+  iterations = PBKDF2_ITERATIONS
+): Promise<{ salt: string; iv: string; ciphertext: string; iterations: number }> {
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const key = await deriveAesKey(pin, salt, iterations);
+  const enc = new TextEncoder();
+  const encrypted = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, enc.encode(plaintext));
+  return {
+    salt: toBase64(salt),
+    iv: toBase64(iv),
+    ciphertext: toBase64(new Uint8Array(encrypted)),
+    iterations,
+  };
+}
+
+export async function decryptPayload(
+  blob: { salt: string; iv: string; ciphertext: string; iterations?: number },
+  pin: string
+): Promise<string | null> {
+  try {
+    const salt = fromBase64(blob.salt);
+    const iv = fromBase64(blob.iv);
+    const data = fromBase64(blob.ciphertext);
+    const key = await deriveAesKey(pin, salt, blob.iterations ?? PBKDF2_ITERATIONS);
+    const decrypted = await crypto.subtle.decrypt(
+      { name: 'AES-GCM', iv: iv as BufferSource },
+      key,
+      data as BufferSource
+    );
+    return new TextDecoder().decode(decrypted);
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Builds an AES-256-GCM vault with indistinguishable decoy slot (Plausible Deniability, A6):
+ * - Both primary and decoy plaintexts are padded to identical fixed length (VAULT_SLOT_PADDED_BYTES)
+ *   before encryption so inspecting localStorage never reveals ciphertext length differences
+ *   between 12/24 words or whether a Decoy PIN is configured.
+ * - Both slots use the exact same PBKDF2 iteration count.
+ */
+export async function buildEncryptedVault(
+  primaryMnemonic: string,
+  primaryPin: string,
+  decoyPin?: string,
+  iterations = PBKDF2_ITERATIONS
+): Promise<EncryptedVaultBlob> {
+  const primaryPlain = padVaultPlaintext(JSON.stringify({ mnemonic: primaryMnemonic, isDecoy: false }));
+  const primary = await encryptPayload(primaryPlain, primaryPin, iterations);
+
+  let decoyBlob: { salt: string; iv: string; ciphertext: string };
+  if (decoyPin && decoyPin !== primaryPin) {
+    const decoyMnemonic = createNewMnemonic(12);
+    const decoyPlain = padVaultPlaintext(JSON.stringify({ mnemonic: decoyMnemonic, isDecoy: true }));
+    decoyBlob = await encryptPayload(decoyPlain, decoyPin, iterations);
+  } else {
+    // Indistinguishable random encrypted slot of identical padded size for plausible deniability
+    const randomKey = toBase64(crypto.getRandomValues(new Uint8Array(24)));
+    const decoyPlain = padVaultPlaintext(JSON.stringify({ mnemonic: createNewMnemonic(12), isDecoy: true }));
+    decoyBlob = await encryptPayload(decoyPlain, randomKey, iterations);
+  }
+
+  return {
+    version: 2,
+    iterations: primary.iterations,
+    salt: primary.salt,
+    iv: primary.iv,
+    ciphertext: primary.ciphertext,
+    decoySalt: decoyBlob.salt,
+    decoyIv: decoyBlob.iv,
+    decoyCiphertext: decoyBlob.ciphertext,
+    createdAt: Date.now(),
+  };
+}
+
+/**
+ * Unlocks vault with constant-branch decryption across primary and decoy slots (A6):
+ * - Preserves backward compatibility with legacy version 1 vaults (120,000 PBKDF2 iterations)
+ *   and current version 2 vaults (600,000 PBKDF2 iterations).
+ * - ALWAYS runs BOTH primary and decoy PBKDF2+AES-GCM decryption attempts with the same
+ *   iteration count before returning, even when the primary slot already succeeded.
+ *   Rationale: prevents timing side-channel leakage that could reveal whether a user unlocked
+ *   the primary vs. decoy slot or whether a decoy slot is actively checked.
+ */
+export async function unlockVaultWithPin(
+  vault: EncryptedVaultBlob,
+  pin: string
+): Promise<{ mnemonic: string; isDecoy: boolean } | null> {
+  const iters = vault.iterations ?? (vault.version === 1 ? 120_000 : PBKDF2_ITERATIONS);
+
+  const primaryPromise = decryptPayload(
+    { salt: vault.salt, iv: vault.iv, ciphertext: vault.ciphertext, iterations: iters },
+    pin
+  );
+
+  const decoyPromise =
+    vault.decoySalt && vault.decoyIv && vault.decoyCiphertext
+      ? decryptPayload(
+          { salt: vault.decoySalt, iv: vault.decoyIv, ciphertext: vault.decoyCiphertext, iterations: iters },
+          pin
+        )
+      : // Legacy v1 vault without decoy fields: still run a dummy PBKDF2 derivation of equal cost
+        deriveAesKey(pin, fromBase64(vault.salt), iters).then(() => null);
+
+  const [primaryRes, decoyRes] = await Promise.all([primaryPromise, decoyPromise]);
+
+  if (primaryRes) {
+    const parsed = JSON.parse(primaryRes.trim()) as { mnemonic: string; isDecoy: boolean };
+    return { mnemonic: parsed.mnemonic, isDecoy: false };
+  }
+  if (decoyRes) {
+    const parsed = JSON.parse(decoyRes.trim()) as { mnemonic: string; isDecoy: boolean };
+    return { mnemonic: parsed.mnemonic, isDecoy: true };
+  }
+  return null;
+}
+
+// --- Encrypted .cruoto Cold-Backup Keyfile ---
+
+export async function exportCruotoKeyfile(mnemonic: string, password: string): Promise<string> {
+  const enc = await encryptPayload(JSON.stringify({ app: 'CruotoWallet', mnemonic, exportedAt: Date.now() }), password);
+  return JSON.stringify(
+    {
+      format: 'CRUOTO_ENCRYPTED_KEYFILE_V1',
+      cipher: 'AES-256-GCM',
+      kdf: 'PBKDF2-SHA256',
+      ...enc,
+    },
+    null,
+    2
+  );
+}
+
+export async function importCruotoKeyfile(fileContent: string, password: string): Promise<string | null> {
+  try {
+    const parsed = JSON.parse(fileContent) as {
+      format?: string;
+      salt: string;
+      iv: string;
+      ciphertext: string;
+      iterations?: number;
+    };
+    if (parsed.format !== 'CRUOTO_ENCRYPTED_KEYFILE_V1') return null;
+    const raw = await decryptPayload(
+      { ...parsed, iterations: parsed.iterations ?? 120_000 },
+      password
+    );
+    if (!raw) return null;
+    const inner = JSON.parse(raw) as { mnemonic: string };
+    return isValidMnemonicPhrase(inner.mnemonic) ? inner.mnemonic : null;
+  } catch {
+    return null;
+  }
+}
+
+// --- Security Guards: CEX Memo Guard, Phishing Heuristic, Address Formatting, Cross-Chain Mismatch ---
+
+const KNOWN_CEX_PREFIXES: { pattern: RegExp; exchange: string }[] = [
+  { pattern: /^(EQ|UQ)D5vcDeNdRN4DXE/i, exchange: 'Bybit' },
+  { pattern: /^(EQ|UQ)BynBO23ywHy_Cg/i, exchange: 'OKX' },
+  { pattern: /^(EQ|UQ)C_1YoM8RBixN95/i, exchange: 'Binance' },
+  { pattern: /^(EQ|UQ)A2kCVNwVsil2EM/i, exchange: 'KuCoin' },
+  { pattern: /^(EQ|UQ)BX63RAdgKonDn3/i, exchange: 'MEXC' },
+  { pattern: /^(EQ|UQ)Chs2G4L4o3jH2q/i, exchange: 'Gate.io' },
+  { pattern: /^(EQ|UQ)Dk2v9J3bK9mP1w/i, exchange: 'HTX' },
+];
+
+export function detectCexDepositAddress(address: string): string | null {
+  const trimmed = address.trim();
+  if (!trimmed) return null;
+  for (const item of KNOWN_CEX_PREFIXES) {
+    if (item.pattern.test(trimmed)) return item.exchange;
+  }
+  if (/binance|bybit|okx|kucoin|mexc|gate|htx/i.test(trimmed)) {
+    return 'Centralized Exchange (CEX)';
+  }
+  return null;
+}
+
+const KNOWN_PHISHING_DOMAINS = [
+  'ton-airdrop-claim.xyz',
+  'stonfi-bonus.org',
+  'fragment-stars-free.com',
+  'uniswap-v4-claim.io',
+  'aave-rewards-drop.net',
+  'telegram-premium-gift.xyz',
+  'cruoto-airdrop.com',
+];
+
+export function checkPhishingDomain(urlOrDomain: string): { isPhishing: boolean; reason?: string } {
+  const cleaned = urlOrDomain.trim().toLowerCase().replace(/^https?:\/\//, '').split('/')[0];
+  if (!cleaned) return { isPhishing: false };
+  if (KNOWN_PHISHING_DOMAINS.some((d) => cleaned === d || cleaned.endsWith(`.${d}`))) {
+    return { isPhishing: true, reason: 'Matches local phishing blocklist.' };
+  }
+  if (/(ston-?fi|fragrnent|fragement|un1swap|tonkeeper-claim|cru0to)/i.test(cleaned)) {
+    return { isPhishing: true, reason: 'Lookalike typosquatting pattern impersonating a known DeFi domain.' };
+  }
+  return { isPhishing: false };
+}
+
+export function detectCrossChainMismatch(address: string, selectedChain: 'TON' | 'ETHEREUM' | 'BASE' | 'ARBITRUM'): string | null {
+  const trimmed = address.trim();
+  if (!trimmed || trimmed.endsWith('.ton') || trimmed.endsWith('.eth')) return null;
+  const isEvm = /^0x[a-fA-F0-9]{40}$/.test(trimmed);
+  const isTon = /^(EQ|UQ|kQ|0Q)[A-Za-z0-9_-]{46}$/.test(trimmed);
+  if (selectedChain === 'TON' && isEvm) {
+    return 'Cross-Chain Mismatch Blocked: You pasted an EVM (0x...) address while sending on the TON network.';
+  }
+  if (selectedChain !== 'TON' && isTon) {
+    return `Cross-Chain Mismatch Blocked: You pasted a TON (${trimmed.slice(0, 2)}...) address while sending on ${selectedChain}.`;
+  }
+  return null;
+}
+
+export function formatHighlightedAddress(addr: string): { prefix: string; middle: string; suffix: string } {
+  if (!addr || addr.length < 14) return { prefix: addr, middle: '', suffix: '' };
+  return {
+    prefix: addr.slice(0, 6),
+    middle: '...',
+    suffix: addr.slice(-6),
+  };
+}
+
+// Keep Buffer referenced so bundlers include it cleanly
+export const _bufferCheck = typeof Buffer !== 'undefined';
