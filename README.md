@@ -3,6 +3,10 @@
 100% self-custodial, zero-backend multi-chain Web3 wallet built for **Telegram Mini App** and **Offline PWA**.
 Supports **TON (`WalletContractV5R1` / W5 Gasless USDT)** and **EVM** (Ethereum, Base, Arbitrum) from a single BIP-39 recovery phrase.
 
+- **Live Web App (GitHub Pages):** https://egor-drozdov.github.io/cruoto-wallet/
+- **GitHub Repository:** https://github.com/egor-drozdov/cruoto-wallet
+- **AI Assistant Context:** see [CLAUDE.md](./CLAUDE.md) and [AGENTS.md](./AGENTS.md)
+
 ## Quick Start
 
 ```bash

@@ -1,0 +1,44 @@
+# Cruoto Wallet ($CRU) — AI Assistant Context (`CLAUDE.md` / `AGENTS.md`)
+
+This document provides complete, up-to-date architectural and product context for any AI assistant (Claude Code, Cursor, Gemini, Codex, ChatGPT) working inside `/Users/Yegor/Documents/cruoto`.
+
+## 1. Live Deployment & Repository
+- **Production Website (GitHub Pages):** https://egor-drozdov.github.io/cruoto-wallet/
+- **GitHub Repository:** https://github.com/egor-drozdov/cruoto-wallet (`main` branch, auto-deployed via `.github/workflows/deploy.yml`)
+- **Local Project Folder:** `/Users/Yegor/Documents/cruoto`
+- **Version:** `1.1.0` (`package.json`, injected via `__APP_VERSION__` in `vite.config.ts`)
+
+## 2. Tech Stack & Commands
+- **Stack:** Vite 6, React 19, TypeScript 5.7, Tailwind CSS 3.4, `@ton/ton` (`WalletContractV5R1` / W5 Gasless), `viem` (Ethereum, Base, Arbitrum), `@scure/bip39`, `lucide-react`, `qrcode.react`, `vitest`.
+- **Commands:**
+  - `npm run dev` — start local dev server
+  - `npm run build` — run `tsc -b && vite build` (must pass with 0 errors)
+  - `npm test` — run `vitest run` (`src/services/cryptoCore.test.ts`, 5 unit tests)
+
+## 3. What Was Implemented (Current State v1.1.0)
+1. **Reference Visual Design System (`design/Cruoto-Wallet-Design.html`):**
+   - Light theme is default (`#ffffff` bg, `#f5f5f7` cards, `#c8f03c` electric lime accent, `#5b3f95` deep purple keypad & charts).
+   - 5 themes supported via CSS variables in `src/index.css` (`light`, `dark`, `auto`, `vip-gold`, `vip-neon`), all hardened for WCAG AA contrast (≥ 4.5:1 on `--tx2` and status badges).
+   - Self-hosted `Plus Jakarta Sans` woff2 fonts (`400`–`800`) in `public/fonts/` — zero external Google Fonts requests.
+   - Desktop responsive phone frame (`430px` rounded card on `>768px`, plus right-side Telegram QR widget on `>1100px`).
+2. **Bilingual Interface (`EN / RU`):**
+   - Zero-dependency dictionary in `src/i18n/en.ts`, `src/i18n/ru.ts`, and `src/i18n/index.ts` (`t('key')`).
+   - Reactive `locale` / `setLocale` in `WalletContext.tsx` (persisted in `cruoto_settings_v1`, switchable in **Settings** and **Account Menu**).
+3. **Security Hardening (Block A):**
+   - **Vault Encryption (`src/services/cryptoCore.ts`):** AES-256-GCM + PBKDF2-SHA256 (`600,000` iterations for v2; backward-compatible with v1 `120,000` iterations).
+   - **Indistinguishable Decoy Slot:** Primary and decoy payloads are padded to a fixed `320` bytes before encryption and both slots are decrypted in parallel on every unlock attempt to prevent size/timing side-channels.
+   - **Persistent PIN/Password Guard (`src/hooks/useVault.ts`):** Stored in `localStorage` (`cruoto_pin_guard_v1`) with exponential lockout (`30s → 2m → 10m → 1h` after every 5 failed attempts). Supports Password mode (`8+` chars, recommended) and numeric PIN (`6–12` digits) with live strength meter and in-app PIN upgrade (`changeVaultPin`).
+   - **Safe Clear All Data (`src/components/SettingsModal.tsx`):** Confirmation bottom sheet requiring the user to type `DELETE`, resetting React context state before `localStorage.clear()`.
+   - **Service Worker (`public/sw.js`, `src/main.tsx`):** Versioned cache (`__SW_CACHE_VERSION__`), network-first for navigation/HTML, cache-first for `assets/` & `fonts/`, and user-controlled update toast (`New version available — Reload`).
+   - **RPC Failover & Staleness (`src/services/rpc/*`):** 8-second timeout per node, automatic multi-node failover, 5-minute staleness indicator (`Prices stale / Network unavailable · last known`), and `Send` button lock when RPC is offline.
+4. **Modular Codebase Structure (Block D):**
+   - `src/components/modals/` — `SendModal.tsx`, `ReceiveModal.tsx`, `FragmentHub.tsx`, `GiftEnvelope.tsx`, `SplitBill.tsx`, `MultiSender.tsx`, `PortfolioAnalytics.tsx`, `MiniExplorer.tsx`, `DappScanner.tsx`, `index.tsx`.
+   - `src/hooks/` — `usePersistedState.ts` (safe `try/catch` + `QuotaExceededError` toast), `useVault.ts`, `usePortfolio.ts`, `useTransactions.ts`.
+   - `src/services/rpc/` — `shared.ts`, `ton.ts`, `evm.ts`, `prices.ts`, `security.ts` (re-exported via `src/services/blockchainRpc.ts`).
+   - `src/utils/format.ts` — `formatChangePct()` (renders neutral `0.0%` when `|change| < 0.05%`) and `truncateMiddle()`.
+
+## 4. Strict Product & Legal Rules (Never Violate)
+- **No Fiat / No Custodial Features:** Never add "Buy with card", fiat on/off-ramps, bank widgets, or P2P escrow.
+- **No Investment Promises:** `$CRU` is strictly a utility token for interface fee discounts (`0.50% → 0.25% → 0.00%`) and VIP themes. All Earn APYs must be labeled as historical/variable third-party metrics.
+- **Mandatory Legal Shield:** The 4-checkbox Legal Shield (`src/components/LegalShieldModal.tsx`) must remain mandatory before key generation.
+- **Vault Compatibility:** Never break decryption of existing `version: 1` (`120,000` iterations) or `version: 2` (`600,000` iterations) vaults.
