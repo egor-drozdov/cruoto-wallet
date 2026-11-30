@@ -31,6 +31,7 @@ import { formatChangePct } from '../utils/format';
 import { t as tr } from '../i18n';
 import { CoinIcon } from './CoinIcon';
 import { MarketList } from './MarketList';
+import { WalletStatus } from './WalletStatus';
 
 function getTokenTileStyle(symbol: string, verified: boolean): { bg: string; fg: string; glyph: string } {
   if (!verified) return { bg: 'color-mix(in srgb, var(--bad) 16%, transparent)', fg: 'var(--bad)', glyph: '?' };
@@ -275,16 +276,7 @@ export const WalletTab: React.FC = () => {
             );
           })()}
         </div>
-        <button
-          onClick={() => refreshLiveData()}
-          className="tap inline-flex items-center gap-1.5 text-[12px] font-medium mt-2 px-3 py-1 rounded-full"
-          style={{ color: 'var(--tx2)', backgroundColor: 'var(--surf)' }}
-        >
-          <span>
-            Live On-Chain · {gasLabel} · {feeTier.label} {feeTier.swapFeePct.toFixed(2)}%
-          </span>
-          <RefreshCw className={`w-3 h-3 ${isRefreshing ? 'animate-spin' : ''}`} />
-        </button>
+        <WalletStatus />
       </div>
 
       {/* Stale Prices Warning Banner (matches s-Wallet-Loading) */}

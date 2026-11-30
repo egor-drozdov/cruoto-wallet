@@ -6,6 +6,7 @@ import { WalletContractV5R1 } from '@ton/ton';
 import { mnemonicToAccount } from 'viem/accounts';
 import type { DerivedAccount, EncryptedVaultBlob } from '../types/wallet';
 import { addressMismatch, FAMILY_LABEL } from './addressing';
+import { deriveBitcoin, deriveTron } from './chains/derive';
 import type { CoinChain } from '../types/wallet';
 
 // OWASP 2024+ recommended PBKDF2-SHA256 iterations (>= 600,000)
@@ -147,11 +148,17 @@ export async function deriveMultiChainAccount(
   });
   const tonAddress = walletV5.address.toString({ bounceable: false, urlSafe: true });
 
+  // 3. TRON (m/44'/195'/0'/0/{index}) and Bitcoin native segwit (m/84'/0'/0'/0/{index})
+  const tronAddress = deriveTron(cleaned, index).address;
+  const btcAddress = deriveBitcoin(cleaned, index).address;
+
   return {
     index,
     name,
     tonAddress,
     evmAddress: evmAccount.address,
+    tronAddress,
+    btcAddress,
     isDecoy,
   };
 }

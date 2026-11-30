@@ -229,6 +229,43 @@ export const en = {
   'wallet.soon': 'Soon',
   'wallet.cruSoon': 'Not launched yet · tap for details',
   'wallet.indicativeRate': 'Indicative spot rate',
+
+  // Wallet status sheet
+  'status.title': 'Wallet status',
+  'status.live': 'Live',
+  'status.stale': 'Prices stale',
+  'status.offline': 'Offline',
+  'status.connection': 'Network connection',
+  'status.prices': 'Prices',
+  'status.source': 'Source: {src}',
+  'status.updated': 'updated {ago} ago',
+  'status.never': 'never',
+  'status.fees': 'Network fees',
+  'status.feesBody': 'Ethereum gas is about {gwei} gwei. A TON transfer costs roughly ${ton}. Fees go to the network, not to Cruoto.',
+  'status.gas.low': 'Low',
+  'status.gas.normal': 'Normal',
+  'status.gas.high': 'High',
+  'status.tier': 'Fee tier',
+  'status.tierBody': 'Your swap interface fee is {pct}%. Holding more $CRU lowers it.',
+  'status.openBonuses': 'See all tiers',
+  'status.preview': 'Preview mode',
+  'status.previewBody': '$CRU has not launched yet. Balances and rewards marked Preview are a demo until launch.',
+  'status.refresh': 'Refresh now',
+
+  // Receive
+  'recv.title': 'Receive',
+  'recv.standard': 'Standard address',
+  'recv.network': 'Network',
+  'recv.copy': 'Copy',
+  'recv.share': 'Share',
+  'recv.copied': 'Address copied',
+  'recv.viewExplorer': 'View on block explorer',
+  'recv.noAddress': 'Unlock your wallet to see this address. Older sessions get new network addresses after the next unlock.',
+  'recv.onlyWarn': 'Send only {net} assets to this address',
+  'recv.note.ton': 'Works for TON, USDT on TON and other TON tokens. Starts with UQ or EQ.',
+  'recv.note.evm': 'One 0x address works on Ethereum, Base, Arbitrum, BNB Chain and Polygon. Pick the network the sender uses, a wrong network can lose funds.',
+  'recv.note.tron': 'Use for TRX and USDT on TRON (TRC20). Starts with T.',
+  'recv.note.btc': 'Bitcoin SegWit address starting with bc1. Do not send other coins to it.',
 } as const;
 
 export type TranslationKey = keyof typeof en;

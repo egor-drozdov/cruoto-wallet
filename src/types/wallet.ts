@@ -14,6 +14,8 @@ export interface DerivedAccount {
   name: string;
   tonAddress: string; // Standard TON WalletContractV5R1 (W5)
   evmAddress: string; // Standard BIP-44 EVM EOA
+  tronAddress?: string; // BIP-44 m/44'/195'/0'/0/i (older sessions may not have it until next unlock)
+  btcAddress?: string; // BIP-84 native segwit m/84'/0'/0'/0/i
   isDecoy?: boolean;
 }
 
