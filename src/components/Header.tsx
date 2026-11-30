@@ -18,7 +18,8 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useWallet } from '../context/WalletContext';
-import { AVAILABLE_LOCALES, t } from '../i18n';
+import { t } from '../i18n';
+import { LanguagePicker } from './LanguagePicker';
 import { CURRENCY_RATES } from '../services/blockchainRpc';
 import { formatHighlightedAddress } from '../services/cryptoCore';
 import type { DisplayCurrency, ThemeMode } from '../types/wallet';
@@ -51,8 +52,6 @@ export const Header: React.FC = () => {
     togglePrivacyMode,
     theme,
     setTheme,
-    locale,
-    setLocale,
     openModal,
     lockWallet,
     activeTab,
@@ -257,22 +256,7 @@ export const Header: React.FC = () => {
                 <span className="text-[12px] font-semibold" style={{ color: 'var(--tx2)' }}>
                   {t('header.appearance')}
                 </span>
-                <div className="inline-flex p-0.5 rounded-[10px]" style={{ backgroundColor: 'var(--surf)' }}>
-                  {AVAILABLE_LOCALES.map((loc) => (
-                    <button
-                      key={loc.id}
-                      onClick={() => setLocale(loc.id)}
-                      className="tap px-2.5 py-1 rounded-[8px] text-[11px] font-bold"
-                      style={
-                        locale === loc.id
-                          ? { backgroundColor: 'var(--ac)', color: 'var(--acfg)' }
-                          : { color: 'var(--tx2)' }
-                      }
-                    >
-                      {loc.short}
-                    </button>
-                  ))}
-                </div>
+                <LanguagePicker variant="compact" />
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {THEMES.map((t) => {

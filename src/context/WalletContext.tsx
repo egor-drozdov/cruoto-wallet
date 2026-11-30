@@ -23,7 +23,7 @@ import { usePersistedState } from '../hooks/usePersistedState';
 import { useVault } from '../hooks/useVault';
 import { usePortfolio } from '../hooks/usePortfolio';
 import { useTransactions } from '../hooks/useTransactions';
-import { setLocale as applyI18nLocale, type LocaleCode } from '../i18n';
+import { setLocale as applyI18nLocale, detectInitialLocale, isLocaleCode, t as tr, type LocaleCode } from '../i18n';
 
 const INITIAL_QUESTS: QuestItem[] = [
   {
@@ -86,7 +86,7 @@ interface PersistedSettings {
 
 const DEFAULT_SETTINGS: PersistedSettings = {
   theme: 'light',
-  locale: 'en',
+  locale: detectInitialLocale(),
   currency: 'USD',
   privacyMode: false,
   legalAccepted: false,
@@ -208,16 +208,19 @@ interface WalletContextValue {
   exportMnemonicForBackup: () => string | null;
   vaultBlob: EncryptedVaultBlob | null;
   toast: string | null;
-  showToast: (msg: string) => void;
+  toastCenter: boolean;
+  showToast: (msg: string, opts?: { center?: boolean; ms?: number }) => void;
 }
 
 const WalletContext = createContext<WalletContextValue | null>(null);
 
 export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [toast, setToast] = useState<string | null>(null);
-  const showToast = useCallback((msg: string) => {
+  const [toastCenter, setToastCenter] = useState(false);
+  const showToast = useCallback((msg: string, opts?: { center?: boolean; ms?: number }) => {
     setToast(msg);
-    setTimeout(() => setToast((prev) => (prev === msg ? null : prev)), 3200);
+    setToastCenter(Boolean(opts?.center));
+    setTimeout(() => setToast((prev) => (prev === msg ? null : prev)), opts?.ms ?? 3200);
   }, []);
   const handleQuotaError = useCallback(() => showToast('Storage is full'), [showToast]);
 
@@ -329,7 +332,7 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   }, []);
 
   // Synchronously sync i18n locale before rendering children so t() is always up to date
-  const currentLocale: LocaleCode = settings.locale === 'ru' ? 'ru' : 'en';
+  const currentLocale: LocaleCode = isLocaleCode(settings.locale) ? settings.locale : 'en';
   applyI18nLocale(currentLocale);
 
   useEffect(() => {
@@ -370,7 +373,7 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const setTheme = useCallback(
     (next: ThemeMode) => {
       if ((next === 'vip-gold' || next === 'vip-neon') && feeTier.id !== 'VIP_GOLD') {
-        showToast('VIP Gold & Cyber Neon themes unlock at 2,000 $CRU (VIP Gold Tier).');
+        showToast(tr('theme.locked', { n: '2,000', tier: 'VIP Gold' }), { center: true, ms: 6500 });
         return;
       }
       setSettings((s) => ({ ...s, theme: next }));
@@ -638,6 +641,7 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         exportMnemonicForBackup: vault.exportMnemonicForBackup,
         vaultBlob: vault.vaultBlob,
         toast,
+        toastCenter,
         showToast,
       }}
     >

@@ -24,7 +24,9 @@ import { useWallet } from '../context/WalletContext';
 import { BRAND_CONFIG } from '../config/brand';
 import { CURRENCY_RATES } from '../services/blockchainRpc';
 import { evaluateSecretStrength, exportCruotoKeyfile, PBKDF2_ITERATIONS } from '../services/cryptoCore';
-import { AVAILABLE_LOCALES, t as tr } from '../i18n';
+import { t as tr } from '../i18n';
+import { LanguagePicker } from './LanguagePicker';
+import { OPEN_INTRO_EVENT } from './IntroTour';
 import type { DisplayCurrency, ThemeMode } from '../types/wallet';
 
 const CURRENCIES: DisplayCurrency[] = ['USD', 'EUR', 'KZT', 'TRY', 'GBP'];
@@ -181,26 +183,8 @@ export const SettingsModal: React.FC = () => {
             ))}
           </div>
 
-          {/* Language Switcher (EN / RU) */}
-          <div className="grid grid-cols-2 gap-2 pt-1">
-            {AVAILABLE_LOCALES.map((loc) => {
-              const active = locale === loc.id;
-              return (
-                <button
-                  key={loc.id}
-                  onClick={() => setLocale(loc.id)}
-                  className="tap h-10 px-3 rounded-[12px] flex items-center justify-between text-[13px] font-semibold"
-                  style={
-                    active
-                      ? { backgroundColor: 'var(--ac)', color: 'var(--acfg)' }
-                      : { backgroundColor: 'var(--elev)', color: 'var(--tx)' }
-                  }
-                >
-                  <span>{loc.label}</span>
-                  <span className="text-[11px] font-bold opacity-80">{loc.short}</span>
-                </button>
-              );
-            })}
+          <div className="pt-1">
+            <LanguagePicker variant="full" />
           </div>
 
           <div className="grid grid-cols-2 gap-2 pt-1">
@@ -247,7 +231,7 @@ export const SettingsModal: React.FC = () => {
         </div>
 
         {/* Client-Side Architecture + Honest Threat Model (A1) */}
-        <div className="cru-card p-4 space-y-2.5">
+        <div className="cru-card p-4 space-y-3">
           <div className="flex items-center gap-3">
             <div
               className="w-11 h-11 rounded-[14px] flex items-center justify-center shrink-0"
@@ -256,13 +240,13 @@ export const SettingsModal: React.FC = () => {
               <ShieldCheck className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-[15px] font-semibold">Client-Side Architecture</div>
+              <div className="text-[15px] font-semibold">{tr('settings.clientSideTitle')}</div>
               <div className="text-[12px]" style={{ color: 'var(--tx2)' }}>
-                Zero backend. Keys never leave this device.
+                {tr('settings.clientSideSub')}
               </div>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-2 pt-1 text-[11px]" style={{ color: 'var(--tx2)' }}>
+          <div className="grid grid-cols-2 gap-2 text-[11px]" style={{ color: 'var(--tx2)' }}>
             <div className="px-3 py-2 rounded-[12px]" style={{ backgroundColor: 'var(--elev)' }}>
               Cipher: <strong style={{ color: 'var(--tx)' }}>AES-256-GCM</strong>
             </div>
@@ -270,17 +254,57 @@ export const SettingsModal: React.FC = () => {
               KDF: <strong style={{ color: 'var(--tx)' }}>{(PBKDF2_ITERATIONS / 1000).toFixed(0)}k PBKDF2</strong>
             </div>
           </div>
+          <div className="space-y-2.5">
+            {(
+              [
+                ['arch.keys.title', 'arch.keys.body', 'var(--ok)'],
+                ['arch.data.title', 'arch.data.body', 'var(--ok)'],
+                ['arch.third.title', 'arch.third.body', 'var(--warn)'],
+                ['arch.bot.title', 'arch.bot.body', 'var(--ok)'],
+                ['arch.local.title', 'arch.local.body', 'var(--warn)'],
+              ] as const
+            ).map(([title, body, dot]) => (
+              <div key={title} className="flex gap-2.5">
+                <span className="w-2 h-2 rounded-full mt-[7px] shrink-0" style={{ backgroundColor: dot }} />
+                <div>
+                  <div className="text-[13px] font-semibold">{tr(title)}</div>
+                  <div className="text-[12px] leading-[17px]" style={{ color: 'var(--tx2)' }}>
+                    {tr(body)}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
           <p className="text-[11px] leading-[16px]" style={{ color: 'var(--tx2)' }}>
-            Security note: anyone who extracts the encrypted vault from localStorage can attempt offline brute-force. A long password (8+ characters) is significantly safer than a short numeric PIN.
+            {tr('settings.offlineBruteForceNote')}
           </p>
+          <a
+            href={BRAND_CONFIG.GITHUB_REPO_URL}
+            target="_blank"
+            rel="noreferrer"
+            className="text-[12px] font-semibold inline-flex items-center gap-1"
+            style={{ color: 'var(--ac2)' }}
+          >
+            {tr('arch.verify')} <ExternalLink className="w-3.5 h-3.5" />
+          </a>
         </div>
+
+        <button
+          onClick={() => {
+            closeModal();
+            window.dispatchEvent(new Event(OPEN_INTRO_EVENT));
+          }}
+          className="tap cru-card w-full p-3.5 text-left text-[14px] font-semibold flex items-center justify-between"
+        >
+          {tr('settings.showIntro')}
+        </button>
 
         {/* Strengthen PIN / Password (A1) */}
         {isUnlocked && !isDecoySession && (
           <div className="cru-card p-4 space-y-2.5">
             <div className="flex items-center gap-2 text-[14px] font-semibold">
               <KeyRound className="w-4 h-4" style={{ color: 'var(--ac2)' }} />
-              Strengthen Vault PIN / Password
+              {tr('settings.strengthenTitle')}
             </div>
             <div className="flex gap-2">
               <input
@@ -317,7 +341,7 @@ export const SettingsModal: React.FC = () => {
                 <Activity className="w-5 h-5" />
               </div>
               <div>
-                <div className="text-[15px] font-semibold">Public RPC Pool</div>
+                <div className="text-[15px] font-semibold">{tr('settings.publicRpc')}</div>
                 <div className="text-[12px]" style={{ color: 'var(--tx2)' }}>
                   {avgLatency !== null ? `Healthy · Avg ${avgLatency}ms` : 'Standby · Multi-node failover'}
                 </div>
@@ -330,6 +354,9 @@ export const SettingsModal: React.FC = () => {
               Online
             </span>
           </div>
+          <p className="text-[12px] leading-[17px]" style={{ color: 'var(--tx2)' }}>
+            {tr('settings.explain.rpc')}
+          </p>
           <div className="space-y-1 pt-1">
             {rpcHealth.map((r) => (
               <div key={r.chain} className="flex items-center justify-between text-[12px]" style={{ color: 'var(--tx2)' }}>
@@ -353,12 +380,15 @@ export const SettingsModal: React.FC = () => {
               <Download className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-[15px] font-semibold">Export .cruoto</div>
+              <div className="text-[15px] font-semibold">{tr('settings.exportBackup')}</div>
               <div className="text-[12px]" style={{ color: 'var(--tx2)' }}>
                 Encrypted keyfile backup
               </div>
             </div>
           </div>
+          <p className="text-[12px] leading-[17px]" style={{ color: 'var(--tx2)' }}>
+            {tr('settings.explain.export')}
+          </p>
           <div className="flex gap-2">
             <input
               type="password"
@@ -390,8 +420,8 @@ export const SettingsModal: React.FC = () => {
               </div>
               <div>
                 <div className="text-[14px] font-semibold">Revoke.cash</div>
-                <div className="text-[12px]" style={{ color: 'var(--tx2)' }}>
-                  Review EVM token approvals
+                <div className="text-[12px] leading-[17px]" style={{ color: 'var(--tx2)' }}>
+                  {tr('settings.explain.revoke')}
                 </div>
               </div>
             </div>
@@ -413,8 +443,8 @@ export const SettingsModal: React.FC = () => {
               </div>
               <div>
                 <div className="text-[14px] font-semibold">Tonviewer</div>
-                <div className="text-[12px]" style={{ color: 'var(--tx2)' }}>
-                  TON Blockchain Explorer
+                <div className="text-[12px] leading-[17px]" style={{ color: 'var(--tx2)' }}>
+                  {tr('settings.explain.tonviewer')}
                 </div>
               </div>
             </div>
@@ -435,8 +465,8 @@ export const SettingsModal: React.FC = () => {
                 </div>
                 <div>
                   <div className="text-[14px] font-semibold">MIT License</div>
-                  <div className="text-[12px]" style={{ color: 'var(--tx2)' }}>
-                    Open source · {showLicense ? 'Hide' : 'Inspect'}
+                  <div className="text-[12px] leading-[17px]" style={{ color: 'var(--tx2)' }}>
+                    {tr('settings.explain.license')}
                   </div>
                 </div>
               </button>
@@ -492,7 +522,7 @@ export const SettingsModal: React.FC = () => {
                 color: 'var(--bad)',
               }}
             >
-              <RotateCcw className="w-3.5 h-3.5" /> Clear all data
+              <RotateCcw className="w-3.5 h-3.5" /> {tr('settings.clearAllData')}
             </button>
           </div>
         </div>
@@ -512,7 +542,7 @@ export const SettingsModal: React.FC = () => {
             <div className="w-10 h-1 rounded-full mx-auto -mt-1" style={{ backgroundColor: 'var(--bd2)' }} />
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2 text-[18px] font-bold" style={{ color: 'var(--bad)' }}>
-                <AlertTriangle className="w-5 h-5" /> Clear all data
+                <AlertTriangle className="w-5 h-5" /> {tr('settings.clearAllData')}
               </div>
               <button onClick={() => setShowClearConfirm(false)} className="tap cru-icon-btn">
                 <X className="w-5 h-5" />
@@ -526,12 +556,12 @@ export const SettingsModal: React.FC = () => {
                 color: 'var(--bad)',
               }}
             >
-              This permanently deletes the encrypted wallet from this device. Without your recovery phrase the funds cannot be restored.
+              {tr('settings.clearWarning')}
             </p>
 
             <div className="space-y-1.5">
               <label className="text-[12px] font-semibold" style={{ color: 'var(--tx2)' }}>
-                Type DELETE to confirm
+                {tr('settings.typeDelete')}
               </label>
               <input
                 value={deleteConfirmText}

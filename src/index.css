@@ -325,3 +325,42 @@ input[type='range'].cru-slider::-webkit-slider-thumb {
   -ms-overflow-style: none;
   scrollbar-width: none;
 }
+
+/* ===== Intro tour, guides and language picker animations ===== */
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes popIn {
+  from { opacity: 0; transform: translateY(16px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes slideFromRight {
+  from { opacity: 0; transform: translateX(36px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes slideFromLeft {
+  from { opacity: 0; transform: translateX(-36px); }
+  to { opacity: 1; transform: translateX(0); }
+}
+@keyframes orbFloat {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+@keyframes orbRing {
+  0% { transform: scale(0.85); opacity: 0.55; }
+  100% { transform: scale(1.35); opacity: 0; }
+}
+.anim-fade { animation: fadeIn 0.22s ease-out both; }
+.anim-pop { animation: popIn 0.3s cubic-bezier(0.34, 1.2, 0.64, 1) both; }
+.anim-next { animation: slideFromRight 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.anim-prev { animation: slideFromLeft 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.orb-float { animation: orbFloat 3.4s ease-in-out infinite; }
+.orb-ring { animation: orbRing 2.4s ease-out infinite; }
+.orb-ring.delay { animation-delay: 1.2s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-fade, .anim-pop, .anim-next, .anim-prev, .orb-float, .orb-ring, .sheetin {
+    animation: none !important;
+  }
+}

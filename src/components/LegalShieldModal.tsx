@@ -20,6 +20,7 @@ import {
   importCruotoKeyfile,
   isValidMnemonicPhrase,
 } from '../services/cryptoCore';
+import { t as tr } from '../i18n';
 
 /** Reusable Signature Purple Keypad from Reference Design */
 const PurpleKeypad: React.FC<{
@@ -235,6 +236,7 @@ export const OnboardingVaultModal: React.FC = () => {
   const [mode, setMode] = useState<'menu' | 'create' | 'verify' | 'pin' | 'import' | 'keyfile'>('menu');
   const [wordCount, setWordCount] = useState<12 | 24>(12);
   const [mnemonic, setMnemonic] = useState('');
+  const [savedConfirm, setSavedConfirm] = useState(false);
   const [importInput, setImportInput] = useState('');
   const [verifyInputs, setVerifyInputs] = useState<Record<number, string>>({});
 
@@ -490,6 +492,7 @@ export const OnboardingVaultModal: React.FC = () => {
     setWordCount(count);
     setMnemonic(createNewMnemonic(count));
     setVerifyInputs({});
+    setSavedConfirm(false);
     setError('');
     setMode('create');
   };
@@ -612,23 +615,26 @@ export const OnboardingVaultModal: React.FC = () => {
           <>
             <div className="flex-1 overflow-y-auto px-4 pt-2 pb-4 space-y-4">
               <h2 className="text-[26px] leading-[32px] font-bold tracking-[-0.02em]">
-                Write these {wordCount} words down
+                {tr('mn.write', { n: wordCount })}
               </h2>
 
               <div
-                className="flex gap-3 p-3.5 rounded-[18px]"
+                role="alert"
+                className="p-4 rounded-[18px] space-y-2.5"
                 style={{
-                  backgroundColor: 'color-mix(in srgb, var(--warn) 13%, var(--surf))',
-                  border: '1px solid color-mix(in srgb, var(--warn) 42%, transparent)',
+                  backgroundColor: 'color-mix(in srgb, var(--bad) 14%, var(--surf))',
+                  border: '2px solid var(--bad)',
                 }}
               >
-                <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" style={{ color: 'var(--warn)' }} />
-                <div>
-                  <div className="text-[14px] font-semibold">Never share this phrase</div>
-                  <div className="text-[13px] leading-[18px] mt-0.5" style={{ color: 'var(--tx2)' }}>
-                    Anyone with these words controls your funds. Cruoto cannot recover it.
-                  </div>
+                <div className="flex items-center gap-2 text-[15px] font-bold" style={{ color: 'var(--bad)' }}>
+                  <AlertTriangle className="w-5 h-5 shrink-0" />
+                  {tr('mn.warnTitle')}
                 </div>
+                <ul className="space-y-1.5 text-[13px] leading-[19px] font-medium list-disc pl-5" style={{ color: 'var(--bad)' }}>
+                  <li>{tr('mn.warn1')}</li>
+                  <li>{tr('mn.warn2')}</li>
+                  <li>{tr('mn.warn3')}</li>
+                </ul>
               </div>
 
               <div className="grid grid-cols-2 gap-2">
@@ -658,9 +664,23 @@ export const OnboardingVaultModal: React.FC = () => {
             </div>
 
             <div className="px-4 pt-2 pb-6 shrink-0">
+              <label
+                className="flex items-start gap-3 mb-3 text-[13px] leading-[18px] font-semibold cursor-pointer"
+                style={{ color: 'var(--tx)' }}
+              >
+                <input
+                  type="checkbox"
+                  checked={savedConfirm}
+                  onChange={(e) => setSavedConfirm(e.target.checked)}
+                  className="mt-0.5 w-5 h-5 shrink-0"
+                  style={{ accentColor: 'var(--bad)' }}
+                />
+                <span>{tr('mn.confirm')}</span>
+              </label>
               <button
+                disabled={!savedConfirm}
                 onClick={() => setMode('verify')}
-                className="tap w-full h-[56px] cru-btn-primary text-[16px]"
+                className="tap w-full h-[56px] cru-btn-primary text-[16px] disabled:opacity-40"
               >
                 I saved it
               </button>

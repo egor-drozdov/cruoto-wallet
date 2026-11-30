@@ -95,7 +95,133 @@ export const en = {
   'settings.clearWarning':
     'This permanently deletes the encrypted wallet from this device. Without your recovery phrase the funds cannot be restored.',
   'settings.typeDelete': 'Type DELETE to confirm',
+
+  // Common
+  'common.next': 'Next',
+  'common.back': 'Back',
+  'common.skip': 'Skip',
+  'common.done': 'Done',
+  'common.gotIt': 'Got it',
+  'common.close': 'Close',
+  'common.guide': 'Guide',
+
+  // Intro tour
+  'onb.s1.title': 'Your keys, your money',
+  'onb.s1.body':
+    'Cruoto is a self-custodial wallet. Your secret recovery phrase is created on this device and stays here. We never see it and cannot access your funds.',
+  'onb.s2.title': 'No servers, no accounts',
+  'onb.s2.body':
+    'There is no sign-up, email or database. The app runs in your browser or Telegram and talks straight to public blockchains.',
+  'onb.s3.title': 'One phrase, many networks',
+  'onb.s3.body':
+    'One 12 or 24-word phrase gives you addresses on TON, Ethereum, Base and Arbitrum. TON and EVM are two different families of blockchains, and Cruoto manages both for you.',
+  'onb.s4.title': 'Swap, send, earn',
+  'onb.s4.body':
+    'Swap tokens, send crypto to any address or with a gift link, and compare yields on third-party protocols. Everything lives in four tabs.',
+  'onb.s5.title': '$CRU rewards',
+  'onb.s5.body':
+    'Holding $CRU lowers your fees and unlocks bonuses. The token has not launched yet, so everything marked Preview is a demo.',
+  'onb.cta': 'Explore the app',
+  'onb.replay': 'Show intro again',
+
+  // Explore hero
+  'wallet.exploreSub':
+    'Browse live prices and try the app first. Creating a wallet takes about 10 seconds.',
+  'wallet.explore.f1.title': 'See live markets',
+  'wallet.explore.f1.body': 'Tap any coin for its chart and try paper trading with virtual money.',
+  'wallet.explore.f2.title': 'Learn as you go',
+  'wallet.explore.f2.body': 'Every tab has a short guide. Tap the Guide button any time.',
+  'wallet.explore.f3.title': 'Create when ready',
+  'wallet.explore.f3.body': 'No email, no phone number. Your wallet is encrypted on this device.',
+
+  // Theme lock
+  'theme.locked': 'VIP Gold and Cyber Neon themes unlock at {n} $CRU ({tier} tier).',
+
+  // Language
+  'lang.title': 'Language',
+  'settings.language': 'Language',
+  'settings.showIntro': 'Show intro again',
+
+  // Architecture
+  'arch.keys.title': 'Keys stay on your device',
+  'arch.keys.body':
+    'Your recovery phrase is encrypted with AES-256-GCM (key derived with PBKDF2) and saved in this browser. It is never uploaded anywhere.',
+  'arch.data.title': 'No Cruoto servers',
+  'arch.data.body':
+    'Cruoto runs no database, analytics or logging. The app is a set of static files served by GitHub Pages.',
+  'arch.third.title': 'Public services your device contacts',
+  'arch.third.body':
+    'Your browser calls public APIs directly: TON and EVM nodes, CoinGecko prices, STON.fi quotes and GoPlus security checks. Those providers can see your IP address and the public addresses you query.',
+  'arch.bot.title': 'Telegram bot',
+  'arch.bot.body':
+    'The bot only answers /start with a button that opens the app. It stores nothing and keeps no logs.',
+  'arch.local.title': 'Stored unencrypted on this device',
+  'arch.local.body':
+    'Settings, address book, watch-only labels and the transaction cache are kept in local storage without encryption. Only the recovery phrase is encrypted.',
+  'arch.verify': 'Do not trust, verify: the full source code is open on GitHub.',
+
+  // Settings explainers
+  'settings.explain.export':
+    'A backup file of your wallet, locked with its own password. Use it to restore the wallet on another device. Keep it as safe as your recovery phrase.',
+  'settings.explain.revoke':
+    'When you use a dApp on Ethereum, Base or Arbitrum you can give it permission to spend your tokens. Revoke.cash shows these permissions and lets you cancel them.',
+  'settings.explain.tonviewer':
+    'A public website where you can look up any TON address or transaction. Useful to confirm that a transfer arrived.',
+  'settings.explain.license':
+    'MIT is a free open-source license. Anyone may read, copy and reuse the code. The software is provided as is, without warranty.',
+  'settings.explain.rpc':
+    'RPC nodes are the public servers your wallet asks for balances and sends transactions through. If one fails, the wallet switches to the next.',
+
+  // Recovery phrase warning
+  'mn.write': 'Write these {n} words down',
+  'mn.warnTitle': 'This is the only way to restore your wallet',
+  'mn.warn1':
+    'Write the words on paper, in the exact order. Do not take a screenshot and do not save them in notes, chats or cloud storage.',
+  'mn.warn2': 'Anyone who has these words can take all your funds.',
+  'mn.warn3':
+    'Cruoto cannot recover them. If you lose them together with your device, the funds are gone forever.',
+  'mn.confirm': 'I wrote the words down and keep them in a safe place',
+
+  // Section guides
+  'guide.step': 'Step {n} of {m}',
+  'guide.wallet.1.t': 'Your balance',
+  'guide.wallet.1.b':
+    'The top card shows the total value of everything you hold across all networks. Prices come from CoinGecko and can be delayed by a minute.',
+  'guide.wallet.2.t': 'Send and receive',
+  'guide.wallet.2.b':
+    'Receive shows your address and a QR code. Before you send, pick the right network: a TON address works only on TON, a 0x address works on Ethereum, Base and Arbitrum. A wrong network can lose funds.',
+  'guide.wallet.3.t': 'TON and EVM in plain words',
+  'guide.wallet.3.b':
+    'TON is the blockchain built around Telegram, its addresses start with UQ or EQ. EVM is a family of networks (Ethereum, Base, Arbitrum) that share one 0x address. One recovery phrase controls both.',
+  'guide.swap.1.t': 'Pick two tokens',
+  'guide.swap.1.b':
+    'Choose what you pay with and what you want to receive. The rate is a live quote when available and an indicative estimate otherwise.',
+  'guide.swap.2.t': 'Four modes',
+  'guide.swap.2.b':
+    'Instant swaps inside one network. Cross-chain moves value between networks. Limit waits for a price you set. Dust sweeps tiny leftovers into $CRU.',
+  'guide.swap.3.t': 'Check before you confirm',
+  'guide.swap.3.b':
+    'Slippage is the price move you accept while the trade is processed. The fee is shown before you confirm. A Preview label means no real funds move.',
+  'guide.earn.1.t': 'Compare protocols',
+  'guide.earn.1.b':
+    'Earn lists third-party DeFi protocols with their historical yield (APY). APY changes all the time and is never guaranteed.',
+  'guide.earn.2.t': 'Savings goals',
+  'guide.earn.2.b':
+    'Create a goal to track progress toward a target amount. Cruoto never holds your money.',
+  'guide.earn.3.t': 'Know the risks',
+  'guide.earn.3.b':
+    'Cruoto does not manage or audit these protocols. A smart-contract bug can cause loss. Use only amounts you can afford to lose.',
+  'guide.bonuses.1.t': '$CRU balance and tiers',
+  'guide.bonuses.1.b':
+    'Your $CRU balance sets your tier. A higher tier gives lower fees. Before the token launches, balances are a preview.',
+  'guide.bonuses.2.t': 'Quests and referrals',
+  'guide.bonuses.2.b':
+    'Complete quests and invite friends to earn $CRU. Rewards are credited after the token launch.',
+  'guide.bonuses.3.t': 'Fee calculator',
+  'guide.bonuses.3.b':
+    'Enter your monthly volume to see the estimated fee for each tier. It is an estimate, not a promise.',
 } as const;
 
 export type TranslationKey = keyof typeof en;
 export type TranslationDict = Record<TranslationKey, string>;
+export type PartialDict = Partial<TranslationDict>;

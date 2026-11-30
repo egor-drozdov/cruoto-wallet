@@ -20,6 +20,9 @@ import {
   Binoculars,
   PackageOpen,
   Clock,
+  LineChart,
+  GraduationCap,
+  ShieldCheck,
 } from 'lucide-react';
 import { useWallet } from '../context/WalletContext';
 import { BRAND_CONFIG } from '../config/brand';
@@ -95,6 +98,39 @@ export const WalletTab: React.FC = () => {
             <br />
             {tr('wallet.exploreHeadline2')}
           </h1>
+          <p className="mt-2 text-[14px] leading-[20px]" style={{ color: 'var(--tx2)' }}>
+            {tr('wallet.exploreSub')}
+          </p>
+        </div>
+
+        {/* What you can do before creating a wallet */}
+        <div className="grid grid-cols-1 gap-2">
+          {(
+            [
+              [LineChart, 'wallet.explore.f1.title', 'wallet.explore.f1.body', 'var(--t1)', 'var(--ok)'],
+              [GraduationCap, 'wallet.explore.f2.title', 'wallet.explore.f2.body', 'var(--t3)', 'var(--ac2)'],
+              [ShieldCheck, 'wallet.explore.f3.title', 'wallet.explore.f3.body', 'var(--t2)', '#1aa37a'],
+            ] as const
+          ).map(([Icon, title, body, tint, fg], i) => (
+            <div
+              key={title}
+              className="cru-card p-3.5 flex items-start gap-3 anim-pop"
+              style={{ animationDelay: `${i * 90}ms` }}
+            >
+              <div
+                className="w-10 h-10 rounded-[12px] flex items-center justify-center shrink-0"
+                style={{ backgroundColor: tint, color: fg }}
+              >
+                <Icon className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="text-[14px] font-semibold">{tr(title)}</div>
+                <div className="text-[12px] leading-[17px] mt-0.5" style={{ color: 'var(--tx2)' }}>
+                  {tr(body)}
+                </div>
+              </div>
+            </div>
+          ))}
         </div>
 
         {/* Live Indicative Market List (tap any token for Charts & Paper Trading) */}

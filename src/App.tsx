@@ -12,6 +12,8 @@ import { BonusesTab } from './components/BonusesTab';
 import { LegalShieldModal, OnboardingVaultModal } from './components/LegalShieldModal';
 import { TokenDetailAndPaperModal } from './components/ChartsAndPaperTrading';
 import { SettingsModal } from './components/SettingsModal';
+import { IntroTour, hasSeenIntro, OPEN_INTRO_EVENT } from './components/IntroTour';
+import { SectionGuide, markGuideSeen } from './components/SectionGuide';
 import { SuperAppModals } from './components/modals';
 import type { ActiveTab } from './types/wallet';
 
@@ -24,7 +26,8 @@ const NAV_ITEMS: { id: ActiveTab; labelKey: 'nav.wallet' | 'nav.swap' | 'nav.ear
 ];
 
 export const App: React.FC = () => {
-  const { activeTab, setActiveTab, toast } = useWallet();
+  const { activeTab, setActiveTab, toast, toastCenter, locale } = useWallet();
+  const [introOpen, setIntroOpen] = useState<boolean>(() => !hasSeenIntro());
   const [swWaiting, setSwWaiting] = useState<ServiceWorker | null>(null);
 
   useEffect(() => {
@@ -34,6 +37,12 @@ export const App: React.FC = () => {
     };
     window.addEventListener('cruoto-sw-update', onSwUpdate);
     return () => window.removeEventListener('cruoto-sw-update', onSwUpdate);
+  }, []);
+
+  useEffect(() => {
+    const open = () => setIntroOpen(true);
+    window.addEventListener(OPEN_INTRO_EVENT, open);
+    return () => window.removeEventListener(OPEN_INTRO_EVENT, open);
   }, []);
 
   const tgBotUrl = `https://t.me/${BRAND_CONFIG.TELEGRAM_BOT_USERNAME}`;
@@ -62,6 +71,7 @@ export const App: React.FC = () => {
           className="flex-1 w-full px-4 pt-2"
           style={{ paddingBottom: 'calc(72px + env(safe-area-inset-bottom, 0px) + 24px)' }}
         >
+          <SectionGuide tab={activeTab} paused={introOpen} />
           {activeTab === 'wallet' && <WalletTab />}
           {activeTab === 'swap' && <SwapTab />}
           {activeTab === 'earn' && <EarnTab />}
@@ -130,6 +140,16 @@ export const App: React.FC = () => {
         </div>
       </aside>
 
+      {introOpen && (
+        <IntroTour
+          locale={locale}
+          onFinish={() => {
+            markGuideSeen('wallet');
+            setIntroOpen(false);
+          }}
+        />
+      )}
+
       {/* Modals & Legal Shield */}
       <LegalShieldModal />
       <OnboardingVaultModal />
@@ -154,16 +174,22 @@ export const App: React.FC = () => {
         </div>
       )}
 
-      {/* Top Toast Notification */}
+      {/* Toast: short at the top, or long and centered for important messages */}
       {toast && (
         <div
-          className="fixed top-16 left-1/2 -translate-x-1/2 z-[60] w-[90%] max-w-[380px] px-4 py-3 rounded-2xl text-[13px] font-semibold shadow-2xl text-center sheetin"
-          style={{
-            backgroundColor: 'var(--tx)',
-            color: 'var(--bg)',
-          }}
+          className={`fixed inset-x-0 z-[90] flex justify-center px-4 pointer-events-none ${
+            toastCenter ? 'inset-y-0 items-center' : 'top-16'
+          }`}
         >
-          {toast}
+          <div
+            role="status"
+            className={`w-full max-w-[380px] rounded-2xl font-semibold shadow-2xl text-center sheetin ${
+              toastCenter ? 'px-5 py-5 text-[15px] leading-[21px]' : 'px-4 py-3 text-[13px]'
+            }`}
+            style={{ backgroundColor: 'var(--tx)', color: 'var(--bg)' }}
+          >
+            {toast}
+          </div>
         </div>
       )}
     </div>
