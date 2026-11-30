@@ -196,15 +196,15 @@ export const WalletTab: React.FC = () => {
               <Lock className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-[14px] font-bold">Vault Locked</div>
-              <div className="text-[12px] opacity-80">Tap to enter PIN &amp; sign transactions</div>
+              <div className="text-[14px] font-bold">{tr('ui.vaultLocked')}</div>
+              <div className="text-[12px] opacity-80">{tr('ui.tapUnlock')}</div>
             </div>
           </div>
           <span
             className="px-3 py-1.5 rounded-xl text-[12px] font-bold shrink-0"
             style={{ backgroundColor: 'var(--cta-dark-bg)', color: 'var(--cta-dark-fg)' }}
           >
-            Unlock
+            {tr('ui.unlock')}
           </span>
         </button>
       )}
@@ -219,9 +219,9 @@ export const WalletTab: React.FC = () => {
           }}
         >
           <div className="space-y-1">
-            <div className="text-[13px] font-bold">Consider strengthening your PIN</div>
+            <div className="text-[13px] font-bold">{tr('ui.strengthenPin')}</div>
             <div className="text-[12px]" style={{ color: 'var(--tx2)' }}>
-              A password (8+ chars) or 8+ digit PIN protects better against offline brute-force.
+              {tr('ui.strengthenBody')}
             </div>
             <div className="flex gap-2 pt-1">
               <button
@@ -229,14 +229,14 @@ export const WalletTab: React.FC = () => {
                 className="tap px-3 py-1 rounded-lg text-[12px] font-bold"
                 style={{ backgroundColor: 'var(--ac)', color: 'var(--acfg)' }}
               >
-                Update in Settings
+                {tr('ui.updateInSettings')}
               </button>
               <button
                 onClick={dismissWeakPinWarning}
                 className="tap px-2.5 py-1 rounded-lg text-[12px] font-semibold"
                 style={{ color: 'var(--tx2)' }}
               >
-                Later
+                {tr('ui.later')}
               </button>
             </div>
           </div>
@@ -246,7 +246,7 @@ export const WalletTab: React.FC = () => {
       {/* Centered Portfolio Hero (matches s-Wallet) */}
       <div className="text-center pt-2">
         <div className="text-[14px] font-medium flex items-center justify-center gap-1.5" style={{ color: 'var(--tx2)' }}>
-          <span>{activeWatchOnly ? `Watch-Only · ${activeWatchOnly.label}` : 'Total Balance'}</span>
+          <span>{activeWatchOnly ? `${tr('ui.watchOnly')} · ${activeWatchOnly.label}` : tr('wallet.totalBalance')}</span>
           {(pricesStale || networkUnavailable) && (
             <span
               className="text-[11px] font-semibold px-2 py-0.5 rounded-md"
@@ -255,7 +255,7 @@ export const WalletTab: React.FC = () => {
                 color: 'var(--warn)',
               }}
             >
-              {networkUnavailable ? 'Network unavailable · last known' : 'Prices stale · last known'}
+              {networkUnavailable ? tr('wallet.networkUnavailable') : tr('wallet.pricesStale')}
             </span>
           )}
         </div>
@@ -291,9 +291,9 @@ export const WalletTab: React.FC = () => {
         >
           <AlertTriangle className="w-5 h-5 shrink-0 mt-0.5" style={{ color: 'var(--warn)' }} />
           <div>
-            <div className="text-[14px] font-semibold">Prices stale</div>
+            <div className="text-[14px] font-semibold">{tr('status.stale')}</div>
             <div className="text-[12px] mt-0.5" style={{ color: 'var(--tx2)' }}>
-              Showing last known values. Reconnecting to price feeds…
+              {tr('ui.staleBody')}
             </div>
           </div>
         </div>
@@ -522,7 +522,7 @@ export const WalletTab: React.FC = () => {
             >
               <PackageOpen className="w-6 h-6" />
             </div>
-            <div className="text-[16px] font-semibold">No NFTs or gifts yet</div>
+            <div className="text-[16px] font-semibold">{tr('wallet.noNfts')}</div>
             <div className="text-[13px]" style={{ color: 'var(--tx2)' }}>
               Gifts you receive in Telegram will appear here.
             </div>
@@ -570,7 +570,7 @@ export const WalletTab: React.FC = () => {
               >
                 <Binoculars className="w-6 h-6" />
               </div>
-              <div className="text-[16px] font-semibold">No whales tracked</div>
+              <div className="text-[16px] font-semibold">{tr('wallet.noWhales')}</div>
               <div className="text-[13px]" style={{ color: 'var(--tx2)' }}>
                 Add a wallet address to follow it in watch-only mode.
               </div>
@@ -640,7 +640,7 @@ export const WalletTab: React.FC = () => {
       {/* === RECENT ACTIVITY === */}
       <div className="space-y-2.5 pt-1">
         <div className="flex items-center justify-between px-1">
-          <span className="text-[14px] font-semibold">Recent Activity</span>
+          <span className="text-[14px] font-semibold">{tr('wallet.recentActivity')}</span>
           {txs.length > 0 && (
             <span className="text-[12px] font-medium" style={{ color: 'var(--tx2)' }}>
               {txs.length} tx
@@ -657,9 +657,9 @@ export const WalletTab: React.FC = () => {
               <Clock className="w-5 h-5" />
             </div>
             <div>
-              <div className="text-[14px] font-semibold">No activity yet</div>
+              <div className="text-[14px] font-semibold">{tr('wallet.noActivity')}</div>
               <div className="text-[12px] mt-0.5" style={{ color: 'var(--tx2)' }}>
-                Your confirmed and pending transactions show up here.
+                {tr('ui.activityBody')}
               </div>
             </div>
           </div>

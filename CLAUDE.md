@@ -42,3 +42,14 @@ This document provides complete, up-to-date architectural and product context fo
 - **No Investment Promises:** `$CRU` is strictly a utility token for interface fee discounts (`0.50% → 0.25% → 0.00%`) and VIP themes. All Earn APYs must be labeled as historical/variable third-party metrics.
 - **Mandatory Legal Shield:** The 4-checkbox Legal Shield (`src/components/LegalShieldModal.tsx`) must remain mandatory before key generation.
 - **Vault Compatibility:** Never break decryption of existing `version: 1` (`120,000` iterations) or `version: 2` (`600,000` iterations) vaults.
+
+## 5. Changes after v1.1.0 (staged branches stage-1 to stage-4)
+- **Languages:** 7 (en, ru, uk, es, de, fr, th). `src/i18n/en.ts` is the key list; `src/i18n/i18n.test.ts` fails if any language misses a key or a `{placeholder}`. Add every new string to all 7 files. Legal documents are full only in en and ru; the other five have a translated summary (`src/legal/summary.json`).
+- **Networks:** TON, Ethereum, Base, Arbitrum, BNB Chain, Polygon, TRON, Bitcoin. Metadata in `src/services/chains/networks.ts`, token catalogue in `src/services/chains/catalog.ts`, key derivation in `chains/derive.ts` (tested against BIP-84 and a published TRON vector), balances in `chains/balances.ts`.
+- **Sending:** `src/services/txEngine.ts` (`planSend` decides live or simulated). Coins of TON/EVM are live. Tokens and TRON/Bitcoin are behind Beta switches in `BRAND_CONFIG.BETA_DEFAULTS` (persisted as `cruoto_beta_v1`). Do not switch them on by default without a real-funds test.
+- **Swaps are a preview** (no execution). Real swaps and bridges are NOT implemented.
+- **Prices:** `src/services/rpc/market.ts`: CoinGecko, then Binance public mirror, then cache. FX rates come from the same CoinGecko call.
+- **Tiers:** Starter, Silver (10,000), Gold (100,000), Platinum (1,000,000) in `BRAND_CONFIG.FEE_TIERS`; logic and tests in `src/services/tiers.ts`. Staking is a preview with multipliers and no yield (keep it that way: no investment promises). Quests live in `src/config/quests.ts`.
+- **Legal:** `src/legal/*.json` is the single source. Run `npm run legal` after editing. Publisher details come from `VITE_LEGAL_*`. Never mark documents reviewed (`VITE_LEGAL_REVIEWED`) on the user's behalf.
+- **Never show fabricated data** (for example fake leaderboards). Show "after launch" instead.
+- **Bot:** `bot/worker.ts` answers /start and /help in 7 languages, stores nothing.

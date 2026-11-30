@@ -205,7 +205,7 @@ export const SettingsModal: React.FC = () => {
               className="tap h-10 px-3 rounded-[12px] flex items-center justify-between text-[13px] font-semibold"
               style={{ backgroundColor: 'var(--elev)' }}
             >
-              <span style={{ color: 'var(--tx2)' }}>Currency</span>
+              <span style={{ color: 'var(--tx2)' }}>{tr('settings.currency')}</span>
               <span className="tabular-nums">
                 {CURRENCY_RATES[currency].symbol} {currency}
               </span>
@@ -216,10 +216,10 @@ export const SettingsModal: React.FC = () => {
               className="tap h-10 px-3 rounded-[12px] flex items-center justify-between text-[13px] font-semibold"
               style={{ backgroundColor: 'var(--elev)' }}
             >
-              <span style={{ color: 'var(--tx2)' }}>Privacy</span>
+              <span style={{ color: 'var(--tx2)' }}>{tr('settings.privacy')}</span>
               <span className="inline-flex items-center gap-1">
                 {privacyMode ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                {privacyMode ? 'Hidden' : 'Visible'}
+                {privacyMode ? tr('settings.hidden') : tr('settings.visible')}
               </span>
             </button>
           </div>
@@ -231,7 +231,7 @@ export const SettingsModal: React.FC = () => {
           >
             <span className="inline-flex items-center gap-2">
               {soundEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
-              VIP Coin-Clink Sound
+              {tr('settings.sound')}
             </span>
             <span style={{ color: soundEnabled ? 'var(--ok)' : 'var(--tx2)' }}>
               {soundEnabled ? 'ON' : 'OFF'}

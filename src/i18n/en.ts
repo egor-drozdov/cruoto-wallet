@@ -451,6 +451,23 @@ export const en = {
   'shield.confirm': 'Confirm and continue',
   'shield.allDone': 'All 4 confirmed',
   'shield.progress': 'Confirm all 4 to continue ({n} of 4)',
+
+  // Common screens
+  'ui.vaultLocked': 'Vault locked',
+  'ui.tapUnlock': 'Tap to enter your PIN and sign transactions',
+  'ui.unlock': 'Unlock',
+  'ui.strengthenPin': 'Consider strengthening your PIN',
+  'ui.strengthenBody': 'A password (8+ characters) or an 8+ digit PIN protects better against offline guessing.',
+  'ui.updateInSettings': 'Update in Settings',
+  'ui.later': 'Later',
+  'ui.watchOnly': 'Watch-only',
+  'ui.staleBody': 'Showing the last known values. Reconnecting to the price feeds...',
+  'ui.activityBody': 'Your confirmed and pending transactions show up here.',
+  'settings.currency': 'Currency',
+  'settings.privacy': 'Privacy',
+  'settings.hidden': 'Hidden',
+  'settings.visible': 'Visible',
+  'settings.sound': 'VIP coin sound',
 } as const;
 
 export type TranslationKey = keyof typeof en;

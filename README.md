@@ -1,7 +1,7 @@
 # Cruoto Wallet ($CRU)
 
 100% self-custodial, zero-backend multi-chain Web3 wallet built for **Telegram Mini App** and **Offline PWA**.
-Supports **TON (`WalletContractV5R1` / W5 Gasless USDT)** and **EVM** (Ethereum, Base, Arbitrum) from a single BIP-39 recovery phrase.
+Supports **TON (`WalletContractV5R1` / W5)**, **EVM** (Ethereum, Base, Arbitrum, BNB Chain, Polygon), **TRON** and **Bitcoin** (native SegWit) from a single BIP-39 recovery phrase. Interface languages: English, Russian, Ukrainian, Spanish, German, French, Thai.
 
 - **Live Web App (GitHub Pages):** https://egor-drozdov.github.io/cruoto-wallet/
 - **GitHub Repository:** https://github.com/egor-drozdov/cruoto-wallet
@@ -13,7 +13,8 @@ Supports **TON (`WalletContractV5R1` / W5 Gasless USDT)** and **EVM** (Ethereum,
 npm install
 npm run dev      # Start local dev server
 npm run build    # Type-check (tsc -b) and production bundle
-npm test         # Run cryptoCore unit tests (Vitest)
+npm test         # Run unit tests (Vitest): crypto, key derivation, send builders, tiers, translations
+npm run legal    # Rebuild legal documents (Markdown, web pages, PDF) from src/legal/*.json
 ```
 
 ## Environment Variables
@@ -25,8 +26,10 @@ Create a `.env.local` file (never committed — excluded via `.gitignore`):
 | `VITE_FEE_RECIPIENT_TON` | Mainnet TON address for optional DEX routing fees | `null` (0 bps safe default) |
 | `VITE_FEE_RECIPIENT_EVM` | Mainnet EVM address for optional DEX routing fees | `null` (0 bps safe default) |
 | `VITE_CRU_JETTON_MASTER` | Deployed `$CRU` TEP-74 Jetton Master address | `null` (Pre-Launch mode) |
-| `VITE_GITHUB_REPO_URL` | Repository URL shown in Settings | `https://github.com/cruoto-wallet/cruoto-wallet` |
+| `VITE_GITHUB_REPO_URL` | Repository URL shown in Settings | `https://github.com/egor-drozdov/cruoto-wallet` |
 | `VITE_TELEGRAM_BOT_USERNAME` | Bot username for referral links & QR | `CruotoWalletBot` |
+| `VITE_LEGAL_PUBLISHER` / `VITE_LEGAL_CONTACT` / `VITE_LEGAL_COUNTRY` | Publisher details inserted into the legal documents | empty (documents show `[TO BE COMPLETED]`) |
+| `VITE_LEGAL_REVIEWED` | Set to `true` only after a lawyer reviewed `src/legal/*.json` | `false` (documents show a draft banner) |
 
 > **Production Safety:** Burn/zero addresses (`0x000...dEaD`, `EQAAA...`) are rejected automatically; unconfigured fee recipients safely default to `0 bps`.
 
@@ -83,3 +86,11 @@ The repository includes a GitHub Actions workflow in `.github/workflows/` that b
 1. Push to `main` (never commit `dist/`, `node_modules/`, `.env*`, or `*.tsbuildinfo`).
 2. Configure repository secrets/variables (`VITE_FEE_RECIPIENT_TON`, `VITE_FEE_RECIPIENT_EVM`, `VITE_TELEGRAM_BOT_USERNAME`) in GitHub Settings → Actions → Variables.
 3. Enable GitHub Pages → Source: **GitHub Actions**.
+
+## Beta features (off by default)
+
+Sending **tokens** (USDT, USDC, jettons, ERC-20/TRC-20) and sending on **TRON** and **Bitcoin** is implemented but switched off until you enable it in Settings, Beta features. It is covered by offline tests but has not been proven with real funds. Swaps are a preview and cross-chain swaps are marked "soon".
+
+## Legal documents
+
+`src/legal/en.json` and `ru.json` are the single source for the Terms, Privacy Policy, Risk Disclosure, $CRU Token Notice, Security and Architecture, and the MIT license. `npm run legal` generates Markdown (`docs/legal/`), web pages and PDFs (`public/legal/`). They are a draft until reviewed by a lawyer.
