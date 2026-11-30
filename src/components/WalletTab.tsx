@@ -32,6 +32,7 @@ import { t as tr } from '../i18n';
 import { CoinIcon } from './CoinIcon';
 import { MarketList } from './MarketList';
 import { WalletStatus } from './WalletStatus';
+import { PINNED_TOKEN_IDS } from '../services/chains/catalog';
 
 function getTokenTileStyle(symbol: string, verified: boolean): { bg: string; fg: string; glyph: string } {
   if (!verified) return { bg: 'color-mix(in srgb, var(--bad) 16%, transparent)', fg: 'var(--bad)', glyph: '?' };
@@ -393,7 +394,9 @@ export const WalletTab: React.FC = () => {
               ))}
             </>
           ) : (
-            tokens.map((t) => {
+            tokens
+              .filter((t) => t.balance > 0 || PINNED_TOKEN_IDS.has(t.id) || !t.coingeckoId)
+              .map((t) => {
               const valUsd = t.balance * t.priceUsd;
               const ch = formatChangePct(t.change24h);
               return (

@@ -1,14 +1,15 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { DerivedAccount, GasStatus, NftAsset, RpcHealthStatus, TokenAsset, WatchOnlyAccount } from '../types/wallet';
 import {
   DEFAULT_TOKENS,
   areAllRpcNodesDown,
-  fetchAllRealBalances,
   fetchLiveGasStatus,
   fetchLiveMarketPrices,
   getRpcHealthSnapshot,
 } from '../services/blockchainRpc';
 import { usePersistedState } from './usePersistedState';
+import { fetchBalances, type BalanceMap } from '../services/chains/balances';
+import { mergeWithCatalog } from '../services/chains/catalog';
 
 const STALE_DATA_MS = 5 * 60 * 1000;
 
@@ -25,6 +26,13 @@ export function usePortfolio(params: {
     DEFAULT_TOKENS,
     onQuotaError
   );
+  // Bring older stored portfolios up to date with the token catalogue once at startup
+  useEffect(() => {
+    setTokens((prev) => mergeWithCatalog(prev));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const tokensRef = useRef(tokens);
+  tokensRef.current = tokens;
   const [nfts] = useState<NftAsset[]>([]);
   const [gasStatus, setGasStatus] = useState<GasStatus>({
     level: 'low',
@@ -56,19 +64,16 @@ export function usePortfolio(params: {
       }
       setGasStatus(gas);
 
-      let realBalances: { ton: number; ethMainnet: number; ethBase: number; ethArbitrum: number } | null = null;
+      let realBalances: BalanceMap | null = null;
       if (activeAccount && isUnlocked && !activeWatchOnly) {
-        realBalances = await fetchAllRealBalances(activeAccount.tonAddress, activeAccount.evmAddress);
+        realBalances = await fetchBalances(activeAccount, tokensRef.current);
       }
 
       setTokens((prev) =>
         prev.map((t) => {
           const livePrice = t.coingeckoId ? priceRes.prices[t.coingeckoId] : undefined;
           let updatedBalance = t.balance;
-          if (realBalances) {
-            if (t.id === 'ton-native') updatedBalance = realBalances.ton;
-            if (t.id === 'eth-base') updatedBalance = realBalances.ethBase;
-          }
+          if (realBalances && typeof realBalances[t.id] === 'number') updatedBalance = realBalances[t.id];
           return {
             ...t,
             priceUsd: livePrice ? livePrice.usd : t.priceUsd,

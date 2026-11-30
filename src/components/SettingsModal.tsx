@@ -19,6 +19,7 @@ import {
   EyeOff,
   KeyRound,
   AlertTriangle,
+  FlaskConical,
 } from 'lucide-react';
 import { useWallet } from '../context/WalletContext';
 import { BRAND_CONFIG } from '../config/brand';
@@ -28,6 +29,7 @@ import { t as tr } from '../i18n';
 import { LanguagePicker } from './LanguagePicker';
 import { OPEN_INTRO_EVENT } from './IntroTour';
 import type { DisplayCurrency, ThemeMode } from '../types/wallet';
+import type { BetaFlags } from '../config/brand';
 
 const CURRENCIES: DisplayCurrency[] = ['USD', 'EUR', 'KZT', 'TRY', 'GBP'];
 const THEMES: { id: ThemeMode; label: string; vip?: boolean }[] = [
@@ -59,6 +61,8 @@ export const SettingsModal: React.FC = () => {
     exportMnemonicForBackup,
     changeVaultPin,
     clearAllData,
+    beta,
+    setBeta,
     soundEnabled,
     setSoundEnabled,
     theme,
@@ -73,6 +77,8 @@ export const SettingsModal: React.FC = () => {
   } = useWallet();
 
   const [backupPass, setBackupPass] = useState('');
+  const [pendingBeta, setPendingBeta] = useState<keyof BetaFlags | null>(null);
+  const [betaUnderstood, setBetaUnderstood] = useState(false);
   const [showLicense, setShowLicense] = useState(false);
 
   // A1: Strengthen PIN/Password
@@ -298,6 +304,85 @@ export const SettingsModal: React.FC = () => {
         >
           {tr('settings.showIntro')}
         </button>
+
+        {/* Beta features: real-money features that are OFF until the user opts in */}
+        <div className="cru-card p-4 space-y-3">
+          <div className="flex items-center gap-2 text-[14px] font-semibold">
+            <FlaskConical className="w-4 h-4" style={{ color: 'var(--warn)' }} />
+            {tr('beta.title')}
+          </div>
+          <p className="text-[12px] leading-[17px]" style={{ color: 'var(--bad)' }}>
+            {tr('beta.warn')}
+          </p>
+          {(
+            [
+              ['TOKEN_TRANSFERS', 'beta.tokens'],
+              ['TRON_BITCOIN_SEND', 'beta.chains'],
+              ['LIVE_SWAPS', 'beta.swaps'],
+            ] as const
+          ).map(([key, label]) => (
+            <div key={key} className="space-y-2">
+              <div className="flex items-center justify-between gap-3">
+                <span className="text-[13px] font-semibold">{tr(label)}</span>
+                <button
+                  onClick={() => {
+                    if (beta[key]) {
+                      setBeta(key, false);
+                    } else {
+                      setPendingBeta(key);
+                      setBetaUnderstood(false);
+                    }
+                  }}
+                  className="tap px-3 h-8 rounded-[10px] text-[12px] font-bold shrink-0"
+                  style={
+                    beta[key]
+                      ? { backgroundColor: 'var(--warn)', color: '#1a1200' }
+                      : { backgroundColor: 'var(--elev)', color: 'var(--tx2)' }
+                  }
+                >
+                  {beta[key] ? tr('beta.on') : tr('beta.off')}
+                </button>
+              </div>
+              {pendingBeta === key && (
+                <div
+                  className="p-3 rounded-[12px] space-y-2 anim-pop"
+                  style={{ backgroundColor: 'color-mix(in srgb, var(--bad) 10%, var(--surf))' }}
+                >
+                  <label className="flex items-start gap-2.5 text-[12px] leading-[17px] font-semibold cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={betaUnderstood}
+                      onChange={(e) => setBetaUnderstood(e.target.checked)}
+                      className="mt-0.5 w-4 h-4 shrink-0"
+                      style={{ accentColor: 'var(--bad)' }}
+                    />
+                    <span>{tr('beta.confirm')}</span>
+                  </label>
+                  <div className="flex gap-2">
+                    <button
+                      disabled={!betaUnderstood}
+                      onClick={() => {
+                        setBeta(key, true);
+                        setPendingBeta(null);
+                      }}
+                      className="tap px-3 h-9 rounded-[10px] text-[12px] font-bold disabled:opacity-40"
+                      style={{ backgroundColor: 'var(--bad)', color: '#fff' }}
+                    >
+                      {tr('beta.enable')}
+                    </button>
+                    <button
+                      onClick={() => setPendingBeta(null)}
+                      className="tap px-3 h-9 rounded-[10px] text-[12px] font-semibold"
+                      style={{ backgroundColor: 'var(--elev)' }}
+                    >
+                      {tr('beta.cancel')}
+                    </button>
+                  </div>
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
 
         {/* Strengthen PIN / Password (A1) */}
         {isUnlocked && !isDecoySession && (

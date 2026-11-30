@@ -1,12 +1,20 @@
-import React, { useEffect, useState } from 'react';
-import { X, ShieldAlert, ShieldCheck, AlertTriangle, ArrowLeftRight } from 'lucide-react';
+import React, { useEffect, useMemo, useState } from 'react';
+import { X, ShieldAlert, ShieldCheck, AlertTriangle, ArrowLeftRight, ChevronDown, Info, FlaskConical } from 'lucide-react';
 import { useWallet } from '../../context/WalletContext';
-import { detectCexDepositAddress, detectCrossChainMismatch } from '../../services/cryptoCore';
-import { resolveWeb3Domain, scanAddressRiskGoPlus, type AddressRiskResult } from '../../services/blockchainRpc';
+import { detectCexDepositAddress } from '../../services/cryptoCore';
+import { resolveWeb3Domain, scanAddressRiskGoPlus, formatCurrency, type AddressRiskResult } from '../../services/blockchainRpc';
+import { classifyAddress, addressMismatch, chainFamily, FAMILY_LABEL } from '../../services/addressing';
+import { NETWORKS, networkLabel } from '../../services/chains/networks';
+import { planSend } from '../../services/txEngine';
+import { TokenPicker } from '../TokenPicker';
+import { CoinIcon } from '../CoinIcon';
+import { t as tr } from '../../i18n';
+import type { TokenAsset } from '../../types/wallet';
 
 export const SendModal: React.FC = () => {
   const {
     closeModal,
+    openModal,
     tokens,
     accounts,
     contacts,
@@ -16,24 +24,40 @@ export const SendModal: React.FC = () => {
     networkUnavailable,
     executeTransfer,
     showToast,
+    beta,
   } = useWallet();
 
+  const sendable = useMemo(() => tokens.filter((t) => t.chain !== 'OTHER'), [tokens]);
   const [sendTokenId, setSendTokenId] = useState('ton-native');
   const [isSending, setIsSending] = useState(false);
   const [recipient, setRecipient] = useState('');
   const [amountInput, setAmountInput] = useState('');
   const [inputInFiat, setInputInFiat] = useState(false);
   const [memo, setMemo] = useState('');
-  const [gaslessW5, setGaslessW5] = useState(true);
   const [riskResult, setRiskResult] = useState<AddressRiskResult | null>(null);
   const [resolvedDns, setResolvedDns] = useState<string | null>(null);
   const [showXray, setShowXray] = useState(false);
+  const [showHow, setShowHow] = useState(false);
 
-  const sendToken = tokens.find((t) => t.id === sendTokenId) ?? tokens[0];
+  const sendToken: TokenAsset = sendable.find((t) => t.id === sendTokenId) ?? sendable[0];
+  const variants = sendable.filter((t) => t.symbol === sendToken.symbol);
   const cexDetected = detectCexDepositAddress(recipient);
-  const crossChainError = detectCrossChainMismatch(recipient, sendToken.chain);
+  const family = classifyAddress(recipient);
+  const mismatch = addressMismatch(recipient, sendToken.chain);
+  const expectedFamily = chainFamily(sendToken.chain);
   const chainRpcDown =
     networkUnavailable || rpcHealth.some((r) => r.chain === sendToken.chain && !r.healthy);
+
+  // If the pasted address belongs to a different network where the same coin exists, offer a one-tap switch.
+  const suggestion = mismatch
+    ? variants.find((v) => chainFamily(v.chain) === mismatch.detected && v.id !== sendToken.id)
+    : undefined;
+
+  const rawNum = Number(amountInput) || 0;
+  const tokenAmt = inputInFiat ? rawNum / Math.max(sendToken.priceUsd, 0.0001) : rawNum;
+  const hasFunds = sendToken.balance >= tokenAmt && tokenAmt > 0;
+  const plan = planSend(sendToken, beta);
+  const isLive = plan.mode === 'live' && hasFunds;
 
   useEffect(() => {
     if (!recipient.trim()) {
@@ -54,69 +78,160 @@ export const SendModal: React.FC = () => {
       const risk = await scanAddressRiskGoPlus(target, sendToken.chain);
       if (!cancelled) setRiskResult(risk);
     };
-    const t = setTimeout(run, 350);
+    const timer = setTimeout(run, 350);
     return () => {
       cancelled = true;
-      clearTimeout(t);
+      clearTimeout(timer);
     };
   }, [recipient, sendToken.chain]);
+
+  const simReason =
+    plan.mode === 'live' && !hasFunds
+      ? tr('send.simNoFunds')
+      : plan.reason === 'token-beta'
+      ? tr('send.simTokenBeta')
+      : plan.reason === 'chain-beta'
+      ? tr('send.simChainBeta')
+      : plan.reason === 'unsupported'
+      ? tr('send.simUnsupported')
+      : null;
+
+  const placeholder = expectedFamily === 'TON'
+    ? 'UQ… / name.ton'
+    : expectedFamily === 'EVM'
+    ? '0x… / name.eth'
+    : expectedFamily === 'TRON'
+    ? 'T…'
+    : 'bc1…';
+
+  const fiatOf = (usd: number) => formatCurrency(usd, currency);
+  const net = NETWORKS[sendToken.chain as keyof typeof NETWORKS];
+
+  const submit = async () => {
+    if (!showXray) {
+      setShowXray(true);
+      return;
+    }
+    setIsSending(true);
+    try {
+      await executeTransfer({
+        token: sendToken,
+        to: resolvedDns ?? recipient.trim(),
+        amountToken: tokenAmt,
+        memo: memo || undefined,
+      });
+      setShowXray(false);
+      closeModal();
+    } catch (err) {
+      showToast(`${tr('send.failed')}: ${err instanceof Error ? err.message : 'RPC error'}`);
+    } finally {
+      setIsSending(false);
+    }
+  };
 
   return (
     <>
       <div className="flex items-center justify-between">
-        <h2 className="text-[20px] font-bold">Send</h2>
-        <button onClick={closeModal} aria-label="Close" className="tap cru-icon-btn">
+        <h2 className="text-[20px] font-bold">{tr('send.title')}</h2>
+        <button onClick={closeModal} aria-label={tr('common.close')} className="tap cru-icon-btn">
           <X className="w-5 h-5" />
         </button>
       </div>
 
+      {/* How sending works */}
+      <div className="rounded-[16px]" style={{ backgroundColor: 'var(--t1)' }}>
+        <button
+          onClick={() => setShowHow((v) => !v)}
+          className="tap w-full flex items-center justify-between px-3.5 py-3 text-[13px] font-semibold"
+          style={{ color: 'var(--ok)' }}
+        >
+          <span className="inline-flex items-center gap-2">
+            <Info className="w-4 h-4" /> {tr('send.howTitle')}
+          </span>
+          <ChevronDown className={`w-4 h-4 transition-transform ${showHow ? 'rotate-180' : ''}`} />
+        </button>
+        {showHow && (
+          <ul className="px-4 pb-3.5 space-y-2 text-[12px] leading-[17px] list-disc pl-8 anim-fade" style={{ color: 'var(--tx2)' }}>
+            <li>{tr('send.how1')}</li>
+            <li>{tr('send.how2')}</li>
+            <li>{tr('send.how3')}</li>
+          </ul>
+        )}
+      </div>
+
       <div className="space-y-1.5">
         <label className="text-[12px] font-semibold px-0.5" style={{ color: 'var(--tx2)' }}>
-          Token
+          {tr('send.asset')}
         </label>
-        <select
-          value={sendTokenId}
-          onChange={(e) => setSendTokenId(e.target.value)}
-          className="w-full cru-input px-3.5 h-12 text-[14px] font-semibold"
-        >
-          {tokens.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.symbol} ({t.chain}) · {t.balance.toFixed(4)} available
-            </option>
-          ))}
-        </select>
+        <TokenPicker tokens={sendable} value={sendToken.id} onChange={setSendTokenId} currency={currency} />
       </div>
+
+      {variants.length > 1 && (
+        <div className="space-y-1.5">
+          <label className="text-[12px] font-semibold px-0.5" style={{ color: 'var(--tx2)' }}>
+            {tr('send.network')}
+          </label>
+          <div className="flex gap-2 overflow-x-auto pb-1 -mx-1 px-1">
+            {variants.map((v) => {
+              const active = v.id === sendToken.id;
+              return (
+                <button
+                  key={v.id}
+                  onClick={() => setSendTokenId(v.id)}
+                  className="tap shrink-0 inline-flex items-center gap-2 pl-2 pr-3 h-10 rounded-full text-[13px] font-semibold"
+                  style={
+                    active
+                      ? { backgroundColor: 'var(--ac)', color: 'var(--acfg)' }
+                      : { backgroundColor: 'var(--surf)', color: 'var(--tx)' }
+                  }
+                >
+                  <CoinIcon symbol={NETWORKS[v.chain as keyof typeof NETWORKS].iconSymbol} size={22} />
+                  {networkLabel(v.chain)}
+                </button>
+              );
+            })}
+          </div>
+          <div className="text-[11px] px-0.5" style={{ color: 'var(--tx2)' }}>
+            {tr('send.sameCoinHint', { coin: sendToken.symbol })}
+          </div>
+        </div>
+      )}
 
       <div className="space-y-2">
         <div className="flex items-center justify-between px-0.5">
           <label className="text-[12px] font-semibold" style={{ color: 'var(--tx2)' }}>
-            To address (.ton, .eth, or wallet)
+            {tr('send.to')}
           </label>
           <button
             type="button"
             onClick={() => {
-              if (recipient.trim()) {
+              if (recipient.trim() && family) {
                 addContact({
                   name: `Contact ${contacts.length + 1}`,
                   address: recipient.trim(),
-                  chain: sendToken.chain === 'TON' ? 'TON' : 'EVM',
+                  chain: family,
                   defaultMemo: memo || undefined,
                 });
-                showToast('Saved to Address Book.');
+                showToast(tr('send.saved'));
               }
             }}
             className="text-[12px] font-semibold"
             style={{ color: 'var(--ac2)' }}
           >
-            + Save contact
+            + {tr('send.saveContact')}
           </button>
         </div>
         <input
           value={recipient}
           onChange={(e) => setRecipient(e.target.value)}
-          placeholder={sendToken.chain === 'TON' ? 'UQ... or name.ton' : '0x... or name.eth'}
+          placeholder={placeholder}
           className="w-full cru-input px-3.5 h-12 text-[13px] tabular-nums"
         />
+        {family && !mismatch && (
+          <div className="text-[12px] font-semibold" style={{ color: 'var(--ok)' }}>
+            ✓ {tr('send.detected', { family: FAMILY_LABEL[family] })}
+          </div>
+        )}
         {resolvedDns && (
           <div className="text-[12px] font-semibold" style={{ color: 'var(--ok)' }}>
             ✓ Resolved: {resolvedDns.slice(0, 22)}...
@@ -126,45 +241,65 @@ export const SendModal: React.FC = () => {
         {(accounts.length > 1 || contacts.length > 0) && (
           <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
             {accounts.length > 1 &&
-              accounts.map((acc) => (
+              accounts.map((acc) => {
+                const own = net?.addressOf(acc);
+                if (!own) return null;
+                return (
+                  <button
+                    key={acc.index}
+                    onClick={() => setRecipient(own)}
+                    className="tap px-3 h-8 rounded-[10px] text-[12px] font-semibold shrink-0"
+                    style={{ backgroundColor: 'var(--t3)', color: 'var(--ac2)' }}
+                  >
+                    {acc.name}
+                  </button>
+                );
+              })}
+            {contacts
+              .filter((c) => !expectedFamily || c.chain === expectedFamily)
+              .map((c) => (
                 <button
-                  key={acc.index}
-                  onClick={() => setRecipient(sendToken.chain === 'TON' ? acc.tonAddress : acc.evmAddress)}
+                  key={c.id}
+                  onClick={() => {
+                    setRecipient(c.address);
+                    if (c.defaultMemo) setMemo(c.defaultMemo);
+                  }}
                   className="tap px-3 h-8 rounded-[10px] text-[12px] font-semibold shrink-0"
-                  style={{ backgroundColor: 'var(--t3)', color: 'var(--ac2)' }}
+                  style={{ backgroundColor: 'var(--surf)', color: 'var(--tx)' }}
                 >
-                  {acc.name}
+                  {c.name}
                 </button>
               ))}
-            {contacts.map((c) => (
-              <button
-                key={c.id}
-                onClick={() => {
-                  setRecipient(c.address);
-                  if (c.defaultMemo) setMemo(c.defaultMemo);
-                }}
-                className="tap px-3 h-8 rounded-[10px] text-[12px] font-semibold shrink-0"
-                style={{ backgroundColor: 'var(--surf)', color: 'var(--tx)' }}
-              >
-                {c.name}
-              </button>
-            ))}
           </div>
         )}
       </div>
 
-      {crossChainError && (
+      {mismatch && (
         <div
+          role="alert"
           className="p-3.5 rounded-[16px] text-[12px] flex items-start gap-2.5"
-          style={{
-            backgroundColor: 'color-mix(in srgb, var(--bad) 13%, var(--surf))',
-            color: 'var(--bad)',
-          }}
+          style={{ backgroundColor: 'color-mix(in srgb, var(--bad) 13%, var(--surf))', color: 'var(--bad)' }}
         >
           <ShieldAlert className="w-5 h-5 shrink-0 mt-0.5" />
-          <div>
-            <div className="font-bold">Cross-Chain Mismatch</div>
-            <div className="mt-0.5">{crossChainError}</div>
+          <div className="space-y-1.5">
+            <div className="font-bold">{tr('send.mismatchTitle')}</div>
+            <div>
+              {tr('send.mismatchBody', {
+                detected: FAMILY_LABEL[mismatch.detected],
+                asset: sendToken.symbol,
+                net: networkLabel(sendToken.chain),
+                expected: FAMILY_LABEL[mismatch.expected],
+              })}
+            </div>
+            {suggestion && (
+              <button
+                onClick={() => setSendTokenId(suggestion.id)}
+                className="tap px-3 h-8 rounded-[10px] text-[12px] font-bold"
+                style={{ backgroundColor: 'var(--bad)', color: '#fff' }}
+              >
+                {tr('send.switchTo', { asset: suggestion.symbol, net: networkLabel(suggestion.chain) })}
+              </button>
+            )}
           </div>
         </div>
       )}
@@ -176,15 +311,8 @@ export const SendModal: React.FC = () => {
             riskResult.status === 'verified_clean'
               ? { backgroundColor: 'var(--t1)', color: 'var(--ok)' }
               : riskResult.status === 'critical_risk'
-              ? {
-                  backgroundColor: 'color-mix(in srgb, var(--bad) 14%, var(--surf))',
-                  color: 'var(--bad)',
-                  fontWeight: 700,
-                }
-              : {
-                  backgroundColor: 'color-mix(in srgb, var(--warn) 14%, var(--surf))',
-                  color: 'var(--warn)',
-                }
+              ? { backgroundColor: 'color-mix(in srgb, var(--bad) 14%, var(--surf))', color: 'var(--bad)', fontWeight: 700 }
+              : { backgroundColor: 'color-mix(in srgb, var(--warn) 14%, var(--surf))', color: 'var(--warn)' }
           }
         >
           {riskResult.status === 'verified_clean' ? (
@@ -203,10 +331,7 @@ export const SendModal: React.FC = () => {
       {cexDetected && (
         <div
           className="p-3.5 rounded-[16px] text-[12px] space-y-1"
-          style={{
-            backgroundColor: 'color-mix(in srgb, var(--warn) 14%, var(--surf))',
-            color: 'var(--warn)',
-          }}
+          style={{ backgroundColor: 'color-mix(in srgb, var(--warn) 14%, var(--surf))', color: 'var(--warn)' }}
         >
           <div className="font-bold flex items-center gap-1.5">
             <AlertTriangle className="w-4 h-4" /> CEX Memo Guard ({cexDetected})
@@ -216,9 +341,22 @@ export const SendModal: React.FC = () => {
       )}
 
       <div className="space-y-1.5">
-        <label className="text-[12px] font-semibold px-0.5" style={{ color: 'var(--tx2)' }}>
-          Amount
-        </label>
+        <div className="flex items-center justify-between px-0.5">
+          <label className="text-[12px] font-semibold" style={{ color: 'var(--tx2)' }}>
+            {tr('send.amount')}
+          </label>
+          <button
+            type="button"
+            onClick={() => {
+              setInputInFiat(false);
+              setAmountInput(String(sendToken.balance));
+            }}
+            className="text-[12px] font-bold"
+            style={{ color: 'var(--ac2)' }}
+          >
+            {tr('send.max')}
+          </button>
+        </div>
         <div className="flex gap-2">
           <input
             type="number"
@@ -237,69 +375,83 @@ export const SendModal: React.FC = () => {
             {inputInFiat ? currency : sendToken.symbol}
           </button>
         </div>
+        {tokenAmt > 0 && sendToken.priceUsd > 0 && (
+          <div className="text-[12px] px-0.5 tabular-nums" style={{ color: 'var(--tx2)' }}>
+            ≈ {fiatOf(tokenAmt * sendToken.priceUsd)}
+          </div>
+        )}
       </div>
-
-      {Number(amountInput) > sendToken.balance && (
-        <div
-          className="px-3.5 py-2.5 rounded-[14px] text-[12px] font-medium"
-          style={{
-            backgroundColor: 'color-mix(in srgb, var(--warn) 13%, var(--surf))',
-            color: 'var(--warn)',
-          }}
-        >
-          Preview Mode: Local simulation only (0 on-chain balance)
-        </div>
-      )}
 
       <input
         value={memo}
         onChange={(e) => setMemo(e.target.value)}
-        placeholder={cexDetected ? `REQUIRED Memo / Tag for ${cexDetected}` : 'Optional Memo / Comment'}
+        placeholder={cexDetected ? `REQUIRED Memo / Tag for ${cexDetected}` : tr('send.memo')}
         className="w-full cru-input px-3.5 h-11 text-[13px]"
         style={cexDetected && !memo.trim() ? { borderColor: 'var(--warn)' } : undefined}
       />
 
-      {sendToken.id === 'usdt-ton' && (
-        <label className="cru-card p-3.5 flex items-center justify-between cursor-pointer">
-          <div>
-            <div className="text-[14px] font-semibold">Gasless USDT (TON W5)</div>
-            <div className="text-[12px]" style={{ color: 'var(--tx2)' }}>
-              Network fee paid in USDT (~0.04 USDT)
-            </div>
+      {/* Fee and honest mode */}
+      <div className="cru-card p-3.5 space-y-2.5">
+        <div className="flex items-center justify-between text-[13px]">
+          <span style={{ color: 'var(--tx2)' }}>{tr('send.fee')}</span>
+          <span className="font-semibold">
+            {net ? `${net.typicalFeeUsd} USD · ${net.nativeSymbol}` : '—'}
+          </span>
+        </div>
+        {sendToken.id === 'usdt-ton' && (
+          <div className="text-[12px] leading-[17px]" style={{ color: 'var(--tx2)' }}>
+            {tr('send.tonFeeNote')}
           </div>
-          <input
-            type="checkbox"
-            checked={gaslessW5}
-            onChange={(e) => setGaslessW5(e.target.checked)}
-            className="w-5 h-5 accent-[#6f9400]"
-          />
-        </label>
-      )}
+        )}
+        <div
+          className="flex gap-2.5 p-3 rounded-[12px] text-[12px] leading-[17px]"
+          style={
+            isLive
+              ? { backgroundColor: 'var(--t1)', color: 'var(--ok)' }
+              : { backgroundColor: 'color-mix(in srgb, var(--warn) 13%, var(--surf))', color: 'var(--warn)' }
+          }
+        >
+          {isLive ? <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5" /> : <FlaskConical className="w-4 h-4 shrink-0 mt-0.5" />}
+          <div className="space-y-1">
+            <div className="font-bold">{isLive ? tr('send.modeLive') : tr('send.modeSim')}</div>
+            {simReason && <div>{simReason}</div>}
+            {(plan.reason === 'token-beta' || plan.reason === 'chain-beta') && plan.mode === 'simulated' && (
+              <button
+                onClick={() => {
+                  closeModal();
+                  openModal('settings');
+                }}
+                className="tap font-bold underline"
+              >
+                {tr('send.openSettings')}
+              </button>
+            )}
+          </div>
+        </div>
+      </div>
 
       {showXray && (
-        <div className="cru-card p-4 text-[13px] space-y-1.5">
-          <div className="font-bold">Transaction Pre-Sign Summary</div>
+        <div className="cru-card p-4 text-[13px] space-y-1.5 anim-pop">
+          <div className="font-bold">{tr('send.preSign')}</div>
           <div className="flex justify-between">
-            <span style={{ color: 'var(--tx2)' }}>Network</span>
-            <span className="font-semibold">{sendToken.chain}</span>
+            <span style={{ color: 'var(--tx2)' }}>{tr('send.network')}</span>
+            <span className="font-semibold">{networkLabel(sendToken.chain)}</span>
           </div>
           <div className="flex justify-between">
-            <span style={{ color: 'var(--tx2)' }}>Recipient</span>
-            <span className="tabular-nums text-[12px]">
-              {recipient.slice(0, 12)}...{recipient.slice(-6)}
-            </span>
-          </div>
-          <div className="flex justify-between">
-            <span style={{ color: 'var(--tx2)' }}>Mode</span>
+            <span style={{ color: 'var(--tx2)' }}>{tr('send.asset')}</span>
             <span className="font-semibold">
-              {sendToken.balance >=
-                (inputInFiat
-                  ? (Number(amountInput) || 0) / Math.max(sendToken.priceUsd, 0.0001)
-                  : Number(amountInput) || 0) &&
-              (sendToken.id === 'ton-native' || sendToken.id === 'eth-base')
-                ? 'Live Broadcast'
-                : 'Local Simulation'}
+              {tokenAmt.toFixed(6)} {sendToken.symbol}
             </span>
+          </div>
+          <div className="flex justify-between gap-3">
+            <span style={{ color: 'var(--tx2)' }}>{tr('send.recipient')}</span>
+            <span className="tabular-nums text-[12px]">
+              {(resolvedDns ?? recipient).slice(0, 12)}…{(resolvedDns ?? recipient).slice(-6)}
+            </span>
+          </div>
+          <div className="flex justify-between">
+            <span style={{ color: 'var(--tx2)' }}>{tr('send.mode')}</span>
+            <span className="font-semibold">{isLive ? tr('send.modeLiveShort') : tr('send.modeSimShort')}</span>
           </div>
         </div>
       )}
@@ -308,47 +460,24 @@ export const SendModal: React.FC = () => {
         disabled={
           isSending ||
           chainRpcDown ||
-          Boolean(crossChainError) ||
+          Boolean(mismatch) ||
           (riskResult && !riskResult.safe) ||
           !recipient.trim() ||
-          !(Number(amountInput) > 0) ||
+          !(tokenAmt > 0) ||
           (Boolean(cexDetected) && !memo.trim())
         }
-        onClick={async () => {
-          if (!showXray) {
-            setShowXray(true);
-            return;
-          }
-          const rawNum = Number(amountInput) || 0;
-          const tokenAmt = inputInFiat ? rawNum / Math.max(sendToken.priceUsd, 0.0001) : rawNum;
-          setIsSending(true);
-          try {
-            await executeTransfer({
-              token: sendToken,
-              to: resolvedDns ?? recipient.trim(),
-              amountToken: tokenAmt,
-              memo: memo || undefined,
-            });
-            setShowXray(false);
-            closeModal();
-          } catch (err) {
-            showToast(`Broadcast failed: ${err instanceof Error ? err.message : 'RPC error'}`);
-          } finally {
-            setIsSending(false);
-          }
-        }}
+        onClick={submit}
         className="tap w-full h-[56px] cru-btn-primary text-[16px] disabled:opacity-40"
       >
         {chainRpcDown
-          ? 'Network unavailable — cannot send'
+          ? tr('send.netDown')
           : isSending
-          ? 'Signing & Broadcasting...'
+          ? tr('send.sending')
           : showXray
-          ? sendToken.balance >= (Number(amountInput) || 0) &&
-            (sendToken.id === 'ton-native' || sendToken.id === 'eth-base')
-            ? 'Sign & Broadcast'
-            : 'Run Local Simulation'
-          : 'Review'}
+          ? isLive
+            ? tr('send.sign')
+            : tr('send.runSim')
+          : tr('send.review')}
       </button>
     </>
   );

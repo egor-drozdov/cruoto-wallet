@@ -150,3 +150,4 @@ export const ALL_RPC_ENDPOINTS: readonly string[] = [
 ];
 
 export type FeeTierId = keyof typeof BRAND_CONFIG.FEE_TIERS;
+export type BetaFlags = { [K in keyof typeof BRAND_CONFIG.BETA_DEFAULTS]: boolean };

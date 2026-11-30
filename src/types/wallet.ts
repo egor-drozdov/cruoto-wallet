@@ -79,7 +79,7 @@ export interface AddressBookContact {
   id: string;
   name: string;
   address: string;
-  chain: 'TON' | 'EVM';
+  chain: 'TON' | 'EVM' | 'TRON' | 'BITCOIN';
   defaultMemo?: string;
 }
 

@@ -1,17 +1,20 @@
 import { useCallback } from 'react';
 import type { ChainId, DerivedAccount, TokenAsset, TxRecord } from '../types/wallet';
-import { broadcastNativeTransfer } from '../services/txEngine';
+import { broadcastTransfer, planSend } from '../services/txEngine';
+import type { BetaFlags } from '../config/brand';
+import { NETWORKS } from '../services/chains/networks';
 import { usePersistedState } from './usePersistedState';
 
 export function useTransactions(params: {
   sessionMnemonic: string | null;
   activeAccount: DerivedAccount | null;
   swapFeePct: number;
+  beta: BetaFlags;
   onRealSwapRecorded: (usdValue: number, savedUsd: number) => void;
   showToast: (msg: string) => void;
   onQuotaError: () => void;
 }) {
-  const { sessionMnemonic, activeAccount, swapFeePct, onRealSwapRecorded, showToast, onQuotaError } = params;
+  const { sessionMnemonic, activeAccount, swapFeePct, beta, onRealSwapRecorded, showToast, onQuotaError } = params;
 
   const [txs, setTxs] = usePersistedState<TxRecord[]>('cruoto_txs_v1', [], onQuotaError);
 
@@ -37,16 +40,18 @@ export function useTransactions(params: {
   const executeTransfer = useCallback(
     async (req: { token: TokenAsset; to: string; amountToken: number; memo?: string }) => {
       const { token, to, amountToken, memo } = req;
-      const isNative = token.id === 'ton-native' || token.id === 'eth-base';
+      const plan = planSend(token, beta);
       const hasFunds = token.balance >= amountToken && amountToken > 0;
+      const fromAddress =
+        token.chain === 'OTHER' ? '' : (activeAccount ? NETWORKS[token.chain].addressOf(activeAccount) : '') ?? '';
 
-      if (sessionMnemonic && activeAccount && isNative && hasFunds) {
-        const res = await broadcastNativeTransfer({
+      if (sessionMnemonic && activeAccount && plan.mode === 'live' && hasFunds) {
+        const res = await broadcastTransfer({
           mnemonic: sessionMnemonic,
           accountIndex: activeAccount.index,
-          chain: token.chain as ChainId,
+          token,
           to,
-          amountNative: amountToken,
+          amount: amountToken,
           memo,
         });
         recordTx({
@@ -54,14 +59,14 @@ export function useTransactions(params: {
           type: 'send',
           chain: token.chain,
           status: res.status,
-          from: token.chain === 'TON' ? activeAccount.tonAddress : activeAccount.evmAddress,
+          from: fromAddress,
           to,
           symbol: token.symbol,
           amount: Number(amountToken.toFixed(6)),
           usdValue: amountToken * token.priceUsd,
           networkFeeNative: res.networkFeeNative,
           networkFeeSymbol: res.networkFeeSymbol,
-          networkFeeUsd: token.chain === 'TON' ? 0.03 : 0.4,
+          networkFeeUsd: token.chain === 'TON' ? 0.03 : token.chain === 'BITCOIN' ? 1.5 : 0.4,
           memo: memo || undefined,
         });
         showToast(res.note);
@@ -74,20 +79,20 @@ export function useTransactions(params: {
         type: 'send',
         chain: token.chain,
         status: 'simulated',
-        from: token.chain === 'TON' ? activeAccount?.tonAddress ?? '' : activeAccount?.evmAddress ?? '',
+        from: fromAddress,
         to,
         symbol: token.symbol,
         amount: Number(amountToken.toFixed(6)),
         usdValue: amountToken * token.priceUsd,
         networkFeeNative: 0,
-        networkFeeSymbol: token.chain === 'TON' ? 'TON' : 'ETH',
+        networkFeeSymbol: token.chain === 'OTHER' ? '' : NETWORKS[token.chain].nativeSymbol,
         networkFeeUsd: 0,
         memo: memo || undefined,
       });
       showToast(`Local simulation recorded (${simId}) — no on-chain funds were moved.`);
       return { mode: 'simulated' as const, hash: simId };
     },
-    [sessionMnemonic, activeAccount, recordTx, showToast]
+    [sessionMnemonic, activeAccount, beta, recordTx, showToast]
   );
 
   const resetTransactions = useCallback(() => setTxs([]), [setTxs]);

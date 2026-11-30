@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react';
-import { BRAND_CONFIG, type FeeTierId } from '../config/brand';
+import { BRAND_CONFIG, type FeeTierId, type BetaFlags } from '../config/brand';
 import type {
   ActiveTab,
   AddressBookContact,
@@ -207,6 +207,8 @@ interface WalletContextValue {
   switchAccount: (index: number) => void;
   exportMnemonicForBackup: () => string | null;
   vaultBlob: EncryptedVaultBlob | null;
+  beta: BetaFlags;
+  setBeta: (key: keyof BetaFlags, value: boolean) => void;
   toast: string | null;
   toastCenter: boolean;
   showToast: (msg: string, opts?: { center?: boolean; ms?: number }) => void;
@@ -241,6 +243,13 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     'cruoto_settings_v1',
     DEFAULT_SETTINGS,
     handleQuotaError
+  );
+  const [beta, setBetaState] = usePersistedState<BetaFlags>('cruoto_beta_v1', {
+    ...BRAND_CONFIG.BETA_DEFAULTS,
+  });
+  const setBeta = useCallback(
+    (key: keyof BetaFlags, value: boolean) => setBetaState((prev) => ({ ...prev, [key]: value })),
+    [setBetaState]
   );
   const [watchOnlyAccounts, setWatchOnlyAccounts] = usePersistedState<WatchOnlyAccount[]>(
     'cruoto_watch_only_v1',
@@ -305,6 +314,7 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     sessionMnemonic: vault.sessionMnemonic,
     activeAccount: vault.activeAccount,
     swapFeePct: feeTier.swapFeePct,
+    beta,
     onRealSwapRecorded: useCallback(
       (usdValue: number, savedUsd: number) => {
         setSettings((s) => ({
@@ -640,6 +650,8 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         switchAccount,
         exportMnemonicForBackup: vault.exportMnemonicForBackup,
         vaultBlob: vault.vaultBlob,
+        beta,
+        setBeta,
         toast,
         toastCenter,
         showToast,
