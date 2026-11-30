@@ -5,6 +5,8 @@ import { mnemonicToPrivateKey } from '@ton/crypto';
 import { WalletContractV5R1 } from '@ton/ton';
 import { mnemonicToAccount } from 'viem/accounts';
 import type { DerivedAccount, EncryptedVaultBlob } from '../types/wallet';
+import { addressMismatch, FAMILY_LABEL } from './addressing';
+import type { CoinChain } from '../types/wallet';
 
 // OWASP 2024+ recommended PBKDF2-SHA256 iterations (>= 600,000)
 export const PBKDF2_ITERATIONS = 600_000;
@@ -391,18 +393,12 @@ export function checkPhishingDomain(urlOrDomain: string): { isPhishing: boolean;
   return { isPhishing: false };
 }
 
-export function detectCrossChainMismatch(address: string, selectedChain: 'TON' | 'ETHEREUM' | 'BASE' | 'ARBITRUM'): string | null {
+export function detectCrossChainMismatch(address: string, selectedChain: CoinChain): string | null {
   const trimmed = address.trim();
   if (!trimmed || trimmed.endsWith('.ton') || trimmed.endsWith('.eth')) return null;
-  const isEvm = /^0x[a-fA-F0-9]{40}$/.test(trimmed);
-  const isTon = /^(EQ|UQ|kQ|0Q)[A-Za-z0-9_-]{46}$/.test(trimmed);
-  if (selectedChain === 'TON' && isEvm) {
-    return 'Cross-Chain Mismatch Blocked: You pasted an EVM (0x...) address while sending on the TON network.';
-  }
-  if (selectedChain !== 'TON' && isTon) {
-    return `Cross-Chain Mismatch Blocked: You pasted a TON (${trimmed.slice(0, 2)}...) address while sending on ${selectedChain}.`;
-  }
-  return null;
+  const mismatch = addressMismatch(trimmed, selectedChain);
+  if (!mismatch) return null;
+  return `Network mismatch blocked: this looks like a ${FAMILY_LABEL[mismatch.detected]} address, but you are sending on ${selectedChain}, which needs a ${FAMILY_LABEL[mismatch.expected]} address.`;
 }
 
 export function formatHighlightedAddress(addr: string): { prefix: string; middle: string; suffix: string } {

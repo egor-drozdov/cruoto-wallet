@@ -1,9 +1,9 @@
 import { BRAND_CONFIG } from '../../config/brand';
-import type { GasStatus } from '../../types/wallet';
+import type { EvmChainId, GasStatus } from '../../types/wallet';
 import { fetchWithTimeout, rpcState } from './shared';
 
 export async function callEvmRpcWithFailover(
-  chain: 'ETHEREUM' | 'BASE' | 'ARBITRUM',
+  chain: EvmChainId,
   method: string,
   params: unknown[]
 ): Promise<unknown> {

@@ -8,6 +8,10 @@ export const rpcState: Record<ChainId, RpcHealthStatus> = {
   ETHEREUM: { chain: 'ETHEREUM', activeUrl: BRAND_CONFIG.RPC_POOLS.ETHEREUM[0], latencyMs: 0, failoverCount: 0, healthy: true },
   BASE: { chain: 'BASE', activeUrl: BRAND_CONFIG.RPC_POOLS.BASE[0], latencyMs: 0, failoverCount: 0, healthy: true },
   ARBITRUM: { chain: 'ARBITRUM', activeUrl: BRAND_CONFIG.RPC_POOLS.ARBITRUM[0], latencyMs: 0, failoverCount: 0, healthy: true },
+  BNB: { chain: 'BNB', activeUrl: BRAND_CONFIG.RPC_POOLS.BNB[0], latencyMs: 0, failoverCount: 0, healthy: true },
+  POLYGON: { chain: 'POLYGON', activeUrl: BRAND_CONFIG.RPC_POOLS.POLYGON[0], latencyMs: 0, failoverCount: 0, healthy: true },
+  TRON: { chain: 'TRON', activeUrl: BRAND_CONFIG.RPC_POOLS.TRON[0], latencyMs: 0, failoverCount: 0, healthy: true },
+  BITCOIN: { chain: 'BITCOIN', activeUrl: BRAND_CONFIG.RPC_POOLS.BITCOIN[0], latencyMs: 0, failoverCount: 0, healthy: true },
 };
 
 export function getRpcHealthSnapshot(): RpcHealthStatus[] {

@@ -29,6 +29,8 @@ import { BRAND_CONFIG } from '../config/brand';
 import { formatCurrency } from '../services/blockchainRpc';
 import { formatChangePct } from '../utils/format';
 import { t as tr } from '../i18n';
+import { CoinIcon } from './CoinIcon';
+import { MarketList } from './MarketList';
 
 function getTokenTileStyle(symbol: string, verified: boolean): { bg: string; fg: string; glyph: string } {
   if (!verified) return { bg: 'color-mix(in srgb, var(--bad) 16%, transparent)', fg: 'var(--bad)', glyph: '?' };
@@ -133,47 +135,8 @@ export const WalletTab: React.FC = () => {
           ))}
         </div>
 
-        {/* Live Indicative Market List (tap any token for Charts & Paper Trading) */}
-        <div className="space-y-3">
-          {tokens
-            .filter((t) => t.priceUsd > 0)
-            .slice(0, 5)
-            .map((t) => {
-              const tile = getTokenTileStyle(t.symbol, t.verified);
-              const ch = formatChangePct(t.change24h);
-              return (
-                <button
-                  key={t.id}
-                  onClick={() => {
-                    setSelectedToken(t);
-                    openModal('token-detail', false);
-                  }}
-                  className="tap w-full cru-card p-3 flex items-center gap-3 text-left"
-                >
-                  <div
-                    className="w-[46px] h-[46px] rounded-[14px] flex items-center justify-center text-[17px] font-bold shrink-0"
-                    style={{ backgroundColor: tile.bg, color: tile.fg }}
-                  >
-                    {tile.glyph}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="text-[16px] font-semibold truncate">{t.name}</div>
-                    <div className="text-[12px] mt-0.5" style={{ color: 'var(--tx2)' }}>
-                      Indicative Spot Rate · {t.chain}
-                    </div>
-                  </div>
-                  <div className="text-right tabular-nums">
-                    <div className="text-[16px] font-semibold">
-                      {formatCurrency(t.priceUsd, currency)}
-                    </div>
-                    <div className="text-[13px] mt-0.5 font-medium" style={{ color: ch.color }}>
-                      {ch.text}
-                    </div>
-                  </div>
-                </button>
-              );
-            })}
-        </div>
+        {/* Live market list: BTC, ETH, USDT, $CRU first (tap a coin for chart & paper trading) */}
+        <MarketList />
 
         {/* Lime Onboarding Hero Banner (matches s-Explore + B7) */}
         <div
@@ -440,7 +403,6 @@ export const WalletTab: React.FC = () => {
           ) : (
             tokens.map((t) => {
               const valUsd = t.balance * t.priceUsd;
-              const tile = getTokenTileStyle(t.symbol, t.verified);
               const ch = formatChangePct(t.change24h);
               return (
                 <button
@@ -451,12 +413,7 @@ export const WalletTab: React.FC = () => {
                   }}
                   className="tap w-full cru-card p-3 flex items-center gap-3 text-left"
                 >
-                  <div
-                    className="w-[46px] h-[46px] rounded-[14px] flex items-center justify-center text-[17px] font-bold shrink-0"
-                    style={{ backgroundColor: tile.bg, color: tile.fg }}
-                  >
-                    {tile.glyph}
-                  </div>
+                  <CoinIcon symbol={t.symbol} verified={t.verified} size={46} />
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-1.5">

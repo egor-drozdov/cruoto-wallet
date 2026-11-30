@@ -222,4 +222,13 @@ export const ru: TranslationDict = {
   'guide.bonuses.3.t': 'Калькулятор комиссий',
   'guide.bonuses.3.b':
     'Введите месячный объём и увидите ориентировочную комиссию для каждого уровня. Это оценка, а не обещание.',
+
+  // Market list
+  'wallet.allCoins': 'Все монеты',
+  'wallet.showFewer': 'Свернуть',
+  'wallet.searchCoins': 'Поиск монет',
+  'wallet.noResults': 'Ничего не найдено',
+  'wallet.soon': 'Скоро',
+  'wallet.cruSoon': 'Ещё не запущен · нажмите, чтобы узнать больше',
+  'wallet.indicativeRate': 'Ориентировочный курс',
 };

@@ -1,6 +1,10 @@
 export type ThemeMode = 'dark' | 'light' | 'auto' | 'vip-gold' | 'vip-neon';
 export type DisplayCurrency = 'USD' | 'EUR' | 'KZT' | 'TRY' | 'GBP';
-export type ChainId = 'TON' | 'ETHEREUM' | 'BASE' | 'ARBITRUM';
+export type EvmChainId = 'ETHEREUM' | 'BASE' | 'ARBITRUM' | 'BNB' | 'POLYGON';
+/** Networks the wallet can hold funds on. */
+export type ChainId = 'TON' | EvmChainId | 'TRON' | 'BITCOIN';
+/** Networks a listed coin can live on; OTHER is a market-only coin the wallet cannot hold yet. */
+export type CoinChain = ChainId | 'OTHER';
 export type ActiveTab = 'wallet' | 'swap' | 'earn' | 'bonuses';
 export type ChartTimeframe = '24H' | '1W' | '1M' | '3M' | '6M' | '1Y';
 export type ChartStyle = 'line' | 'candles' | 'ohlc';
@@ -25,7 +29,7 @@ export interface TokenAsset {
   id: string;
   symbol: string;
   name: string;
-  chain: ChainId;
+  chain: CoinChain;
   contractAddress: string;
   decimals: number;
   balance: number;
@@ -51,7 +55,7 @@ export interface TxRecord {
   id: string;
   hash: string;
   type: 'send' | 'receive' | 'swap' | 'earn' | 'fragment' | 'gift' | 'multisend';
-  chain: ChainId;
+  chain: CoinChain;
   status: 'confirmed' | 'pending' | 'failed' | 'simulated';
   timestamp: number;
   from: string;

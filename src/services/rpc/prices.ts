@@ -1,13 +1,14 @@
 import { BRAND_CONFIG } from '../../config/brand';
 import type { DisplayCurrency, EarnProtocol, TokenAsset } from '../../types/wallet';
-import { fetchWithTimeout, RPC_TIMEOUT_MS } from './shared';
+import { getFxRate, refreshMarketSnapshot } from './market';
 
 export const CURRENCY_RATES: Record<DisplayCurrency, { symbol: string; rate: number; label: string }> = {
-  USD: { symbol: '$', rate: 1, label: 'USD' },
-  EUR: { symbol: '€', rate: 0.92, label: 'EUR' },
-  KZT: { symbol: '₸', rate: 495, label: 'KZT' },
-  TRY: { symbol: '₺', rate: 34.8, label: 'TRY' },
-  GBP: { symbol: '£', rate: 0.79, label: 'GBP' },
+  // `rate` is the live number of units per 1 USD (see market.ts); fallback constants are used offline.
+  USD: { symbol: '$', get rate() { return getFxRate('USD'); }, label: 'USD' },
+  EUR: { symbol: '€', get rate() { return getFxRate('EUR'); }, label: 'EUR' },
+  KZT: { symbol: '₸', get rate() { return getFxRate('KZT'); }, label: 'KZT' },
+  TRY: { symbol: '₺', get rate() { return getFxRate('TRY'); }, label: 'TRY' },
+  GBP: { symbol: '£', get rate() { return getFxRate('GBP'); }, label: 'GBP' },
 };
 
 export function formatCurrency(usdAmount: number, currency: DisplayCurrency, hide = false): string {
@@ -145,25 +146,8 @@ export async function fetchLiveMarketPrices(): Promise<{
   prices: Record<string, { usd: number; change24h: number }>;
   ok: boolean;
 }> {
-  const ids = DEFAULT_TOKENS.map((t) => t.coingeckoId).filter(Boolean).join(',');
-  try {
-    const res = await fetchWithTimeout(
-      `https://api.coingecko.com/api/v3/simple/price?ids=${ids}&vs_currencies=usd&include_24hr_change=true`,
-      { method: 'GET' },
-      RPC_TIMEOUT_MS
-    );
-    if (!res.ok) throw new Error('Rate limited');
-    const data = (await res.json()) as Record<string, { usd?: number; usd_24h_change?: number }>;
-    const prices: Record<string, { usd: number; change24h: number }> = {};
-    for (const [k, v] of Object.entries(data)) {
-      if (typeof v.usd === 'number') {
-        prices[k] = { usd: v.usd, change24h: Number((v.usd_24h_change ?? 0).toFixed(2)) };
-      }
-    }
-    return { prices, ok: Object.keys(prices).length > 0 };
-  } catch {
-    return { prices: {}, ok: false };
-  }
+  const { snapshot, live } = await refreshMarketSnapshot();
+  return { prices: snapshot?.prices ?? {}, ok: live };
 }
 
 export const EARN_PROTOCOLS: EarnProtocol[] = [

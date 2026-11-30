@@ -1,4 +1,4 @@
-import type { ChainId } from '../../types/wallet';
+import type { CoinChain } from '../../types/wallet';
 import { fetchWithTimeout, RPC_TIMEOUT_MS } from './shared';
 
 export interface AddressRiskResult {
@@ -8,7 +8,7 @@ export interface AddressRiskResult {
   source: string;
 }
 
-export async function scanAddressRiskGoPlus(address: string, chain: ChainId): Promise<AddressRiskResult> {
+export async function scanAddressRiskGoPlus(address: string, chain: CoinChain): Promise<AddressRiskResult> {
   const trimmed = address.trim();
   if (!trimmed) {
     return { status: 'unverified', safe: true, flags: ['Enter recipient address'], source: 'GoPlus Shield' };

@@ -220,6 +220,15 @@ export const en = {
   'guide.bonuses.3.t': 'Fee calculator',
   'guide.bonuses.3.b':
     'Enter your monthly volume to see the estimated fee for each tier. It is an estimate, not a promise.',
+
+  // Market list
+  'wallet.allCoins': 'All coins',
+  'wallet.showFewer': 'Show fewer',
+  'wallet.searchCoins': 'Search coins',
+  'wallet.noResults': 'Nothing found',
+  'wallet.soon': 'Soon',
+  'wallet.cruSoon': 'Not launched yet · tap for details',
+  'wallet.indicativeRate': 'Indicative spot rate',
 } as const;
 
 export type TranslationKey = keyof typeof en;

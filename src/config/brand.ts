@@ -43,7 +43,7 @@ export const BRAND_CONFIG = {
   IS_CRU_DEPLOYED: Boolean(CRU_JETTON_MASTER),
   IS_FEE_CONFIGURED: Boolean(FEE_RECIPIENT_TON && FEE_RECIPIENT_EVM),
 
-  GITHUB_REPO_URL: env.VITE_GITHUB_REPO_URL || 'https://github.com/cruoto-wallet/cruoto-wallet',
+  GITHUB_REPO_URL: env.VITE_GITHUB_REPO_URL || 'https://github.com/egor-drozdov/cruoto-wallet',
   TELEGRAM_BOT_USERNAME: env.VITE_TELEGRAM_BOT_USERNAME || 'CruotoWalletBot',
 
   // Fee Tiers (Software Interface Routing Fees collected directly on-chain via DEX referrer parameter)
@@ -110,6 +110,29 @@ export const BRAND_CONFIG = {
       'https://arbitrum-one-rpc.publicnode.com',
       'https://1rpc.io/arb',
     ],
+    BNB: [
+      'https://bsc-rpc.publicnode.com',
+      'https://bsc-dataseed.bnbchain.org',
+      'https://1rpc.io/bnb',
+    ],
+    POLYGON: [
+      'https://polygon-bor-rpc.publicnode.com',
+      'https://polygon-rpc.com',
+      'https://1rpc.io/matic',
+    ],
+    // REST endpoints (not JSON-RPC): Tron full node HTTP API and Bitcoin explorer APIs.
+    TRON: ['https://api.trongrid.io'],
+    BITCOIN: ['https://mempool.space/api', 'https://blockstream.info/api'],
+  },
+
+  /**
+   * Beta flags. Features that sign and broadcast on networks the team could not test with real funds
+   * stay OFF by default; a user can switch them on in Settings after reading the warning.
+   */
+  BETA_DEFAULTS: {
+    TRON_BITCOIN_SEND: false,
+    TOKEN_TRANSFERS: false,
+    LIVE_SWAPS: false,
   },
 
   RESTRICTED_JURISDICTIONS: ['KP', 'IR', 'SY', 'CU'],
@@ -120,6 +143,10 @@ export const ALL_RPC_ENDPOINTS: readonly string[] = [
   ...BRAND_CONFIG.RPC_POOLS.ETHEREUM,
   ...BRAND_CONFIG.RPC_POOLS.BASE,
   ...BRAND_CONFIG.RPC_POOLS.ARBITRUM,
+  ...BRAND_CONFIG.RPC_POOLS.BNB,
+  ...BRAND_CONFIG.RPC_POOLS.POLYGON,
+  ...BRAND_CONFIG.RPC_POOLS.TRON,
+  ...BRAND_CONFIG.RPC_POOLS.BITCOIN,
 ];
 
 export type FeeTierId = keyof typeof BRAND_CONFIG.FEE_TIERS;

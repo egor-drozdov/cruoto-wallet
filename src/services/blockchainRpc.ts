@@ -55,3 +55,14 @@ export async function fetchAllRealBalances(tonAddress: string, evmAddress: strin
     ethArbitrum: hexToEth(arbHex),
   };
 }
+
+export {
+  MARKET_COINS,
+  FEATURED_SYMBOLS,
+  coinIconUrl,
+  getLatestSnapshot,
+  getFxRate,
+  type MarketCoin,
+  type MarketSnapshot,
+  type PriceQuote,
+} from './rpc/market';
