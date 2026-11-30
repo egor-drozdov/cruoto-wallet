@@ -21,6 +21,7 @@ import {
   isValidMnemonicPhrase,
 } from '../services/cryptoCore';
 import { t as tr } from '../i18n';
+import { OPEN_LEGAL_EVENT } from './LegalCenter';
 
 /** Reusable Signature Purple Keypad from Reference Design */
 const PurpleKeypad: React.FC<{
@@ -101,22 +102,10 @@ export const LegalShieldModal: React.FC = () => {
   };
 
   const statements = [
-    {
-      short: 'Cruoto never holds my keys. Only I can recover this wallet.',
-      detail: 'Pure open-source client-side interface (MIT License, "AS IS"). No custodian or backend.',
-    },
-    {
-      short: 'If I lose my recovery phrase, nobody can restore my funds.',
-      detail: 'Your 12/24 words and encrypted .cruoto keyfile stay strictly on your device.',
-    },
-    {
-      short: '$CRU is a utility token for fee discounts. It is not an investment and returns are not guaranteed.',
-      detail: 'Swap and Earn connect directly to third-party DeFi protocols with historical variable APYs.',
-    },
-    {
-      short: 'I am responsible for following the laws that apply to me.',
-      detail: 'Not accessing from restricted jurisdictions (KP, IR, SY, CU) or sanctioned entities.',
-    },
+    { short: tr('shield.s1.t'), detail: tr('shield.s1.d') },
+    { short: tr('shield.s2.t'), detail: tr('shield.s2.d') },
+    { short: tr('shield.s3.t'), detail: tr('shield.s3.d') },
+    { short: tr('shield.s4.t'), detail: tr('shield.s4.d') },
   ];
 
   return (
@@ -134,7 +123,7 @@ export const LegalShieldModal: React.FC = () => {
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
-          <div className="text-[17px] font-semibold">Legal Shield</div>
+          <div className="text-[17px] font-semibold">{tr('shield.title')}</div>
           <div className="w-11" />
         </div>
 
@@ -153,11 +142,19 @@ export const LegalShieldModal: React.FC = () => {
                 <ShieldCheck className="w-7 h-7 stroke-[2]" />
               </div>
               <h2 className="text-[26px] leading-[32px] font-bold tracking-[-0.02em]">
-                Before we create your keys
+                {tr('shield.h')}
               </h2>
               <p className="text-[15px] leading-[22px]" style={{ color: 'var(--tx2)' }}>
-                Four quick confirmations. Required for everyone.
+                {tr('shield.sub')}
               </p>
+              <button
+                type="button"
+                onClick={() => window.dispatchEvent(new CustomEvent(OPEN_LEGAL_EVENT, { detail: {} }))}
+                className="tap text-[13px] font-bold underline"
+                style={{ color: 'var(--ac2)' }}
+              >
+                {tr('shield.readFull')}
+              </button>
             </div>
 
             <div className="space-y-2.5">
@@ -200,7 +197,7 @@ export const LegalShieldModal: React.FC = () => {
               }}
             >
               <span className="text-[11px] font-semibold" style={{ color: 'var(--tx2)' }}>
-                Scroll to read all 4
+                {tr('shield.scroll')}
               </span>
             </div>
           )}
@@ -218,12 +215,12 @@ export const LegalShieldModal: React.FC = () => {
                 : { backgroundColor: 'var(--surf)', color: 'var(--tx2)', border: '1px solid var(--bd)' }
             }
           >
-            Confirm and continue
+            {tr('shield.confirm')}
           </button>
           <div className="text-center text-[12px] font-medium" style={{ color: 'var(--tx2)' }}>
             {allChecked
-              ? 'All 4 confirmed'
-              : `Confirm all 4 to continue (${confirmedCount} of 4)`}
+              ? tr('shield.allDone')
+              : tr('shield.progress', { n: confirmedCount })}
           </div>
         </div>
       </div>

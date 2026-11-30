@@ -27,6 +27,18 @@ const FEE_RECIPIENT_TON = sanitizeAddress(env.VITE_FEE_RECIPIENT_TON);
 const FEE_RECIPIENT_EVM = sanitizeAddress(env.VITE_FEE_RECIPIENT_EVM);
 const CRU_JETTON_MASTER = sanitizeAddress(env.VITE_CRU_JETTON_MASTER);
 
+/**
+ * Publisher details used to fill the legal documents. Leave the env variables empty until a
+ * lawyer has confirmed them; the documents then show clear [to be completed] markers.
+ * Set VITE_LEGAL_REVIEWED=true only after a qualified lawyer has reviewed the texts.
+ */
+const LEGAL = {
+  publisher: (env.VITE_LEGAL_PUBLISHER ?? '').trim() || null,
+  contact: (env.VITE_LEGAL_CONTACT ?? '').trim() || null,
+  country: (env.VITE_LEGAL_COUNTRY ?? '').trim() || null,
+  reviewed: env.VITE_LEGAL_REVIEWED === 'true',
+};
+
 export const BRAND_CONFIG = {
   APP_NAME: 'Cruoto Wallet',
   APP_VERSION: typeof __APP_VERSION__ !== 'undefined' ? __APP_VERSION__ : '1.1.0',
@@ -42,6 +54,8 @@ export const BRAND_CONFIG = {
   CRU_JETTON_MASTER,
   IS_CRU_DEPLOYED: Boolean(CRU_JETTON_MASTER),
   IS_FEE_CONFIGURED: Boolean(FEE_RECIPIENT_TON && FEE_RECIPIENT_EVM),
+
+  LEGAL,
 
   GITHUB_REPO_URL: env.VITE_GITHUB_REPO_URL || 'https://github.com/egor-drozdov/cruoto-wallet',
   TELEGRAM_BOT_USERNAME: env.VITE_TELEGRAM_BOT_USERNAME || 'CruotoWalletBot',

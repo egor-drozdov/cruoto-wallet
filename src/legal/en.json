@@ -1,0 +1,297 @@
+{
+  "lang": "en",
+  "version": "2026-12-01",
+  "docs": [
+    {
+      "id": "terms",
+      "title": "Terms of Use",
+      "intro": "These terms govern your use of Cruoto Wallet, an open-source, self-custodial wallet interface. Please read them before you create or import a wallet.",
+      "sections": [
+        {
+          "h": "1. Who we are",
+          "p": [
+            "Cruoto Wallet (the \"Software\") is published by {{publisher}} (\"we\", \"us\"). You can contact us at {{contact}}.",
+            "The Software is free, open-source software released under the MIT License. It is a user interface that helps you create and use your own wallet on public blockchains."
+          ]
+        },
+        {
+          "h": "2. What the Software does and does not do",
+          "p": [
+            "Cruoto is non-custodial. Your recovery phrase and private keys are created on your device, encrypted on your device, and never sent to us. We cannot see, recover, freeze, reverse or move your funds.",
+            "We are not a bank, an exchange, a broker, a payment institution, a custodian or a financial adviser. We do not hold customer money, do not offer fiat on-ramps and do not provide investment, legal or tax advice."
+          ]
+        },
+        {
+          "h": "3. Eligibility",
+          "p": [
+            "You must be at least 18 years old and legally able to enter into these terms.",
+            "You must not use the Software if you are located in, or ordinarily resident in, a jurisdiction where its use is prohibited, including North Korea, Iran, Syria and Cuba, or if you are subject to economic sanctions. You are responsible for following the laws that apply to you."
+          ]
+        },
+        {
+          "h": "4. Your responsibilities",
+          "p": [
+            "You alone are responsible for keeping your recovery phrase, password, PIN and backup files safe. If you lose them, nobody can restore your wallet or your funds.",
+            "You are responsible for checking every address, network and amount before you send. Blockchain transactions are final and cannot be reversed.",
+            "You are responsible for any taxes that arise from your use of crypto assets."
+          ]
+        },
+        {
+          "h": "5. Third-party networks and services",
+          "p": [
+            "The Software connects your device directly to public blockchains and to third-party services such as RPC nodes, price feeds, decentralized exchanges, security scanners and DeFi protocols. We do not control them, and they may be unavailable, wrong or malicious. See the Security and Architecture document for the list.",
+            "Prices, rates, APY figures and quotes shown in the Software are indicative, can be delayed and are not offers."
+          ]
+        },
+        {
+          "h": "6. Fees",
+          "p": [
+            "Blockchain network fees are paid to the network, not to us.",
+            "The Software may add an interface routing fee to swaps or multi-sends, shown before you confirm and reduced by holding $CRU as described in the $CRU Token Notice. If no fee recipient is configured, the interface fee is zero."
+          ]
+        },
+        {
+          "h": "7. Preview and beta features",
+          "p": [
+            "Features marked Preview, Simulation or Beta are demonstrations or experimental. Preview features do not move real funds. Beta features that do move real funds are switched off by default and you turn them on at your own risk."
+          ]
+        },
+        {
+          "h": "8. No warranty",
+          "p": [
+            "THE SOFTWARE IS PROVIDED \"AS IS\" AND \"AS AVAILABLE\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE, NON-INFRINGEMENT, ACCURACY OR UNINTERRUPTED OPERATION. SOFTWARE MAY CONTAIN BUGS."
+          ]
+        },
+        {
+          "h": "9. Limitation of liability",
+          "p": [
+            "To the maximum extent permitted by law, we and the contributors are not liable for any loss of funds, loss of profit, loss of data or indirect or consequential damages arising from your use of the Software, including loss caused by user error, wrong addresses, third-party failures, smart-contract bugs, market movements, or security incidents on your device.",
+            "Nothing in these terms excludes liability that cannot be excluded by law."
+          ]
+        },
+        {
+          "h": "10. Changes, termination and governing law",
+          "p": [
+            "We may update the Software and these terms. The version date appears at the top of each document. Continuing to use the Software after an update means you accept it.",
+            "You can stop using the Software at any time. Because the Software is open source, anyone may run their own copy.",
+            "These terms are governed by the laws of {{country}}, subject to any mandatory consumer rights where you live. Disputes are handled by the competent courts of {{country}}."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "privacy",
+      "title": "Privacy Policy",
+      "intro": "Cruoto is designed to collect as little data as possible. This policy explains what stays on your device and what third parties can see.",
+      "sections": [
+        {
+          "h": "1. Short version",
+          "p": [
+            "We run no user accounts, no database, no analytics and no tracking. We do not collect your name, email, phone number, recovery phrase or keys.",
+            "The app is a set of static files. Almost all processing happens in your browser or in Telegram on your device."
+          ]
+        },
+        {
+          "h": "2. Data stored on your device",
+          "p": [
+            "Recovery phrase: encrypted with AES-256-GCM using a key derived from your password or PIN with PBKDF2-SHA256 (600,000 iterations), stored in your browser's local storage.",
+            "Stored without encryption: settings, language, theme, address book, watch-only labels, transaction history cache, quest progress, staking preview entries, guide and intro flags, beta switches and a cache of market prices. Anyone with access to your unlocked device or browser profile can read these."
+          ],
+          "list": [
+            "Clearing all data in Settings removes everything above from the browser.",
+            "We do not use cookies."
+          ]
+        },
+        {
+          "h": "3. What third parties can see",
+          "p": [
+            "To show balances, prices and send transactions, your browser contacts public services directly. These services can see your IP address, your browser type and the public addresses you query. Depending on what you do, this includes:"
+          ],
+          "list": [
+            "Blockchain nodes and APIs: TON (tonapi.io, toncenter.com), Ethereum-compatible networks (publicnode, 1rpc, llamarpc and network endpoints), TRON (trongrid.io), Bitcoin (mempool.space, blockstream.info).",
+            "Price data: CoinGecko and, as a fallback, CryptoCompare.",
+            "Swap quotes: STON.fi. Address risk checks: GoPlus.",
+            "Hosting: the app is served by GitHub Pages, which sees ordinary web-server data such as your IP address.",
+            "Telegram: when you open the app inside Telegram, Telegram provides its own web-app interface and may share limited technical data such as your language."
+          ]
+        },
+        {
+          "h": "4. Telegram bot",
+          "p": [
+            "The Cruoto bot only replies to your commands with a message and a button that opens the app. It runs as a stateless function: it stores no messages, no user identifiers and no logs of its own. Telegram itself processes your messages under its own privacy policy."
+          ]
+        },
+        {
+          "h": "5. Your rights",
+          "p": [
+            "Because we do not hold your personal data, there is generally nothing for us to export or delete. You control your data directly in your browser. If you believe we hold personal data about you, contact {{contact}}."
+          ]
+        },
+        {
+          "h": "6. Children",
+          "p": ["The Software is not intended for people under 18."]
+        },
+        {
+          "h": "7. Changes",
+          "p": ["We will update this policy if the way the Software handles data changes. The version date is shown at the top."]
+        }
+      ]
+    },
+    {
+      "id": "risks",
+      "title": "Risk Disclosure",
+      "intro": "Crypto assets are risky. Read this before you use the Software or hold any asset in it.",
+      "sections": [
+        {
+          "h": "1. You can lose everything",
+          "p": [
+            "Prices of crypto assets can fall to zero. You can lose all the value you hold. Only use money you can afford to lose."
+          ]
+        },
+        {
+          "h": "2. Irreversible transactions",
+          "p": [
+            "Transactions cannot be cancelled or reversed. Sending to a wrong address, on a wrong network, or to a scam address usually means permanent loss. The same coin (for example USDT) exists on several networks that are not interchangeable."
+          ]
+        },
+        {
+          "h": "3. Loss of access",
+          "p": [
+            "If you lose your recovery phrase and your device, your funds are lost for good. If someone else learns your phrase, they can take everything. Never share it, never type it into websites or chats, and store it offline."
+          ]
+        },
+        {
+          "h": "4. Software and smart-contract risk",
+          "p": [
+            "Software can contain bugs. Third-party protocols and smart contracts can be hacked, can fail or can be shut down. Cruoto does not audit or control them. Beta features have not been proven with real funds."
+          ]
+        },
+        {
+          "h": "5. Market and liquidity risk",
+          "p": [
+            "Prices move fast and liquidity can disappear. Swap quotes are indicative and the final price can differ (slippage)."
+          ]
+        },
+        {
+          "h": "6. DeFi yields are not guaranteed",
+          "p": [
+            "APY and yield figures in the Earn section are historical or reference values from third parties. They change constantly and are never promised. Yield can be negative after losses or fees."
+          ]
+        },
+        {
+          "h": "7. Legal and regulatory risk",
+          "p": [
+            "Laws on crypto assets differ by country and change. You are responsible for knowing whether your use is allowed and for reporting and paying any taxes."
+          ]
+        },
+        {
+          "h": "8. Third-party data",
+          "p": [
+            "Prices, balances and risk scores come from third parties and can be delayed, wrong or unavailable. A clean address scan is not a guarantee of safety."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "token",
+      "title": "$CRU Token Notice",
+      "intro": "This notice explains what $CRU is intended to be, what it is not, and the current Pre-Launch status.",
+      "sections": [
+        {
+          "h": "1. Purpose",
+          "p": [
+            "$CRU is designed as a utility token for this software interface. Holding it lowers the interface fee on swaps and multi-send and unlocks cosmetic features such as VIP themes. Fee levels are defined in tiers (Starter, Silver, Gold, Platinum) shown in the CRU tab."
+          ]
+        },
+        {
+          "h": "2. What $CRU is not",
+          "p": [
+            "$CRU is not an investment product. It does not give any right to profit, dividends, interest, revenue share, voting, ownership of Cruoto or any claim against us. Nothing in the Software is a promise that $CRU will have, keep or gain value.",
+            "Staking in the Software is a preview that changes how your tier is calculated. It pays no yield or interest."
+          ]
+        },
+        {
+          "h": "3. Pre-Launch status",
+          "p": [
+            "Until the token contract is deployed, any $CRU balance shown, including quest rewards and referral rewards, is a preview credit stored on your device. It is not a token, has no value and can change. Credits are settled only if and when a token launches, under rules published at that time."
+          ]
+        },
+        {
+          "h": "4. Planned supply and burn",
+          "p": [
+            "The current plan is a total supply of 100,000,000 $CRU, with 80% in a fair-launch pool and 20% for quests and community rewards. A burn mechanism may be introduced. These are plans, not promises, and may change before or after launch."
+          ]
+        },
+        {
+          "h": "5. Availability",
+          "p": [
+            "Access to $CRU may be restricted where local law requires. Nothing here is an offer or solicitation to buy or sell any security or financial instrument in any jurisdiction. {{publisher}} should confirm the legal classification of the token with qualified counsel before launch."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "security",
+      "title": "Security and Architecture",
+      "intro": "A plain description of how Cruoto works, what is on your device, and which outside services it contacts. You can verify all of it in the open-source code.",
+      "sections": [
+        {
+          "h": "1. No Cruoto backend",
+          "p": [
+            "Cruoto has no servers of its own that hold user data: no database, no accounts, no analytics, no logs. The app is static files served by GitHub Pages. This is what we mean by zero backend.",
+            "It does depend on public services (listed below) and on a Telegram bot function that only answers /start and /help with a button. \"Zero backend\" therefore means no Cruoto-operated user database, not no network access."
+          ]
+        },
+        {
+          "h": "2. Keys",
+          "p": [
+            "Your recovery phrase (12 or 24 words, BIP-39) is created in your browser. From it the app derives addresses for TON (W5 wallet), Ethereum, Base, Arbitrum, BNB Chain, Polygon (one EVM address), TRON and Bitcoin (native SegWit).",
+            "The phrase is encrypted with AES-256-GCM using a key derived with PBKDF2-SHA256 (600,000 iterations). Older vaults with 120,000 iterations can still be opened. Failed unlock attempts are limited with increasing delays. An optional decoy password opens a separate empty-looking wallet.",
+            "A decoy slot and a real slot have the same size and are both processed on every unlock so that storage size or timing does not reveal which one exists."
+          ]
+        },
+        {
+          "h": "3. What is not protected",
+          "p": [
+            "If someone copies your encrypted vault from your browser storage, they can try to guess your password offline. A long password is much safer than a short PIN.",
+            "Settings, address book, labels and transaction cache are not encrypted. Malicious browser extensions or malware on your device can read what your browser can read."
+          ]
+        },
+        {
+          "h": "4. Services your device contacts",
+          "p": ["The browser calls these hosts directly. The list is enforced by the app's Content Security Policy."],
+          "list": [
+            "TON: tonapi.io, toncenter.com, mainnet.tonhubapi.com",
+            "EVM: publicnode.com endpoints, mainnet.base.org, arb1.arbitrum.io, bsc-dataseed.bnbchain.org, polygon-rpc.com, 1rpc.io, eth.llamarpc.com",
+            "TRON: api.trongrid.io. Bitcoin: mempool.space, blockstream.info",
+            "Prices: api.coingecko.com, min-api.cryptocompare.com",
+            "Swap quotes: api.ston.fi. Address risk: api.gopluslabs.io",
+            "Telegram web-app SDK: telegram.org, loaded only inside Telegram"
+          ]
+        },
+        {
+          "h": "5. Open source and verification",
+          "p": [
+            "The full source code is public on GitHub. You can read it, build it yourself and compare it with what is deployed. Do not trust, verify."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "license",
+      "title": "Open-Source License (MIT)",
+      "intro": "Cruoto Wallet is released under the MIT License.",
+      "sections": [
+        {
+          "h": "MIT License",
+          "p": [
+            "Copyright (c) 2026 Cruoto Wallet Open-Source Contributors",
+            "Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated documentation files (the \"Software\"), to deal in the Software without restriction, including without limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the Software, and to permit persons to whom the Software is furnished to do so, subject to the following conditions:",
+            "The above copyright notice and this permission notice shall be included in all copies or substantial portions of the Software.",
+            "THE SOFTWARE IS PROVIDED \"AS IS\", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."
+          ]
+        }
+      ]
+    }
+  ]
+}

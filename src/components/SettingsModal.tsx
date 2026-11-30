@@ -28,6 +28,7 @@ import { evaluateSecretStrength, exportCruotoKeyfile, PBKDF2_ITERATIONS } from '
 import { t as tr } from '../i18n';
 import { LanguagePicker } from './LanguagePicker';
 import { OPEN_INTRO_EVENT } from './IntroTour';
+import { OPEN_LEGAL_EVENT } from './LegalCenter';
 import type { DisplayCurrency, ThemeMode } from '../types/wallet';
 import type { BetaFlags } from '../config/brand';
 
@@ -296,6 +297,13 @@ export const SettingsModal: React.FC = () => {
             {tr('arch.verify')} <ExternalLink className="w-3.5 h-3.5" />
           </a>
         </div>
+
+        <button
+          onClick={() => window.dispatchEvent(new CustomEvent(OPEN_LEGAL_EVENT, { detail: {} }))}
+          className="tap cru-card w-full p-3.5 text-left text-[14px] font-semibold flex items-center justify-between"
+        >
+          {tr('legal.title')}
+        </button>
 
         <button
           onClick={() => {

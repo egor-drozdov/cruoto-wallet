@@ -3,13 +3,14 @@
   "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "Cruoto Wallet ($CRU) — 100% Self-Custodial, Zero-Backend, Lawyer-Hardened Web3 Super-Wallet (Telegram Mini App & Offline PWA)",
+  "description": "Cruoto Wallet ($CRU) \u2014 100% Self-Custodial, Zero-Backend, Lawyer-Hardened Web3 Super-Wallet (Telegram Mini App & Offline PWA)",
   "license": "MIT",
   "scripts": {
     "dev": "vite --host",
     "build": "tsc -b && vite build",
     "preview": "vite preview --host",
-    "test": "vitest run"
+    "test": "vitest run",
+    "legal": "node scripts/build-legal.mjs"
   },
   "dependencies": {
     "@noble/curves": "^2.4.0",

@@ -10,6 +10,7 @@ import { SwapTab } from './components/SwapTab';
 import { EarnTab } from './components/EarnTab';
 import { BonusesTab } from './components/BonusesTab';
 import { CruTab } from './components/CruTab';
+import { LegalCenter } from './components/LegalCenter';
 import { LegalShieldModal, OnboardingVaultModal } from './components/LegalShieldModal';
 import { TokenDetailAndPaperModal } from './components/ChartsAndPaperTrading';
 import { SettingsModal } from './components/SettingsModal';
@@ -158,6 +159,7 @@ export const App: React.FC = () => {
       <OnboardingVaultModal />
       <TokenDetailAndPaperModal />
       <SettingsModal />
+      <LegalCenter />
       <SuperAppModals />
 
       {/* Service Worker Update Toast (A2) */}

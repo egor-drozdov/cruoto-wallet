@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react';
 import { BRAND_CONFIG, type FeeTierId, type BetaFlags } from '../config/brand';
 import { QUEST_CATALOG, isQuestAvailable } from '../config/quests';
+import { LEGAL_VERSION } from '../legal';
 import { effectiveCruFor, tierFor, type Stake } from '../services/tiers';
 import type {
   ActiveTab,
@@ -413,6 +414,15 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const completeLegalAndProceed = useCallback(() => {
     setSettings((s) => ({ ...s, legalAccepted: true }));
+    // Keep a local record of what was accepted and when (never leaves the device)
+    try {
+      localStorage.setItem(
+        'cruoto_consent_v1',
+        JSON.stringify({ acceptedAt: new Date().toISOString(), documentsVersion: LEGAL_VERSION, locale: settings.locale })
+      );
+    } catch {
+      // storage unavailable: acceptance still applies for this session
+    }
     setShowLegalGate(false);
     if (pendingActionAfterLegal) {
       const fn = pendingActionAfterLegal;
@@ -425,7 +435,7 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     } else if (!vault.hasVault || !vault.isUnlocked) {
       setActiveModal('onboarding');
     }
-  }, [pendingActionAfterLegal, vault.hasVault, vault.isUnlocked, setSettings]);
+  }, [pendingActionAfterLegal, vault.hasVault, vault.isUnlocked, setSettings, settings.locale]);
 
   const clearAllData = useCallback(() => {
     vault.resetVaultState();

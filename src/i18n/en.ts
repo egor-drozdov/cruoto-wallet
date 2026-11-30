@@ -424,6 +424,33 @@ export const en = {
   'guide.cru.2.b': 'Starter, Silver, Gold and Platinum. Tap a tier to see its fees and perks. Silver can be reached with quests, Platinum needs a large position.',
   'guide.cru.3.t': 'Staking preview',
   'guide.cru.3.b': 'Locking $CRU raises its weight for your tier. It pays no yield. Until launch everything here is a demo.',
+
+  // Legal center
+  'legal.title': 'Legal and policies',
+  'legal.intro': 'Terms, privacy, risks, the $CRU token notice, how Cruoto is built and the open-source license. Version {v}.',
+  'legal.draft': 'Draft: these texts have not yet been reviewed by a lawyer and some publisher details are still placeholders. They are provided for transparency and are not legal advice.',
+  'legal.otherFormats': 'Read it elsewhere',
+  'legal.webPage': 'Web page',
+  'legal.englishBinding': 'The full text is in English and is the legally binding version. A translated summary is shown on the previous screen.',
+  'legal.version': 'Version {v}',
+
+  // Legal shield
+  'shield.title': 'Legal Shield',
+  'shield.h': 'Before we create your keys',
+  'shield.sub': 'Four quick confirmations. Required for everyone.',
+  'shield.readFull': 'Read the full terms, privacy and risks',
+  'shield.s1.t': 'Cruoto never holds my keys. Only I can recover this wallet.',
+  'shield.s1.d': 'A pure open-source client-side interface (MIT License, "as is"). No custodian, no user database.',
+  'shield.s2.t': 'If I lose my recovery phrase, nobody can restore my funds.',
+  'shield.s2.d': 'Your 12 or 24 words and your encrypted .cruoto backup stay on your device only.',
+  'shield.s3.t': '$CRU is a utility token for fee discounts. It is not an investment and returns are not guaranteed.',
+  'shield.s3.d': 'Swap and Earn connect to third-party DeFi protocols with historical, variable APYs.',
+  'shield.s4.t': 'I am 18 or older and responsible for following the laws that apply to me.',
+  'shield.s4.d': 'I am not using Cruoto from a restricted jurisdiction (KP, IR, SY, CU) or as a sanctioned person.',
+  'shield.scroll': 'Scroll to read all 4',
+  'shield.confirm': 'Confirm and continue',
+  'shield.allDone': 'All 4 confirmed',
+  'shield.progress': 'Confirm all 4 to continue ({n} of 4)',
 } as const;
 
 export type TranslationKey = keyof typeof en;

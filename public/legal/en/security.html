@@ -1,0 +1,31 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Security and Architecture</title><style>
+:root{color-scheme:light dark;--bg:#fff;--tx:#141416;--tx2:#575761;--ac:#4f6f00;--card:#f5f5f7;--warn:#7d5100}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1014;--tx:#f5f6f8;--tx2:#a5a8b8;--ac:#c8f03c;--card:#191b22;--warn:#f5b942}}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px 20px 64px}
+h1{font-size:28px;line-height:1.2}h2{font-size:18px;margin-top:28px}
+p,li{color:var(--tx2)}a{color:var(--ac)}
+.banner{background:var(--card);border-left:4px solid var(--warn);padding:12px 14px;border-radius:8px;color:var(--warn);font-size:14px}
+.card{display:block;background:var(--card);border-radius:14px;padding:14px 16px;margin:10px 0;text-decoration:none;color:var(--tx)}
+.card small{display:block;color:var(--tx2)}
+nav a{font-size:14px}
+</style></head><body><main><nav><a href="./index.html">All documents</a></nav>
+<h1>Security and Architecture</h1>
+<p class="banner">DRAFT: these texts have not yet been reviewed by a lawyer and some publisher details are placeholders. They are provided for transparency and are not legal advice.</p>
+<p>A plain description of how Cruoto works, what is on your device, and which outside services it contacts. You can verify all of it in the open-source code.</p>
+<p><small>Version: 2026-12-01</small></p>
+<h2>1. No Cruoto backend</h2>
+<p>Cruoto has no servers of its own that hold user data: no database, no accounts, no analytics, no logs. The app is static files served by GitHub Pages. This is what we mean by zero backend.</p>
+<p>It does depend on public services (listed below) and on a Telegram bot function that only answers /start and /help with a button. "Zero backend" therefore means no Cruoto-operated user database, not no network access.</p>
+<h2>2. Keys</h2>
+<p>Your recovery phrase (12 or 24 words, BIP-39) is created in your browser. From it the app derives addresses for TON (W5 wallet), Ethereum, Base, Arbitrum, BNB Chain, Polygon (one EVM address), TRON and Bitcoin (native SegWit).</p>
+<p>The phrase is encrypted with AES-256-GCM using a key derived with PBKDF2-SHA256 (600,000 iterations). Older vaults with 120,000 iterations can still be opened. Failed unlock attempts are limited with increasing delays. An optional decoy password opens a separate empty-looking wallet.</p>
+<p>A decoy slot and a real slot have the same size and are both processed on every unlock so that storage size or timing does not reveal which one exists.</p>
+<h2>3. What is not protected</h2>
+<p>If someone copies your encrypted vault from your browser storage, they can try to guess your password offline. A long password is much safer than a short PIN.</p>
+<p>Settings, address book, labels and transaction cache are not encrypted. Malicious browser extensions or malware on your device can read what your browser can read.</p>
+<h2>4. Services your device contacts</h2>
+<p>The browser calls these hosts directly. The list is enforced by the app's Content Security Policy.</p>
+<ul><li>TON: tonapi.io, toncenter.com, mainnet.tonhubapi.com</li><li>EVM: publicnode.com endpoints, mainnet.base.org, arb1.arbitrum.io, bsc-dataseed.bnbchain.org, polygon-rpc.com, 1rpc.io, eth.llamarpc.com</li><li>TRON: api.trongrid.io. Bitcoin: mempool.space, blockstream.info</li><li>Prices: api.coingecko.com, min-api.cryptocompare.com</li><li>Swap quotes: api.ston.fi. Address risk: api.gopluslabs.io</li><li>Telegram web-app SDK: telegram.org, loaded only inside Telegram</li></ul>
+<h2>5. Open source and verification</h2>
+<p>The full source code is public on GitHub. You can read it, build it yourself and compare it with what is deployed. Do not trust, verify.</p></main></body></html>

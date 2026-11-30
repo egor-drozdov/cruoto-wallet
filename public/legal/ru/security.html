@@ -1,0 +1,31 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Безопасность и архитектура</title><style>
+:root{color-scheme:light dark;--bg:#fff;--tx:#141416;--tx2:#575761;--ac:#4f6f00;--card:#f5f5f7;--warn:#7d5100}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1014;--tx:#f5f6f8;--tx2:#a5a8b8;--ac:#c8f03c;--card:#191b22;--warn:#f5b942}}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px 20px 64px}
+h1{font-size:28px;line-height:1.2}h2{font-size:18px;margin-top:28px}
+p,li{color:var(--tx2)}a{color:var(--ac)}
+.banner{background:var(--card);border-left:4px solid var(--warn);padding:12px 14px;border-radius:8px;color:var(--warn);font-size:14px}
+.card{display:block;background:var(--card);border-radius:14px;padding:14px 16px;margin:10px 0;text-decoration:none;color:var(--tx)}
+.card small{display:block;color:var(--tx2)}
+nav a{font-size:14px}
+</style></head><body><main><nav><a href="./index.html">Все документы</a></nav>
+<h1>Безопасность и архитектура</h1>
+<p class="banner">ЧЕРНОВИК: эти тексты ещё не проверены юристом, а часть данных издателя заменена заглушками. Они опубликованы для прозрачности и не являются юридической консультацией.</p>
+<p>Простое описание того, как работает Cruoto, что хранится на вашем устройстве и к каким внешним сервисам он обращается. Всё это можно проверить в открытом коде.</p>
+<p><small>Версия: 2026-12-01</small></p>
+<h2>1. Нет бэкенда Cruoto</h2>
+<p>У Cruoto нет собственных серверов, которые хранят данные пользователей: нет базы данных, аккаунтов, аналитики и логов. Приложение это статические файлы, которые раздаёт GitHub Pages. Именно это мы называем «без бэкенда».</p>
+<p>При этом оно зависит от публичных сервисов (список ниже) и от функции Telegram-бота, которая отвечает только на /start и /help кнопкой. «Без бэкенда» значит отсутствие пользовательской базы данных, которой управляет Cruoto, а не отсутствие обращений к сети.</p>
+<h2>2. Ключи</h2>
+<p>Секретная фраза (12 или 24 слова, BIP-39) создаётся в вашем браузере. Из неё приложение выводит адреса для TON (кошелёк W5), Ethereum, Base, Arbitrum, BNB Chain, Polygon (один EVM-адрес), TRON и Bitcoin (native SegWit).</p>
+<p>Фраза шифруется AES-256-GCM, ключ получается через PBKDF2-SHA256 (600 000 итераций). Старые хранилища со 120 000 итераций по-прежнему открываются. Неудачные попытки разблокировки ограничиваются растущими задержками. Необязательный ложный пароль открывает отдельный кошелёк, выглядящий пустым.</p>
+<p>Ложный и настоящий слоты имеют одинаковый размер и оба обрабатываются при каждой разблокировке, чтобы размер хранилища или время не выдавали, какой из них существует.</p>
+<h2>3. Что не защищено</h2>
+<p>Если кто-то скопирует зашифрованное хранилище из браузера, он может подбирать пароль офлайн. Длинный пароль значительно надёжнее короткого PIN.</p>
+<p>Настройки, адресная книга, метки и кэш транзакций не шифруются. Вредоносные расширения браузера или вирусы на вашем устройстве могут прочитать то, что может прочитать браузер.</p>
+<h2>4. Сервисы, к которым обращается устройство</h2>
+<p>Браузер напрямую обращается к этим хостам. Список ограничен политикой безопасности контента (CSP) приложения.</p>
+<ul><li>TON: tonapi.io, toncenter.com, mainnet.tonhubapi.com</li><li>EVM: точки publicnode.com, mainnet.base.org, arb1.arbitrum.io, bsc-dataseed.bnbchain.org, polygon-rpc.com, 1rpc.io, eth.llamarpc.com</li><li>TRON: api.trongrid.io. Bitcoin: mempool.space, blockstream.info</li><li>Цены: api.coingecko.com, min-api.cryptocompare.com</li><li>Котировки обмена: api.ston.fi. Риск адреса: api.gopluslabs.io</li><li>SDK мини-приложений Telegram: telegram.org, загружается только внутри Telegram</li></ul>
+<h2>5. Открытый код и проверка</h2>
+<p>Весь исходный код публично доступен на GitHub. Вы можете прочитать его, собрать самостоятельно и сравнить с тем, что развёрнуто. Не верьте на слово, проверяйте.</p></main></body></html>

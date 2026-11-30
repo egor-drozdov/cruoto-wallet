@@ -1,0 +1,12 @@
+# Die Bedingungen in Kürze
+
+> Dies ist eine kurze Zusammenfassung zur Orientierung. Maßgeblich und rechtlich verbindlich sind die vollständigen Dokumente auf Englisch (und Russisch).
+
+- **Du kontrollierst die Schlüssel.** Deine Wiederherstellungsphrase wird auf deinem Gerät erzeugt und verschlüsselt. Wir können weder auf dein Guthaben zugreifen noch es wiederherstellen.
+- **Keine Konten, kein Tracking.** Es gibt keine Datenbank, keine Analyse und keine Cookies. Öffentliche Dienste, die die App abfragt, sehen deine IP-Adresse und öffentliche Adressen.
+- **Transaktionen sind endgültig.** Eine Überweisung lässt sich nicht rückgängig machen. Prüfe Adresse, Netzwerk und Betrag vor dem Senden.
+- **Risiken.** Krypto-Assets können ihren gesamten Wert verlieren. Nutze nur Geld, dessen Verlust du verkraften kannst. Renditen sind nicht garantiert.
+- **$CRU-Token.** Ein Utility-Token für Gebührenrabatte und VIP-Designs, keine Geldanlage. Vor dem Start sind Guthaben Testguthaben, Staking zahlt keine Rendite.
+- **Preview und Beta.** Preview-Funktionen bewegen kein echtes Geld. Beta-Funktionen, die es tun, sind standardmäßig aus und werden auf eigenes Risiko eingeschaltet.
+- **Wer sie nutzen darf.** Ab 18 Jahren. Nicht aus verbotenen Ländern (Nordkorea, Iran, Syrien, Kuba) und nicht unter Sanktionen. Beachte lokale Gesetze und zahle deine Steuern.
+- **Keine Gewähr.** Die Software wird „wie besehen“ bereitgestellt, ist Open Source unter der MIT-Lizenz, und die Haftung ist im gesetzlich zulässigen Umfang begrenzt.
