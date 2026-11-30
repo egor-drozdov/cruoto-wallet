@@ -364,3 +364,26 @@ input[type='range'].cru-slider::-webkit-slider-thumb {
     animation: none !important;
   }
 }
+
+/* ===== Tier badges ===== */
+@keyframes shimmerSweep {
+  0% { transform: translateX(-120%) skewX(-18deg); }
+  60%, 100% { transform: translateX(220%) skewX(-18deg); }
+}
+.tier-badge { position: relative; overflow: hidden; }
+.tier-badge.platinum::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+  animation: shimmerSweep 3.2s ease-in-out infinite;
+}
+@keyframes barGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.bar-grow { transform-origin: left; animation: barGrow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.platinum-border {
+  box-shadow: 0 0 0 1.5px rgba(160, 214, 255, 0.8), 0 8px 30px rgba(120, 190, 255, 0.28);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tier-badge.platinum::after, .bar-grow { animation: none !important; }
+}

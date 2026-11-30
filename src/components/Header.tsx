@@ -160,13 +160,13 @@ export const Header: React.FC = () => {
               <button
                 onClick={() => setShowDrawer(true)}
                 className={`tap inline-flex items-center gap-1.5 h-8 px-3.5 rounded-full text-[13px] font-semibold ${
-                  feeTier.id === 'VIP_GOLD' ? 'vip-gold-border' : ''
+                  feeTier.vip ? 'vip-gold-border' : ''
                 }`}
                 style={{ backgroundColor: 'var(--surf)', color: 'var(--tx)' }}
               >
                 {activeWatchOnly && <Binoculars className="w-3.5 h-3.5" style={{ color: 'var(--ac2)' }} />}
                 <span>{currentLabel}</span>
-                {feeTier.id === 'VIP_GOLD' && <Crown className="w-3.5 h-3.5" style={{ color: 'var(--warn)' }} />}
+                {feeTier.vip && <Crown className="w-3.5 h-3.5" style={{ color: 'var(--warn)' }} />}
                 <ChevronDown className="w-3.5 h-3.5" style={{ color: 'var(--tx2)' }} />
               </button>
             </div>

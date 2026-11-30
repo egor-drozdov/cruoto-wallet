@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react';
 import { BRAND_CONFIG, type FeeTierId, type BetaFlags } from '../config/brand';
+import { QUEST_CATALOG, isQuestAvailable } from '../config/quests';
+import { effectiveCruFor, tierFor, type Stake } from '../services/tiers';
 import type {
   ActiveTab,
   AddressBookContact,
@@ -24,52 +26,6 @@ import { useVault } from '../hooks/useVault';
 import { usePortfolio } from '../hooks/usePortfolio';
 import { useTransactions } from '../hooks/useTransactions';
 import { setLocale as applyI18nLocale, detectInitialLocale, isLocaleCode, t as tr, type LocaleCode } from '../i18n';
-
-const INITIAL_QUESTS: QuestItem[] = [
-  {
-    id: 'invite-friend',
-    title: 'Invite a Friend',
-    description: '+100 CRU preview credit for you, +50 CRU welcome credit to friend via Telegram ?startapp link.',
-    rewardCru: 100,
-    completed: false,
-  },
-  {
-    id: 'home-screen',
-    title: 'Add Cruoto to Phone Home Screen',
-    description: 'Install offline PWA / Telegram Home Screen shortcut for instant boot.',
-    rewardCru: 50,
-    completed: false,
-  },
-  {
-    id: 'daily-checkin',
-    title: 'Daily Check-In Streak',
-    description: 'Claim +10 CRU local preview credit every 24 hours.',
-    rewardCru: 10,
-    completed: false,
-    repeatable24h: true,
-  },
-  {
-    id: 'first-swap',
-    title: 'First Swap or Limit Order',
-    description: 'Try decentralized swap routing or conditional limit order.',
-    rewardCru: 150,
-    completed: false,
-  },
-  {
-    id: 'first-earn',
-    title: 'First Earn / Savings Goal',
-    description: 'Create a Smart Savings Goal linked to any of the 11 external DeFi protocols.',
-    rewardCru: 200,
-    completed: false,
-  },
-  {
-    id: 'gift-split',
-    title: 'Send Gift Check or Split Bill',
-    description: 'Create a non-custodial #hash Gift Envelope or Group Split Bill link.',
-    rewardCru: 50,
-    completed: false,
-  },
-];
 
 interface PersistedSettings {
   theme: ThemeMode;
@@ -167,6 +123,13 @@ interface WalletContextValue {
   totalCruBalance: number;
   feeTier: (typeof BRAND_CONFIG.FEE_TIERS)[FeeTierId];
   unlockedTransferableCru: number;
+  /** $CRU weight used for the tier: balance plus the multiplier bonus of staked CRU. */
+  effectiveCru: number;
+  stakes: Stake[];
+  stakedCru: number;
+  availableCru: number;
+  stakeCru: (amount: number, lockDays: number) => boolean;
+  unstakeCru: (id: string) => void;
   quests: QuestItem[];
   claimQuest: (questId: string) => void;
 
@@ -256,7 +219,25 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     [],
     handleQuotaError
   );
-  const [quests, setQuests] = usePersistedState<QuestItem[]>('cruoto_quests_v1', INITIAL_QUESTS, handleQuotaError);
+  const [questState, setQuests] = usePersistedState<QuestItem[]>('cruoto_quests_v1', [], handleQuotaError);
+  const [stakes, setStakes] = usePersistedState<Stake[]>('cruoto_stakes_v1', [], handleQuotaError);
+  // Definitions come from the catalogue; only progress (completed / last claim) is stored per user.
+  const quests = useMemo<QuestItem[]>(
+    () =>
+      QUEST_CATALOG.filter((d) => isQuestAvailable(d)).map((d) => {
+        const st = questState.find((q) => q.id === d.id);
+        return {
+          id: d.id,
+          title: d.id,
+          description: '',
+          rewardCru: d.rewardCru,
+          repeatable24h: d.repeatable24h,
+          completed: st?.completed ?? false,
+          lastClaimedAt: st?.lastClaimedAt,
+        };
+      }),
+    [questState]
+  );
   const [contacts, setContacts] = usePersistedState<AddressBookContact[]>('cruoto_contacts_v1', [], handleQuotaError);
   const [savingsGoals, setSavingsGoals] = usePersistedState<SavingsGoal[]>('cruoto_goals_v1', [], handleQuotaError);
   const [paperPositions, setPaperPositions] = usePersistedState<PaperPosition[]>('cruoto_paper_v1', [], handleQuotaError);
@@ -298,14 +279,13 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const onChainCru = portfolio.tokens.find((t) => t.symbol === 'CRU')?.balance ?? 0;
   const totalCruBalance = onChainCru + settings.questCruBalance;
 
-  const feeTier = useMemo(() => {
-    if (totalCruBalance >= BRAND_CONFIG.FEE_TIERS.VIP_GOLD.minCru) return BRAND_CONFIG.FEE_TIERS.VIP_GOLD;
-    if (totalCruBalance >= BRAND_CONFIG.FEE_TIERS.SILVER.minCru) return BRAND_CONFIG.FEE_TIERS.SILVER;
-    return BRAND_CONFIG.FEE_TIERS.STARTER;
-  }, [totalCruBalance]);
+  const stakedCru = useMemo(() => stakes.reduce((sum, s) => sum + s.amount, 0), [stakes]);
+  const availableCru = Math.max(0, totalCruBalance - stakedCru);
+  const effectiveCru = useMemo(() => effectiveCruFor(totalCruBalance, stakes), [totalCruBalance, stakes]);
+  const feeTier = useMemo(() => tierFor(effectiveCru), [effectiveCru]);
 
   const unlockedTransferableCru = useMemo(() => {
-    const unlockedByVolume = Math.floor(settings.swapVolumeUsd * 2);
+    const unlockedByVolume = Math.floor(settings.swapVolumeUsd * BRAND_CONFIG.UNLOCK_CRU_PER_USD_VOLUME);
     return Math.min(settings.questCruBalance, unlockedByVolume) + onChainCru;
   }, [settings.questCruBalance, settings.swapVolumeUsd, onChainCru]);
 
@@ -382,14 +362,20 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const setTheme = useCallback(
     (next: ThemeMode) => {
-      if ((next === 'vip-gold' || next === 'vip-neon') && feeTier.id !== 'VIP_GOLD') {
-        showToast(tr('theme.locked', { n: '2,000', tier: 'VIP Gold' }), { center: true, ms: 6500 });
+      if ((next === 'vip-gold' || next === 'vip-neon') && !feeTier.vip) {
+        showToast(
+          tr('theme.locked', {
+            n: BRAND_CONFIG.FEE_TIERS.GOLD.minCru.toLocaleString('en-US'),
+            tier: BRAND_CONFIG.FEE_TIERS.GOLD.label,
+          }),
+          { center: true, ms: 6500 }
+        );
         return;
       }
       setSettings((s) => ({ ...s, theme: next }));
       if (next === 'vip-gold') playVipCoinSound(settings.soundEnabled);
     },
-    [feeTier.id, settings.soundEnabled, setSettings, showToast]
+    [feeTier.vip, settings.soundEnabled, setSettings, showToast]
   );
 
   const setCurrency = useCallback((c: DisplayCurrency) => setSettings((s) => ({ ...s, currency: c })), [setSettings]);
@@ -450,7 +436,8 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setSavingsGoals([]);
     setPaperPositions([]);
     setLimitOrders([]);
-    setQuests(INITIAL_QUESTS);
+    setQuests([]);
+    setStakes([]);
     setSettings(DEFAULT_SETTINGS);
     setActiveModal(null);
     try {
@@ -467,20 +454,52 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         const target = quests.find((q) => q.id === questId);
         if (!target) return;
         if (target.repeatable24h && target.lastClaimedAt && Date.now() - target.lastClaimedAt < 86_400_000) {
-          showToast('Daily check-in already claimed. Come back in 24h!');
+          showToast(tr('quest.alreadyClaimed'));
           return;
         }
         if (!target.repeatable24h && target.completed) return;
 
+        const now = Date.now();
         setQuests((prev) =>
-          prev.map((q) => (q.id === questId ? { ...q, completed: true, lastClaimedAt: Date.now() } : q))
+          prev.some((q) => q.id === questId)
+            ? prev.map((q) => (q.id === questId ? { ...q, completed: true, lastClaimedAt: now } : q))
+            : [...prev, { ...target, completed: true, lastClaimedAt: now }]
         );
         setSettings((s) => ({ ...s, questCruBalance: s.questCruBalance + target.rewardCru }));
         playVipCoinSound(settings.soundEnabled);
-        showToast(`+${target.rewardCru} $CRU local preview credit added!`);
+        showToast(tr('quest.credited', { n: target.rewardCru.toLocaleString('en-US') }));
       });
     },
     [quests, requestWalletAction, settings.soundEnabled, setQuests, setSettings, showToast]
+  );
+
+  const stakeCru = useCallback(
+    (amount: number, lockDays: number): boolean => {
+      const lock = BRAND_CONFIG.STAKING_LOCKS.find((l) => l.days === lockDays);
+      if (!lock || !Number.isFinite(amount) || amount <= 0 || amount > availableCru) return false;
+      const now = Date.now();
+      setStakes((prev) => [
+        ...prev,
+        {
+          id: `stk-${now}`,
+          amount,
+          lockDays,
+          multiplier: lock.multiplier,
+          startedAt: now,
+          endsAt: now + lockDays * 86_400_000,
+        },
+      ]);
+      playVipCoinSound(settings.soundEnabled);
+      return true;
+    },
+    [availableCru, setStakes, settings.soundEnabled]
+  );
+
+  const unstakeCru = useCallback(
+    (id: string) => {
+      setStakes((prev) => prev.filter((s) => !(s.id === id && Date.now() >= s.endsAt)));
+    },
+    [setStakes]
   );
 
   const addContact = useCallback(
@@ -617,6 +636,12 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         totalCruBalance,
         feeTier,
         unlockedTransferableCru,
+        effectiveCru,
+        stakes,
+        stakedCru,
+        availableCru,
+        stakeCru,
+        unstakeCru,
         quests,
         claimQuest,
         contacts,

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { X, CircleHelp, Wallet, ArrowLeftRight, TrendingUp, Gift } from 'lucide-react';
+import { X, CircleHelp, Wallet, ArrowLeftRight, TrendingUp, Gift, Gem } from 'lucide-react';
 import { t } from '../i18n';
 import type { TranslationKey } from '../i18n/en';
 import type { ActiveTab } from '../types/wallet';
@@ -7,17 +7,18 @@ import type { ActiveTab } from '../types/wallet';
 const GUIDES_STORAGE_KEY = 'cruoto_guides_v1';
 const STEPS_PER_GUIDE = 3;
 
-type GuideTab = Extract<ActiveTab, 'wallet' | 'swap' | 'earn' | 'bonuses'>;
+type GuideTab = Extract<ActiveTab, 'wallet' | 'swap' | 'earn' | 'bonuses' | 'cru'>;
 
 const TAB_ICONS: Record<GuideTab, React.FC<{ className?: string }>> = {
   wallet: Wallet,
   swap: ArrowLeftRight,
   earn: TrendingUp,
   bonuses: Gift,
+  cru: Gem,
 };
 
 function isGuideTab(tab: ActiveTab): tab is GuideTab {
-  return tab === 'wallet' || tab === 'swap' || tab === 'earn' || tab === 'bonuses';
+  return tab === 'wallet' || tab === 'swap' || tab === 'earn' || tab === 'bonuses' || tab === 'cru';
 }
 
 function readSeen(): string[] {

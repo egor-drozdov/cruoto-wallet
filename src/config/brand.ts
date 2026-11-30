@@ -46,47 +46,61 @@ export const BRAND_CONFIG = {
   GITHUB_REPO_URL: env.VITE_GITHUB_REPO_URL || 'https://github.com/egor-drozdov/cruoto-wallet',
   TELEGRAM_BOT_USERNAME: env.VITE_TELEGRAM_BOT_USERNAME || 'CruotoWalletBot',
 
-  // Fee Tiers (Software Interface Routing Fees collected directly on-chain via DEX referrer parameter)
+  // Fee Tiers (Software Interface Routing Fees collected directly on-chain via DEX referrer parameter).
+  // Thresholds are sized for a 100,000,000 supply with a very small launch liquidity pool:
+  // Silver is reachable through quests and referrals, Gold in theory, Platinum needs a real position.
+  // Change the numbers here only; every screen reads them from this table.
   FEE_TIERS: {
     STARTER: {
       id: 'STARTER' as const,
       label: 'Starter',
       minCru: 0,
-      minUsdFallback: 0,
       swapFeeBps: 50,
       swapFeePct: 0.5,
       multiSenderFeeBps: 30,
       multiSenderFeePct: 0.3,
-      perks: ['Standard Dark / Light / Auto Themes', 'Direct DEX & Cross-Chain Routing', 'Gasless W5 USDT Support'],
+      vip: false,
     },
     SILVER: {
       id: 'SILVER' as const,
       label: 'Silver',
-      minCru: 500,
-      minUsdFallback: 25,
-      swapFeeBps: 25,
-      swapFeePct: 0.25,
-      multiSenderFeeBps: 15,
-      multiSenderFeePct: 0.15,
-      perks: ['50% Software Interface Fee Discount', '50% Off Multi-Sender Batch Tool', 'Silver Loyalty Badge'],
+      minCru: 10_000,
+      swapFeeBps: 35,
+      swapFeePct: 0.35,
+      multiSenderFeeBps: 20,
+      multiSenderFeePct: 0.2,
+      vip: false,
     },
-    VIP_GOLD: {
-      id: 'VIP_GOLD' as const,
-      label: 'VIP Gold',
-      minCru: 2000,
-      minUsdFallback: 100,
-      swapFeeBps: 0,
-      swapFeePct: 0.0,
+    GOLD: {
+      id: 'GOLD' as const,
+      label: 'Gold',
+      minCru: 100_000,
+      swapFeeBps: 20,
+      swapFeePct: 0.2,
+      multiSenderFeeBps: 10,
+      multiSenderFeePct: 0.1,
+      vip: true,
+    },
+    PLATINUM: {
+      id: 'PLATINUM' as const,
+      label: 'Platinum',
+      minCru: 1_000_000,
+      swapFeeBps: 10,
+      swapFeePct: 0.1,
       multiSenderFeeBps: 0,
       multiSenderFeePct: 0.0,
-      perks: [
-        '0.00% Swap Software Interface Fee',
-        '0.00% Free Multi-Sender (Up to 100 Addresses)',
-        'VIP Royal Gold & Cyber Neon Themes',
-        'Web Audio Coin-Clink Sound Effects & Animated Gold Border',
-      ],
+      vip: true,
     },
   },
+
+  // Preview staking: locking $CRU multiplies its weight when the tier is calculated. No yield is paid.
+  STAKING_LOCKS: [
+    { days: 30, multiplier: 1.1 },
+    { days: 90, multiplier: 1.25 },
+    { days: 180, multiplier: 1.5 },
+  ],
+  /** $CRU credited as "unlocked" per 1 USD of swap volume (preview rule). */
+  UNLOCK_CRU_PER_USD_VOLUME: 20,
 
   // Keyless Public Multi-Node Auto-Failover RPC Pools (Browser CORS-compatible endpoints first)
   RPC_POOLS: {

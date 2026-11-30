@@ -93,7 +93,7 @@ export const TokenDetailAndPaperModal: React.FC = () => {
                 pnlPct: `${periodChangePct >= 0 ? '+' : ''}${periodChangePct.toFixed(2)}%`,
                 valueText: `Holdings: ${privacyMode ? 'Hidden' : `${selectedToken.balance.toFixed(4)} ${selectedToken.symbol}`}`,
                 referralUrl: `${window.location.origin}/?ref=${activeAccount?.tonAddress ?? 'CRUOTO'}`,
-                isVipGold: feeTier.id === 'VIP_GOLD',
+                isVipGold: feeTier.vip,
               })
             }
             aria-label="Share PnL Card"

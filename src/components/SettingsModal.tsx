@@ -63,6 +63,7 @@ export const SettingsModal: React.FC = () => {
     clearAllData,
     beta,
     setBeta,
+    claimQuest,
     soundEnabled,
     setSoundEnabled,
     theme,
@@ -127,6 +128,7 @@ export const SettingsModal: React.FC = () => {
     URL.revokeObjectURL(url);
     setBackupPass('');
     showToast('Encrypted .cruoto backup downloaded.');
+    claimQuest('backup-keyfile');
   };
 
   const handleUpdateSecret = async () => {

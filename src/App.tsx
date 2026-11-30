@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Wallet, ArrowLeftRight, TrendingUp, Gift, ExternalLink } from 'lucide-react';
+import { Wallet, ArrowLeftRight, TrendingUp, Gift, Gem, ExternalLink } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useWallet } from './context/WalletContext';
 import { BRAND_CONFIG } from './config/brand';
@@ -9,6 +9,7 @@ import { WalletTab } from './components/WalletTab';
 import { SwapTab } from './components/SwapTab';
 import { EarnTab } from './components/EarnTab';
 import { BonusesTab } from './components/BonusesTab';
+import { CruTab } from './components/CruTab';
 import { LegalShieldModal, OnboardingVaultModal } from './components/LegalShieldModal';
 import { TokenDetailAndPaperModal } from './components/ChartsAndPaperTrading';
 import { SettingsModal } from './components/SettingsModal';
@@ -18,11 +19,12 @@ import { SuperAppModals } from './components/modals';
 import type { ActiveTab } from './types/wallet';
 
 // C13: TrendingUp for Earn, Gift for Bonuses, permanent 11px labels
-const NAV_ITEMS: { id: ActiveTab; labelKey: 'nav.wallet' | 'nav.swap' | 'nav.earn' | 'nav.bonuses'; icon: React.FC<{ className?: string }> }[] = [
+const NAV_ITEMS: { id: ActiveTab; labelKey: 'nav.wallet' | 'nav.swap' | 'nav.earn' | 'nav.bonuses' | 'nav.cru'; icon: React.FC<{ className?: string }> }[] = [
   { id: 'wallet', labelKey: 'nav.wallet', icon: Wallet },
   { id: 'swap', labelKey: 'nav.swap', icon: ArrowLeftRight },
   { id: 'earn', labelKey: 'nav.earn', icon: TrendingUp },
   { id: 'bonuses', labelKey: 'nav.bonuses', icon: Gift },
+  { id: 'cru', labelKey: 'nav.cru', icon: Gem },
 ];
 
 export const App: React.FC = () => {
@@ -76,6 +78,7 @@ export const App: React.FC = () => {
           {activeTab === 'swap' && <SwapTab />}
           {activeTab === 'earn' && <EarnTab />}
           {activeTab === 'bonuses' && <BonusesTab />}
+          {activeTab === 'cru' && <CruTab />}
         </main>
 
         {/* C13: Clean Bottom Navigation Bar with permanent 11px labels */}
@@ -87,7 +90,7 @@ export const App: React.FC = () => {
             paddingBottom: 'env(safe-area-inset-bottom, 0px)',
           }}
         >
-          <div className="max-w-[430px] mx-auto h-[72px] px-3 grid grid-cols-4 items-center">
+          <div className="max-w-[430px] mx-auto h-[72px] px-3 grid grid-cols-5 items-center">
             {NAV_ITEMS.map((item) => {
               const active = activeTab === item.id;
               const label = t(item.labelKey);

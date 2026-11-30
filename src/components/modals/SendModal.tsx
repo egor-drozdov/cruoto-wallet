@@ -25,6 +25,7 @@ export const SendModal: React.FC = () => {
     executeTransfer,
     showToast,
     beta,
+    claimQuest,
   } = useWallet();
 
   const sendable = useMemo(() => tokens.filter((t) => t.chain !== 'OTHER'), [tokens]);
@@ -120,6 +121,7 @@ export const SendModal: React.FC = () => {
         amountToken: tokenAmt,
         memo: memo || undefined,
       });
+      claimQuest('first-send');
       setShowXray(false);
       closeModal();
     } catch (err) {

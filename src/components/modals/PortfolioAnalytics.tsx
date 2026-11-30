@@ -124,7 +124,7 @@ export const PortfolioAnalytics: React.FC = () => {
             pnlPct: '+4.8%',
             valueText: `Total: ${formatCurrency(totalPortfolioUsd, currency, privacyMode)}`,
             referralUrl: `${window.location.origin}/?ref=${activeAccount?.tonAddress ?? 'CRUOTO'}`,
-            isVipGold: feeTier.id === 'VIP_GOLD',
+            isVipGold: feeTier.vip,
           })
         }
         className="tap w-full h-[52px] cru-btn-primary text-[15px] inline-flex items-center justify-center gap-2"

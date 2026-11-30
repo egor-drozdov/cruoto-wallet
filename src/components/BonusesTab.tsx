@@ -11,58 +11,53 @@ import {
   Calendar,
   PiggyBank,
   Gift,
+  Download,
+  ArrowUpRight,
+  ChevronRight,
 } from 'lucide-react';
 import { useWallet } from '../context/WalletContext';
 import { BRAND_CONFIG } from '../config/brand';
-import { VERIFIED_ECOSYSTEM_DAPPS } from '../services/blockchainRpc';
+import { QUEST_CATALOG, type QuestDef } from '../config/quests';
+import { VERIFIED_ECOSYSTEM_DAPPS, formatCurrency } from '../services/blockchainRpc';
+import { TIER_LIST, annualFeeUsd, nextTier, progressToNext, tierFor } from '../services/tiers';
 import { truncateMiddle } from '../utils/format';
+import { TierBadge } from './TierBadge';
 import { t as tr } from '../i18n';
+import type { TranslationKey } from '../i18n/en';
 
-const ANONYMOUS_LEADERBOARD = [
-  { rank: 1, addr: 'UQAbc1...9xYz', cru: 48200 },
-  { rank: 2, addr: 'UQK9mP...4rTq', cru: 31950 },
-  { rank: 3, addr: 'UQZ4xL...7nWp', cru: 22400 },
-  { rank: 4, addr: 'UQW2vB...1kLm', cru: 14800 },
-  { rank: 5, addr: 'UQR7cN...8sDf', cru: 9250 },
-];
-
-const QUEST_ICONS: Record<string, React.FC<{ className?: string }>> = {
-  'invite-friend': Users,
-  'home-screen': Smartphone,
-  'daily-checkin': Calendar,
-  'first-swap': ArrowLeftRight,
-  'first-earn': PiggyBank,
-  'gift-split': Gift,
+const QUEST_ICONS: Record<QuestDef['icon'], React.FC<{ className?: string }>> = {
+  invite: Users,
+  home: Smartphone,
+  daily: Calendar,
+  swap: ArrowLeftRight,
+  earn: PiggyBank,
+  gift: Gift,
+  backup: Download,
+  send: ArrowUpRight,
 };
 
 export const BonusesTab: React.FC = () => {
   const {
     totalCruBalance,
     unlockedTransferableCru,
-    feeTier,
+    effectiveCru,
     feeSavingsUsd,
     quests,
     claimQuest,
     activeAccount,
     showToast,
+    setActiveTab,
+    currency,
   } = useWallet();
 
   const [monthlyVolUsd, setMonthlyVolUsd] = useState(5000);
 
-  const starterAnnualFee = monthlyVolUsd * 12 * 0.005;
-  const silverAnnualSave = starterAnnualFee * 0.5;
-  const vipGoldAnnualSave = starterAnnualFee;
-
-  const nextTierTarget =
-    feeTier.id === 'STARTER' ? 500 : feeTier.id === 'SILVER' ? 2000 : 2000;
-  const toNextTier = Math.max(0, nextTierTarget - totalCruBalance);
-  const tierProgressPct =
-    nextTierTarget > 0 ? Math.min(100, Math.max(0, (totalCruBalance / nextTierTarget) * 100)) : 0;
-  // B9: Guard against 0/0 showing 100%
+  const tier = tierFor(effectiveCru);
+  const next = nextTier(tier);
+  const pct = progressToNext(effectiveCru, tier);
+  const starterFee = annualFeeUsd(monthlyVolUsd, BRAND_CONFIG.FEE_TIERS.STARTER);
   const unlockProgressPct =
-    totalCruBalance > 0
-      ? Math.min(100, Math.max(0, (unlockedTransferableCru / totalCruBalance) * 100))
-      : null;
+    totalCruBalance > 0 ? Math.min(100, Math.max(0, (unlockedTransferableCru / totalCruBalance) * 100)) : null;
 
   const refLink = `https://t.me/${BRAND_CONFIG.TELEGRAM_BOT_USERNAME}/app?startapp=ref_${
     activeAccount?.tonAddress ?? 'CRUOTO'
@@ -70,112 +65,133 @@ export const BonusesTab: React.FC = () => {
 
   return (
     <div className="space-y-4">
-      <h1 className="text-[28px] font-bold tracking-[-0.02em]">{tr('bonuses.title')}</h1>
+      <div>
+        <h1 className="text-[28px] font-bold tracking-[-0.02em]">{tr('bonuses.title')}</h1>
+        <p className="text-[13px] mt-0.5" style={{ color: 'var(--tx2)' }}>{tr('bonuses.sub')}</p>
+      </div>
 
-      {/* $CRU Balance & Tier Hero Card (matches s-Bonuses) */}
-      <div
-        className={`cru-card p-5 space-y-4 ${
-          feeTier.id === 'VIP_GOLD' ? 'vip-gold-border' : ''
+      {/* Balance and tier: tap to see every tier */}
+      <button
+        onClick={() => setActiveTab('cru')}
+        className={`tap cru-card p-5 space-y-4 w-full text-left ${
+          tier.id === 'PLATINUM' ? 'platinum-border' : tier.vip ? 'vip-gold-border' : ''
         }`}
       >
-        <div className="flex items-start justify-between gap-2">
+        <div className="flex items-center justify-between gap-3">
           <div>
             <div className="text-[13px] font-medium" style={{ color: 'var(--tx2)' }}>
               {tr('bonuses.balanceLabel')}
             </div>
-            <div className="text-[36px] leading-[42px] font-bold tracking-[-0.02em] mt-0.5 tabular-nums">
-              {totalCruBalance.toLocaleString()}
+            <div className="text-[34px] leading-[40px] font-bold tracking-[-0.02em] mt-0.5 tabular-nums">
+              {totalCruBalance.toLocaleString('en-US')}
             </div>
           </div>
-          <span
-            className="px-2.5 py-1 rounded-lg text-[11px] font-semibold shrink-0"
-            style={{
-              backgroundColor: BRAND_CONFIG.IS_CRU_DEPLOYED ? 'var(--t1)' : 'var(--elev)',
-              color: BRAND_CONFIG.IS_CRU_DEPLOYED ? 'var(--ok)' : 'var(--tx2)',
-            }}
-          >
-            {BRAND_CONFIG.IS_CRU_DEPLOYED ? tr('bonuses.liveToken') : tr('bonuses.preLaunch')}
-          </span>
+          <div className="flex items-center gap-2">
+            <div className="text-right">
+              <div className="text-[15px] font-bold">{tier.label}</div>
+              <div className="text-[11px]" style={{ color: 'var(--tx2)' }}>
+                {BRAND_CONFIG.IS_CRU_DEPLOYED ? tr('bonuses.liveToken') : tr('bonuses.preLaunch')}
+              </div>
+            </div>
+            <TierBadge tier={tier} size={46} />
+          </div>
         </div>
 
-        {/* Tier Progress */}
         <div className="space-y-2">
           <div className="flex items-center justify-between text-[13px]">
-            <span className="font-semibold">
-              {feeTier.label} · {feeTier.swapFeePct.toFixed(2)}% fee
-            </span>
+            <span className="font-semibold">{tr('bonuses.feeLine', { tier: tier.label, pct: tier.swapFeePct.toFixed(2) })}</span>
             <span style={{ color: 'var(--tx2)' }}>
-              {feeTier.id === 'VIP_GOLD'
-                ? 'Max tier reached'
-                : `${toNextTier.toLocaleString()} CRU to ${feeTier.id === 'STARTER' ? 'Silver · 0.25%' : 'VIP Gold · 0%'}`}
+              {next
+                ? tr('cru.toNext', {
+                    n: Math.max(0, Math.ceil(next.minCru - effectiveCru)).toLocaleString('en-US'),
+                    tier: next.label,
+                  })
+                : tr('cru.maxTier')}
             </span>
           </div>
-          <div className="h-2 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--elev)' }}>
+          <div className="h-2.5 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--elev)' }}>
             <div
-              className="h-full rounded-full transition-all"
-              style={{ width: `${Math.max(4, tierProgressPct)}%`, backgroundColor: 'var(--ac)' }}
+              className="h-full rounded-full bar-grow"
+              style={{ width: `${Math.max(3, pct)}%`, background: 'linear-gradient(90deg, var(--ac), var(--ac2))' }}
             />
           </div>
         </div>
 
-        {/* Fees Saved & Smart Unlock (B9) */}
         <div className="flex items-center justify-between pt-1 text-[12px]" style={{ color: 'var(--tx2)' }}>
           <span>
-            Fees saved:{' '}
-            <strong className="tabular-nums" style={{ color: 'var(--ok)' }}>
-              ${feeSavingsUsd.toFixed(2)}
-            </strong>
+            {tr('bonuses.feesSaved')}{' '}
+            <strong className="tabular-nums" style={{ color: 'var(--ok)' }}>${feeSavingsUsd.toFixed(2)}</strong>
           </span>
-          <span>
-            Unlocked:{' '}
-            <strong className="tabular-nums" style={{ color: 'var(--tx)' }}>
-              {unlockProgressPct === null
-                ? 'Not started'
-                : `${unlockedTransferableCru}/${totalCruBalance} (${unlockProgressPct.toFixed(0)}%)`}
-            </strong>
+          <span className="inline-flex items-center gap-1 font-semibold" style={{ color: 'var(--ac2)' }}>
+            {tr('bonuses.viewTiers')} <ChevronRight className="w-3.5 h-3.5" />
           </span>
         </div>
+        {unlockProgressPct !== null && (
+          <div className="text-[11px]" style={{ color: 'var(--tx2)' }}>
+            {tr('bonuses.unlocked', {
+              a: unlockedTransferableCru.toLocaleString('en-US'),
+              b: totalCruBalance.toLocaleString('en-US'),
+              p: unlockProgressPct.toFixed(0),
+            })}
+          </div>
+        )}
+      </button>
+
+      {/* Quests */}
+      <div className="space-y-2.5">
+        <div className="flex items-center justify-between px-0.5">
+          <div className="text-[16px] font-bold">{tr('bonuses.questsTitle')}</div>
+          <span className="text-[13px]" style={{ color: 'var(--tx2)' }}>
+            {quests.filter((q) => q.completed && !q.repeatable24h).length}/{quests.length}
+          </span>
+        </div>
+        {quests.map((q, i) => {
+          const def = QUEST_CATALOG.find((d) => d.id === q.id);
+          const Icon = def ? QUEST_ICONS[def.icon] : Gift;
+          const onCooldown = Boolean(q.repeatable24h && q.lastClaimedAt && Date.now() - q.lastClaimedAt < 86_400_000);
+          const isDone = (!q.repeatable24h && q.completed) || onCooldown;
+          return (
+            <div
+              key={q.id}
+              className="cru-card p-3.5 flex items-center gap-3 anim-pop"
+              style={{ animationDelay: `${Math.min(i, 8) * 50}ms` }}
+            >
+              <div
+                className="w-11 h-11 rounded-[14px] flex items-center justify-center shrink-0"
+                style={{
+                  backgroundColor: isDone ? 'var(--elev)' : 'var(--t1)',
+                  color: isDone ? 'var(--tx2)' : 'var(--ok)',
+                }}
+              >
+                {isDone ? <CheckCircle2 className="w-5 h-5" /> : <Icon className="w-5 h-5" />}
+              </div>
+              <div className="flex-1 min-w-0">
+                <div className="text-[14px] font-semibold">{tr(`quest.${q.id}.t` as TranslationKey)}</div>
+                <div className="text-[12px] leading-[16px] mt-0.5" style={{ color: 'var(--tx2)' }}>
+                  {tr(`quest.${q.id}.d` as TranslationKey)}
+                </div>
+              </div>
+              <button
+                disabled={isDone}
+                onClick={() => claimQuest(q.id)}
+                className="tap px-3 h-9 rounded-[12px] text-[12px] font-bold shrink-0 disabled:opacity-60 tabular-nums"
+                style={
+                  isDone
+                    ? { backgroundColor: 'var(--elev)', color: 'var(--tx2)' }
+                    : { backgroundColor: 'var(--ac)', color: 'var(--acfg)' }
+                }
+              >
+                {onCooldown ? tr('quest.claimedToday') : isDone ? tr('quest.claimed') : `+${q.rewardCru.toLocaleString('en-US')}`}
+              </button>
+            </div>
+          );
+        })}
       </div>
 
-      {/* Fee Discount Calculator (B8) */}
-      <div className="cru-card p-4 space-y-3">
-        <div className="flex items-center justify-between">
-          <div className="text-[15px] font-semibold">{tr('bonuses.calculatorTitle')}</div>
-          <span className="text-[13px] font-bold tabular-nums" style={{ color: 'var(--ac2)' }}>
-            ${monthlyVolUsd.toLocaleString()}/mo
-          </span>
-        </div>
-        <input
-          type="range"
-          min={500}
-          max={50000}
-          step={500}
-          value={monthlyVolUsd}
-          onChange={(e) => setMonthlyVolUsd(Number(e.target.value))}
-          className="w-full cru-slider"
-        />
-        <div className="grid grid-cols-2 gap-2.5 text-[12px]">
-          <div className="p-3 rounded-[14px]" style={{ backgroundColor: 'var(--elev)' }}>
-            <div style={{ color: 'var(--tx2)' }}>Silver · 500 CRU (0.25%)</div>
-            <div className="text-[14px] font-bold mt-0.5 tabular-nums" style={{ color: 'var(--ok)' }}>
-              Est. fee savings: ${silverAnnualSave.toFixed(0)}/yr
-            </div>
-          </div>
-          <div className="p-3 rounded-[14px]" style={{ backgroundColor: 'var(--t1)' }}>
-            <div style={{ color: 'var(--acfg)' }}>VIP Gold · 2,000 CRU (0%)</div>
-            <div className="text-[14px] font-bold mt-0.5 tabular-nums" style={{ color: 'var(--acfg)' }}>
-              Est. fee savings: ${vipGoldAnnualSave.toFixed(0)}/yr
-            </div>
-          </div>
-        </div>
-        <p className="text-[11px] leading-[16px]" style={{ color: 'var(--tx2)' }}>
-          {tr('bonuses.calculatorDisclaimer')}
-        </p>
-      </div>
-
-      {/* Your Referral Link (C20 & C21: middle truncation + main font with tabular-nums) */}
+      {/* Referral */}
       <div className="cru-card p-4 space-y-2.5">
         <div className="text-[14px] font-semibold">{tr('bonuses.referralTitle')}</div>
+        <p className="text-[12px] leading-[17px]" style={{ color: 'var(--tx2)' }}>{tr('bonuses.referralBody')}</p>
         <div className="flex items-center gap-2">
           <div
             className="flex-1 px-3 py-2.5 rounded-[12px] text-[13px] font-medium tabular-nums break-all leading-snug"
@@ -189,7 +205,7 @@ export const BonusesTab: React.FC = () => {
               navigator.clipboard.writeText(refLink);
               showToast(tr('bonuses.linkCopied'));
             }}
-            aria-label="Copy referral link"
+            aria-label={tr('recv.copy')}
             className="tap w-10 h-10 rounded-[12px] flex items-center justify-center shrink-0"
             style={{ backgroundColor: 'var(--ac)', color: 'var(--acfg)' }}
           >
@@ -198,85 +214,83 @@ export const BonusesTab: React.FC = () => {
         </div>
       </div>
 
-      {/* Quests (matches s-Bonuses) */}
-      <div className="space-y-2.5">
-        <div className="flex items-center justify-between px-0.5">
-          <div className="text-[16px] font-bold">Quests</div>
-          <span className="text-[13px]" style={{ color: 'var(--tx2)' }}>
-            {quests.length} total
+      {/* Fee calculator: every number comes from the tier table in brand.ts */}
+      <div className="cru-card p-4 space-y-3">
+        <div className="flex items-center justify-between">
+          <div className="text-[15px] font-semibold">{tr('bonuses.calculatorTitle')}</div>
+          <span className="text-[13px] font-bold tabular-nums" style={{ color: 'var(--ac2)' }}>
+            {formatCurrency(monthlyVolUsd, currency)}
+            {tr('bonuses.perMonth')}
           </span>
         </div>
-        {quests.map((q) => {
-          const Icon = QUEST_ICONS[q.id] ?? Gift;
-          const isDailyOnCooldown = Boolean(
-            q.repeatable24h && q.lastClaimedAt && Date.now() - q.lastClaimedAt < 86_400_000
-          );
-          const isDone = (!q.repeatable24h && q.completed) || isDailyOnCooldown;
-          return (
-            <div key={q.id} className="cru-card p-3.5 flex items-center gap-3">
+        <input
+          type="range"
+          min={500}
+          max={100000}
+          step={500}
+          value={monthlyVolUsd}
+          onChange={(e) => setMonthlyVolUsd(Number(e.target.value))}
+          className="w-full cru-slider"
+          aria-label={tr('bonuses.calc.monthly')}
+        />
+        <div className="space-y-1.5">
+          {TIER_LIST.map((t) => {
+            const fee = annualFeeUsd(monthlyVolUsd, t);
+            const saved = starterFee - fee;
+            const isYou = t.id === tier.id;
+            return (
               <div
-                className="w-11 h-11 rounded-[14px] flex items-center justify-center shrink-0"
-                style={{
-                  backgroundColor: isDone ? 'var(--elev)' : 'var(--t1)',
-                  color: isDone ? 'var(--tx2)' : 'var(--ok)',
-                }}
+                key={t.id}
+                className="flex items-center gap-3 px-3 py-2.5 rounded-[14px]"
+                style={{ backgroundColor: isYou ? 'var(--t1)' : 'var(--elev)', outline: isYou ? '1.5px solid var(--ac)' : 'none' }}
               >
-                {isDone ? <CheckCircle2 className="w-5 h-5" /> : <Icon className="w-5 h-5" />}
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="text-[14px] font-semibold truncate">{q.title}</div>
-                <div className="text-[12px] truncate mt-0.5" style={{ color: 'var(--tx2)' }}>
-                  {q.description}
+                <TierBadge tier={t} size={30} />
+                <div className="flex-1 min-w-0">
+                  <div className="text-[13px] font-semibold">
+                    {t.label} · {t.swapFeePct.toFixed(2)}%
+                    {isYou && (
+                      <span className="ml-1.5 text-[10px] font-bold" style={{ color: 'var(--ok)' }}>
+                        {tr('cru.youAreHere')}
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-[11px]" style={{ color: 'var(--tx2)' }}>
+                    {t.minCru === 0 ? tr('cru.fromStart') : tr('cru.unlocksAt', { n: t.minCru.toLocaleString('en-US') })}
+                  </div>
+                </div>
+                <div className="text-right tabular-nums">
+                  <div className="text-[13px] font-bold">{formatCurrency(fee, currency)}</div>
+                  <div className="text-[11px] font-semibold" style={{ color: saved > 0 ? 'var(--ok)' : 'var(--tx2)' }}>
+                    {saved > 0 ? `−${formatCurrency(saved, currency)}` : tr('bonuses.calc.base')}
+                  </div>
                 </div>
               </div>
-              <button
-                disabled={isDone}
-                onClick={() => claimQuest(q.id)}
-                className="tap px-3 h-9 rounded-[12px] text-[12px] font-bold shrink-0 disabled:opacity-60"
-                style={
-                  isDone
-                    ? { backgroundColor: 'var(--elev)', color: 'var(--tx2)' }
-                    : { backgroundColor: 'var(--ac)', color: 'var(--acfg)' }
-                }
-              >
-                {isDailyOnCooldown ? 'Claimed · 24h' : isDone ? 'Claimed' : `+${q.rewardCru} CRU`}
-              </button>
-            </div>
-          );
-        })}
+            );
+          })}
+        </div>
+        <p className="text-[11px] leading-[16px]" style={{ color: 'var(--tx2)' }}>
+          {tr('bonuses.calc.how')} {tr('bonuses.calculatorDisclaimer')}
+        </p>
       </div>
 
-      {/* Anonymous Leaderboard */}
-      <div className="cru-card p-4 space-y-2.5">
+      {/* Top holders: no fake data before the token exists */}
+      <div className="cru-card p-4 space-y-2">
         <div className="flex items-center gap-2 text-[15px] font-semibold">
           <Trophy className="w-4 h-4" style={{ color: 'var(--warn)' }} />
-          Top $CRU Holders
+          {tr('bonuses.topHolders')}
         </div>
-        <div className="space-y-1.5">
-          {ANONYMOUS_LEADERBOARD.map((row) => (
-            <div
-              key={row.rank}
-              className="flex items-center justify-between text-[13px] px-3 py-2 rounded-[12px]"
-              style={{ backgroundColor: 'var(--elev)' }}
-            >
-              <div className="flex items-center gap-2.5">
-                <span className="font-bold w-6" style={{ color: 'var(--ac2)' }}>
-                  #{row.rank}
-                </span>
-                <span className="font-mono">{row.addr}</span>
-              </div>
-              <span className="font-semibold">{row.cru.toLocaleString()} CRU</span>
-            </div>
-          ))}
-        </div>
+        <p className="text-[12px] leading-[17px]" style={{ color: 'var(--tx2)' }}>
+          {BRAND_CONFIG.IS_CRU_DEPLOYED ? tr('bonuses.topHoldersLive') : tr('bonuses.topHoldersSoon')}
+        </p>
       </div>
 
-      {/* Explore Verified Ecosystem */}
+      {/* Verified ecosystem */}
       <div className="space-y-2.5">
         <div className="flex items-center gap-2 text-[15px] font-semibold px-0.5">
           <Compass className="w-4 h-4" style={{ color: 'var(--ac2)' }} />
-          Verified Ecosystem
+          {tr('bonuses.verifiedEcosystem')}
         </div>
+        <p className="text-[12px] leading-[17px] px-0.5" style={{ color: 'var(--tx2)' }}>{tr('bonuses.ecoBody')}</p>
         <div className="grid grid-cols-2 gap-2.5">
           {VERIFIED_ECOSYSTEM_DAPPS.map((d) => (
             <a
@@ -290,9 +304,7 @@ export const BonusesTab: React.FC = () => {
                 <span className="font-semibold text-[14px]">{d.name}</span>
                 <ExternalLink className="w-3.5 h-3.5" style={{ color: 'var(--tx2)' }} />
               </div>
-              <div className="text-[12px]" style={{ color: 'var(--tx2)' }}>
-                {d.category}
-              </div>
+              <div className="text-[12px]" style={{ color: 'var(--tx2)' }}>{d.category}</div>
               <div className="text-[11px] font-semibold" style={{ color: 'var(--ok)' }}>
                 {d.chain} · {d.badge}
               </div>

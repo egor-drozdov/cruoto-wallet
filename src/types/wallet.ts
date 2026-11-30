@@ -5,7 +5,7 @@ export type EvmChainId = 'ETHEREUM' | 'BASE' | 'ARBITRUM' | 'BNB' | 'POLYGON';
 export type ChainId = 'TON' | EvmChainId | 'TRON' | 'BITCOIN';
 /** Networks a listed coin can live on; OTHER is a market-only coin the wallet cannot hold yet. */
 export type CoinChain = ChainId | 'OTHER';
-export type ActiveTab = 'wallet' | 'swap' | 'earn' | 'bonuses';
+export type ActiveTab = 'wallet' | 'swap' | 'earn' | 'bonuses' | 'cru';
 export type ChartTimeframe = '24H' | '1W' | '1M' | '3M' | '6M' | '1Y';
 export type ChartStyle = 'line' | 'candles' | 'ohlc';
 
