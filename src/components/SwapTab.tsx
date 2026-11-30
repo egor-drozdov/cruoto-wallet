@@ -12,6 +12,7 @@ import { useWallet } from '../context/WalletContext';
 import { fetchRealSwapQuote, formatCurrency, type SwapQuoteResult } from '../services/blockchainRpc';
 import { formatChangePct } from '../utils/format';
 import { t as tr } from '../i18n';
+import { TokenPicker } from './TokenPicker';
 
 type SwapMode = 'instant' | 'bridge' | 'limit' | 'dust';
 
@@ -42,6 +43,7 @@ export const SwapTab: React.FC = () => {
   const [quote, setQuote] = useState<SwapQuoteResult | null>(null);
   const [loadingQuote, setLoadingQuote] = useState(false);
 
+  const pickable = useMemo(() => tokens.filter((t) => t.chain !== 'OTHER'), [tokens]);
   const fromToken = tokens.find((t) => t.id === fromId) ?? tokens[0];
   const toToken = tokens.find((t) => t.id === toId) ?? tokens[1];
   const amountNum = Number(amountIn) || 0;
@@ -146,10 +148,22 @@ export const SwapTab: React.FC = () => {
               }
             >
               {lbl}
+              {k === 'bridge' && (
+                <span className="ml-1 text-[9px] font-bold opacity-70">{tr('swap.soon')}</span>
+              )}
             </button>
           );
         })}
       </div>
+
+      {mode === 'bridge' && (
+        <div className="cru-card p-4 space-y-1.5 anim-pop">
+          <div className="text-[15px] font-bold">{tr('swap.bridgeSoonTitle')}</div>
+          <div className="text-[13px] leading-[19px]" style={{ color: 'var(--tx2)' }}>
+            {tr('swap.bridgeSoonBody')}
+          </div>
+        </div>
+      )}
 
       {/* 24h Market Movers Strip (C19) */}
       {trendingMovers.length > 0 && (
@@ -190,24 +204,7 @@ export const SwapTab: React.FC = () => {
             </button>
           </div>
           <div className="flex items-center gap-3">
-            <div className="relative flex items-center">
-              <select
-                value={fromId}
-                onChange={(e) => setFromId(e.target.value)}
-                className="appearance-none pr-7 pl-3 h-11 rounded-[14px] text-[14px] font-semibold outline-none cursor-pointer"
-                style={{ backgroundColor: 'var(--elev)', color: 'var(--tx)' }}
-              >
-                {tokens.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.symbol} ({t.chain})
-                  </option>
-                ))}
-              </select>
-              <ChevronDown
-                className="w-4 h-4 pointer-events-none absolute right-2"
-                style={{ color: 'var(--tx2)' }}
-              />
-            </div>
+            <TokenPicker compact tokens={pickable} value={fromId} onChange={setFromId} currency={currency} />
             <input
               type="number"
               value={amountIn}
@@ -252,25 +249,7 @@ export const SwapTab: React.FC = () => {
             )}
           </div>
           <div className="flex items-center gap-3">
-            <div className="relative flex items-center">
-              <select
-                disabled={mode === 'dust'}
-                value={mode === 'dust' ? 'cru-ton' : toId}
-                onChange={(e) => setToId(e.target.value)}
-                className="appearance-none pr-7 pl-3 h-11 rounded-[14px] text-[14px] font-semibold outline-none cursor-pointer disabled:opacity-70"
-                style={{ backgroundColor: 'var(--elev)', color: 'var(--tx)' }}
-              >
-                {tokens.map((t) => (
-                  <option key={t.id} value={t.id}>
-                    {t.symbol} ({t.chain})
-                  </option>
-                ))}
-              </select>
-              <ChevronDown
-                className="w-4 h-4 pointer-events-none absolute right-2"
-                style={{ color: 'var(--tx2)' }}
-              />
-            </div>
+            <TokenPicker compact showBalances={false} disabled={mode === 'dust'} tokens={pickable} value={mode === 'dust' ? 'cru-ton' : toId} onChange={setToId} currency={currency} />
             {/* C16: Shimmer skeleton while loading, explicit message when quote unavailable */}
             <div className="flex-1 min-w-0 text-right flex items-center justify-end">
               {loadingQuote ? (
@@ -288,6 +267,18 @@ export const SwapTab: React.FC = () => {
           </div>
         </div>
       </div>
+
+      {/* How this swap is priced and executed, in plain words */}
+      {quote && mode !== 'bridge' && (
+        <div className="px-1 text-[12px] leading-[17px]" style={{ color: 'var(--tx2)' }}>
+          {fromToken.chain === 'TON' && toToken.chain === 'TON'
+            ? tr('swap.routeTon')
+            : fromToken.chain === toToken.chain
+            ? tr('swap.routeEvm')
+            : tr('swap.routeCross')}{' '}
+          {tr('swap.previewNote')}
+        </div>
+      )}
 
       {/* C15: Explore Mode vs Demo / Simulation Warning */}
       {!hasVault ? (
@@ -424,7 +415,7 @@ export const SwapTab: React.FC = () => {
         </button>
       ) : (
         <button
-          disabled={!quote}
+          disabled={!quote || mode === 'bridge'}
           onClick={executeSwap}
           className="tap w-full h-[56px] cru-btn-primary text-[16px] flex items-center justify-center gap-2 disabled:opacity-40"
         >

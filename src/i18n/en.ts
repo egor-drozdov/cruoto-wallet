@@ -316,12 +316,20 @@ export const en = {
   'beta.warn': 'These features sign real transactions, but have not been proven with real funds yet. Test with a very small amount first. If something goes wrong you can lose money.',
   'beta.tokens': 'Token transfers (USDT, USDC and other tokens)',
   'beta.chains': 'Sending on TRON and Bitcoin',
-  'beta.swaps': 'Real swaps (instead of preview)',
   'beta.on': 'On',
   'beta.off': 'Off',
   'beta.confirm': 'I understand this is experimental and I can lose the funds I send.',
   'beta.enable': 'Turn on',
   'beta.cancel': 'Cancel',
+
+  // Swap extras
+  'swap.soon': 'soon',
+  'swap.bridgeSoonTitle': 'Cross-chain swaps are coming soon',
+  'swap.bridgeSoonBody': 'A bridge moves value between two networks, for example from TON to Base. It needs an external bridge service and extra safety checks, so we will switch it on after launch.',
+  'swap.routeTon': 'Route: STON.fi, the main exchange on TON (live quote when available).',
+  'swap.routeEvm': 'Route: an on-chain exchange on this network (indicative rate).',
+  'swap.routeCross': 'These coins are on different networks. Use the Cross-chain mode when it launches.',
+  'swap.previewNote': 'Swaps are a preview in this version: no real funds move.',
 } as const;
 
 export type TranslationKey = keyof typeof en;

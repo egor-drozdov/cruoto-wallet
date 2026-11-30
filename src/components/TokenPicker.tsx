@@ -16,6 +16,8 @@ interface TokenPickerProps {
   disabled?: boolean;
   /** Show balances (Send) or only prices (Swap target). */
   showBalances?: boolean;
+  /** Small pill (icon + symbol) for use beside an amount input. */
+  compact?: boolean;
 }
 
 function fmtBalance(n: number): string {
@@ -35,6 +37,7 @@ export const TokenPicker: React.FC<TokenPickerProps> = ({
   label,
   disabled,
   showBalances = true,
+  compact = false,
 }) => {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
@@ -103,26 +106,46 @@ export const TokenPicker: React.FC<TokenPickerProps> = ({
 
   return (
     <>
-      <button
-        type="button"
-        disabled={disabled}
-        onClick={() => setOpen(true)}
-        className="tap w-full h-14 px-3 rounded-[16px] flex items-center gap-3 text-left disabled:opacity-60"
-        style={{ backgroundColor: 'var(--surf)' }}
-        aria-label={label}
-      >
-        {current && <CoinIcon symbol={current.symbol} verified={current.verified} size={36} />}
-        <div className="flex-1 min-w-0">
-          <div className="text-[15px] font-semibold truncate">
-            {current ? (current.symbol === 'CRU' ? '$CRU' : current.symbol) : '—'}
+      {compact ? (
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={() => setOpen(true)}
+          aria-label={label}
+          className="tap h-11 pl-2 pr-2.5 rounded-[14px] flex items-center gap-2 text-[14px] font-semibold disabled:opacity-70"
+          style={{ backgroundColor: 'var(--elev)', color: 'var(--tx)' }}
+        >
+          {current && <CoinIcon symbol={current.symbol} verified={current.verified} size={28} />}
+          <span className="flex flex-col items-start leading-tight">
+            <span>{current ? (current.symbol === 'CRU' ? '$CRU' : current.symbol) : '—'}</span>
+            <span className="text-[10px] font-medium" style={{ color: 'var(--tx2)' }}>
+              {current ? networkLabel(current.chain) : ''}
+            </span>
+          </span>
+          <ChevronDown className="w-4 h-4" style={{ color: 'var(--tx2)' }} />
+        </button>
+      ) : (
+        <button
+          type="button"
+          disabled={disabled}
+          onClick={() => setOpen(true)}
+          className="tap w-full h-14 px-3 rounded-[16px] flex items-center gap-3 text-left disabled:opacity-60"
+          style={{ backgroundColor: 'var(--surf)' }}
+          aria-label={label}
+        >
+          {current && <CoinIcon symbol={current.symbol} verified={current.verified} size={36} />}
+          <div className="flex-1 min-w-0">
+            <div className="text-[15px] font-semibold truncate">
+              {current ? (current.symbol === 'CRU' ? '$CRU' : current.symbol) : '—'}
+            </div>
+            <div className="text-[12px] truncate" style={{ color: 'var(--tx2)' }}>
+              {current ? networkLabel(current.chain) : ''}
+              {current && showBalances ? ` · ${fmtBalance(current.balance)}` : ''}
+            </div>
           </div>
-          <div className="text-[12px] truncate" style={{ color: 'var(--tx2)' }}>
-            {current ? networkLabel(current.chain) : ''}
-            {current && showBalances ? ` · ${fmtBalance(current.balance)}` : ''}
-          </div>
-        </div>
-        <ChevronDown className="w-4 h-4 shrink-0" style={{ color: 'var(--tx2)' }} />
-      </button>
+          <ChevronDown className="w-4 h-4 shrink-0" style={{ color: 'var(--tx2)' }} />
+        </button>
+      )}
 
       {open && (
         <div
