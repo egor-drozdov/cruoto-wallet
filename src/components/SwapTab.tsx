@@ -31,9 +31,13 @@ export const SwapTab: React.FC = () => {
     addLimitOrder,
     cancelLimitOrder,
     showToast,
+    beta,
+    executeTonSwap,
   } = useWallet();
 
   const [mode, setMode] = useState<SwapMode>('instant');
+  const [confirmLive, setConfirmLive] = useState(false);
+  const [swapping, setSwapping] = useState(false);
   const [fromId, setFromId] = useState('ton-native');
   const [toId, setToId] = useState('usdt-ton');
   const [amountIn, setAmountIn] = useState('10');
@@ -47,6 +51,22 @@ export const SwapTab: React.FC = () => {
   const fromToken = tokens.find((t) => t.id === fromId) ?? tokens[0];
   const toToken = tokens.find((t) => t.id === toId) ?? tokens[1];
   const amountNum = Number(amountIn) || 0;
+  // A real swap needs the Beta switch, two different TON assets, enough balance and a live STON.fi quote.
+  const canLive =
+    beta.LIVE_TON_SWAPS &&
+    mode === 'instant' &&
+    fromToken.chain === 'TON' &&
+    toToken.chain === 'TON' &&
+    fromToken.id !== toToken.id &&
+    fromToken.contractAddress !== 'Pre-Launch' &&
+    toToken.contractAddress !== 'Pre-Launch' &&
+    amountNum > 0 &&
+    fromToken.balance >= amountNum &&
+    Boolean(hasVault);
+
+  useEffect(() => {
+    setConfirmLive(false);
+  }, [fromId, toId, amountIn, mode]);
 
   useEffect(() => {
     let cancelled = false;
@@ -88,7 +108,36 @@ export const SwapTab: React.FC = () => {
     }
   };
 
+  const executeLiveSwap = () => {
+    requestWalletAction(async () => {
+      if (!confirmLive) {
+        setConfirmLive(true);
+        return;
+      }
+      setSwapping(true);
+      try {
+        const res = await executeTonSwap({ from: fromToken, to: toToken, amount: amountNum });
+        claimQuest('first-swap');
+        showToast(
+          L('Swap sent. You receive at least {min} {symbol}; otherwise your funds are refunded.', {
+            min: res.minOut.toFixed(4),
+            symbol: toToken.symbol,
+          })
+        );
+        setConfirmLive(false);
+      } catch (err) {
+        showToast(`${L('Swap failed')}: ${err instanceof Error ? err.message : 'error'}`);
+      } finally {
+        setSwapping(false);
+      }
+    });
+  };
+
   const executeSwap = () => {
+    if (canLive) {
+      executeLiveSwap();
+      return;
+    }
     requestWalletAction(() => {
       if (!quote || amountNum <= 0) return;
       const simId = `SIM-SWAP-${Date.now().toString(36).toUpperCase()}`;
@@ -121,7 +170,7 @@ export const SwapTab: React.FC = () => {
           className="text-[12px] font-semibold px-2.5 py-1 rounded-full"
           style={{ backgroundColor: 'var(--surf)', color: 'var(--tx2)' }}
         >
-          Fee {feeTier.swapFeePct.toFixed(2)}%
+          {L('Fee')} {feeTier.swapFeePct.toFixed(2)}%
         </span>
       </div>
 
@@ -200,7 +249,7 @@ export const SwapTab: React.FC = () => {
               onClick={() => setAmountIn(fromToken.balance > 0 ? String(fromToken.balance) : '10')}
               className="font-medium hover:underline"
             >
-              Bal: {fromToken.balance.toFixed(4)} {fromToken.symbol}
+              {L('Balance')}: {fromToken.balance.toFixed(4)} {fromToken.symbol}
             </button>
           </div>
           <div className="flex items-center gap-3">
@@ -240,7 +289,7 @@ export const SwapTab: React.FC = () => {
         <div className="cru-card p-4 space-y-2">
           <div className="flex items-center justify-between text-[12px]" style={{ color: 'var(--tx2)' }}>
             <span className="font-medium">
-              {mode === 'dust' ? 'Converted into $CRU' : tr('swap.youGet')}
+              {mode === 'dust' ? L('Converted into $CRU') : tr('swap.youGet')}
             </span>
             {quote && (
               <span className="font-semibold" style={{ color: 'var(--ok)' }}>
@@ -268,6 +317,27 @@ export const SwapTab: React.FC = () => {
         </div>
       </div>
 
+      {canLive && confirmLive && quote && (
+        <div className="cru-card p-4 text-[13px] space-y-1.5 anim-pop">
+          <div className="font-bold">{L('Check before you sign')}</div>
+          <div className="flex justify-between">
+            <span style={{ color: 'var(--tx2)' }}>{L('You pay')}</span>
+            <span className="font-semibold tabular-nums">{amountNum} {fromToken.symbol}</span>
+          </div>
+          <div className="flex justify-between">
+            <span style={{ color: 'var(--tx2)' }}>{L('You receive about')}</span>
+            <span className="font-semibold tabular-nums">{quote.amountOut.toFixed(4)} {toToken.symbol}</span>
+          </div>
+          <div className="flex justify-between">
+            <span style={{ color: 'var(--tx2)' }}>{L('Slippage limit')}</span>
+            <span className="font-semibold">1%</span>
+          </div>
+          <div className="text-[12px]" style={{ color: 'var(--tx2)' }}>
+            {L('Network gas for a swap is about 0.3 TON and is taken from your TON balance. Keep some TON.')}
+          </div>
+        </div>
+      )}
+
       {/* How this swap is priced and executed, in plain words */}
       {quote && mode !== 'bridge' && (
         <div className="px-1 text-[12px] leading-[17px]" style={{ color: 'var(--tx2)' }}>
@@ -276,7 +346,7 @@ export const SwapTab: React.FC = () => {
             : fromToken.chain === toToken.chain
             ? tr('swap.routeEvm')
             : tr('swap.routeCross')}{' '}
-          {tr('swap.previewNote')}
+          {canLive ? tr('swap.liveNote') : tr('swap.previewNote')}
         </div>
       )}
 
@@ -359,7 +429,7 @@ export const SwapTab: React.FC = () => {
               >
                 {quote.isLiveQuote ? (
                   <>
-                    <CheckCircle2 className="w-3 h-3" /> LIVE
+                    <CheckCircle2 className="w-3 h-3" /> {L('LIVE')}
                   </>
                 ) : (
                   'SPOT'
@@ -369,12 +439,12 @@ export const SwapTab: React.FC = () => {
             </div>
             {quote.isLiveQuote && (
               <span className="font-semibold shrink-0" style={{ color: 'var(--ok)' }}>
-                Impact {quote.priceImpactPct}%
+                {L('Price impact')} {quote.priceImpactPct}%
               </span>
             )}
           </div>
           <div className="text-[11px]" style={{ color: 'var(--tx2)' }}>
-            {quote.note}
+            {quote.isLiveQuote ? L('Live pool simulation from the STON.fi API.') : L('Indicative rate from market prices. A live quote is shown when the exchange answers.')}
           </div>
         </div>
       )}
@@ -411,18 +481,24 @@ export const SwapTab: React.FC = () => {
           }
           className="tap w-full h-[56px] cru-btn-primary text-[16px]"
         >
-          Create {limitKind.replace('_', ' ')} Order
+          {L('Create order')}: {limitKind.replace('_', ' ')}
         </button>
       ) : (
         <button
-          disabled={!quote || mode === 'bridge'}
+          disabled={!quote || mode === 'bridge' || swapping}
           onClick={executeSwap}
           className="tap w-full h-[56px] cru-btn-primary text-[16px] flex items-center justify-center gap-2 disabled:opacity-40"
         >
           {mode === 'dust' && <Sparkles className="w-4 h-4" />}
           {mode === 'dust'
-            ? 'Sweep Dust to $CRU'
-            : `Swap (${quote?.isLiveQuote ? 'Live Quote' : 'Preview'})`}
+            ? L('Sweep dust to $CRU')
+            : canLive
+            ? swapping
+              ? L('Signing and sending...')
+              : confirmLive
+              ? L('Sign and swap')
+              : L('Review swap')
+            : `${tr('swap.title')} (${quote?.isLiveQuote ? L('Live quote') : L('Preview')})`}
         </button>
       )}
 

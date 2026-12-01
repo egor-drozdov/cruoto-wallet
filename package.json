@@ -3,7 +3,7 @@
   "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "Cruoto Wallet ($CRU) \u2014 100% Self-Custodial, Zero-Backend, Lawyer-Hardened Web3 Super-Wallet (Telegram Mini App & Offline PWA)",
+  "description": "Cruoto Wallet ($CRU) — 100% Self-Custodial, Zero-Backend, Lawyer-Hardened Web3 Super-Wallet (Telegram Mini App & Offline PWA)",
   "license": "MIT",
   "scripts": {
     "dev": "vite --host",
@@ -19,6 +19,8 @@
     "@scure/bip32": "^2.4.0",
     "@scure/bip39": "^1.5.4",
     "@scure/btc-signer": "^2.4.1",
+    "@ston-fi/api": "^0.33.0",
+    "@ston-fi/sdk": "^2.7.0",
     "@ton/core": "^0.62.0",
     "@ton/crypto": "^3.3.0",
     "@ton/ton": "^15.2.1",

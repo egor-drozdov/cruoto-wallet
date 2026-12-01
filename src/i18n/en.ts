@@ -468,6 +468,8 @@ export const en = {
   'settings.hidden': 'Hidden',
   'settings.visible': 'Visible',
   'settings.sound': 'VIP coin sound',
+  "beta.swaps": "Real swaps between TON assets (STON.fi)",
+  "swap.liveNote": "This is a real swap on TON through STON.fi. If the price moves more than the slippage limit, the swap is refunded.",
 } as const;
 
 export type TranslationKey = keyof typeof en;

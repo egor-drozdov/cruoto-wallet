@@ -444,4 +444,6 @@ export const uk: PartialDict = {
   'settings.hidden': 'Приховано',
   'settings.visible': 'Видно',
   'settings.sound': 'Звук VIP-монети',
+  "beta.swaps": "Реальні обміни між активами TON (STON.fi)",
+  "swap.liveNote": "Це реальний обмін у TON через STON.fi. Якщо ціна зсунеться більше за ліміт прослизання, обмін буде повернуто.",
 };

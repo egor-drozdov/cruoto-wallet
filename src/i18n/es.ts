@@ -444,4 +444,6 @@ export const es: PartialDict = {
   'settings.hidden': 'Oculto',
   'settings.visible': 'Visible',
   'settings.sound': 'Sonido de moneda VIP',
+  "beta.swaps": "Intercambios reales entre activos de TON (STON.fi)",
+  "swap.liveNote": "Es un intercambio real en TON a través de STON.fi. Si el precio se mueve más que el límite de deslizamiento, se devuelve el importe.",
 };

@@ -444,4 +444,6 @@ export const fr: PartialDict = {
   'settings.hidden': 'Masqué',
   'settings.visible': 'Visible',
   'settings.sound': 'Son de pièce VIP',
+  "beta.swaps": "Échanges réels entre actifs TON (STON.fi)",
+  "swap.liveNote": "Il s’agit d’un échange réel sur TON via STON.fi. Si le prix bouge plus que la limite de glissement, le montant est remboursé.",
 };

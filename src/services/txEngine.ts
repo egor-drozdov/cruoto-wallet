@@ -9,6 +9,7 @@ import type { EvmChainId, TokenAsset } from '../types/wallet';
 import { deriveBitcoin, deriveTron } from './chains/derive';
 import { sendTrc20, sendTrx } from './chains/tron';
 import { sendBitcoin } from './chains/bitcoin';
+import { buildTonSwap } from './chains/stonfi';
 
 export interface BroadcastResult {
   mode: 'on-chain' | 'simulated';
@@ -216,4 +217,35 @@ export async function broadcastTransfer(params: {
   }
 
   throw new Error(`Sending ${token.symbol} is not supported yet`);
+}
+
+/**
+ * Signs and sends a STON.fi swap between two TON assets from the user's W5 wallet.
+ * The swap message is built by the official STON.fi SDK; if the output would be below the minimum
+ * (slippage), the router refunds the input, so the worst case is a refund minus network gas.
+ */
+export async function broadcastTonSwap(params: {
+  mnemonic: string;
+  accountIndex: number;
+  from: TokenAsset;
+  to: TokenAsset;
+  amount: number;
+  slippage?: number;
+  referral?: { address: string; bps: number } | null;
+}): Promise<{ hash: string; expectedOut: number; minOut: number; priceImpactPct: number }> {
+  const { mnemonic, accountIndex, from, to, amount, slippage = 0.01, referral } = params;
+  const { keyPair, wallet, client, contract, seqno } = await tonContext(mnemonic, accountIndex);
+  const built = await buildTonSwap({ client, owner: wallet.address, from, to, amount, slippage, referral });
+  await contract.sendTransfer({
+    seqno,
+    secretKey: keyPair.secretKey,
+    sendMode: SendMode.PAY_GAS_SEPARATELY + SendMode.IGNORE_ERRORS,
+    messages: [internal({ to: built.to, value: built.value, body: built.body ?? undefined, bounce: true })],
+  });
+  return {
+    hash: `ton_swap_${seqno}_${Date.now().toString(16)}`,
+    expectedOut: built.expectedOut,
+    minOut: built.minOut,
+    priceImpactPct: built.priceImpactPct,
+  };
 }

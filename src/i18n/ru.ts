@@ -468,4 +468,6 @@ export const ru: TranslationDict = {
   'settings.hidden': 'Скрыто',
   'settings.visible': 'Видно',
   'settings.sound': 'Звук VIP-монеты',
+  "beta.swaps": "Реальные обмены между активами TON (STON.fi)",
+  "swap.liveNote": "Это реальный обмен в TON через STON.fi. Если цена сдвинется больше лимита проскальзывания, обмен будет возвращён.",
 };

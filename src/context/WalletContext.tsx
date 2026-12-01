@@ -159,6 +159,12 @@ interface WalletContextValue {
     memo?: string;
   }) => Promise<{ mode: 'on-chain' | 'simulated'; hash: string }>;
 
+  executeTonSwap: (params: {
+    from: TokenAsset;
+    to: TokenAsset;
+    amount: number;
+  }) => Promise<{ hash: string; expectedOut: number; minOut: number; priceImpactPct: number }>;
+
   completeLegalAndProceed: () => void;
   setupNewVault: (mnemonic: string, pin: string, decoyPin?: string) => Promise<void>;
   changeVaultPin: (newPin: string, newDecoyPin?: string) => Promise<boolean>;
@@ -673,6 +679,7 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         recordTx: transactions.recordTx,
         updateTxStatus: transactions.updateTxStatus,
         executeTransfer: transactions.executeTransfer,
+        executeTonSwap: transactions.executeTonSwap,
         completeLegalAndProceed,
         setupNewVault: vault.setupNewVault,
         changeVaultPin: vault.changeVaultPin,

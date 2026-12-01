@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import type { ChainId, DerivedAccount, TokenAsset, TxRecord } from '../types/wallet';
-import { broadcastTransfer, planSend } from '../services/txEngine';
+import { broadcastTransfer, broadcastTonSwap, planSend } from '../services/txEngine';
+import { BRAND_CONFIG } from '../config/brand';
 import type { BetaFlags } from '../config/brand';
 import { NETWORKS } from '../services/chains/networks';
 import { usePersistedState } from './usePersistedState';
@@ -96,6 +97,42 @@ export function useTransactions(params: {
     [sessionMnemonic, activeAccount, beta, recordTx, showToast]
   );
 
+  const executeTonSwap = useCallback(
+    async (req: { from: TokenAsset; to: TokenAsset; amount: number }) => {
+      if (!sessionMnemonic || !activeAccount) throw new Error('Unlock your wallet first');
+      const referral =
+        BRAND_CONFIG.FEE_RECIPIENT_TON && swapFeePct > 0
+          ? { address: BRAND_CONFIG.FEE_RECIPIENT_TON, bps: Math.round(swapFeePct * 100) }
+          : null;
+      const res = await broadcastTonSwap({
+        mnemonic: sessionMnemonic,
+        accountIndex: activeAccount.index,
+        from: req.from,
+        to: req.to,
+        amount: req.amount,
+        referral,
+      });
+      recordTx({
+        hash: res.hash,
+        type: 'swap',
+        chain: 'TON',
+        status: 'pending',
+        from: activeAccount.tonAddress,
+        to: 'STON.fi',
+        symbol: `${req.from.symbol}→${req.to.symbol}`,
+        amount: Number(req.amount.toFixed(6)),
+        usdValue: req.amount * req.from.priceUsd,
+        networkFeeNative: 0.3,
+        networkFeeSymbol: 'TON',
+        networkFeeUsd: 0.3 * 1,
+        dexRoute: `STON.fi (min received ${res.minOut.toFixed(4)} ${req.to.symbol})`,
+        interfaceFeeUsd: referral ? req.amount * req.from.priceUsd * (swapFeePct / 100) : 0,
+      });
+      return res;
+    },
+    [sessionMnemonic, activeAccount, swapFeePct, recordTx]
+  );
+
   const resetTransactions = useCallback(() => setTxs([]), [setTxs]);
 
   return {
@@ -103,6 +140,7 @@ export function useTransactions(params: {
     recordTx,
     updateTxStatus,
     executeTransfer,
+    executeTonSwap,
     resetTransactions,
   };
 }
