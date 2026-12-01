@@ -33,6 +33,7 @@ export const SwapTab: React.FC = () => {
     showToast,
     beta,
     executeTonSwap,
+    setSelectedTx,
   } = useWallet();
 
   const [mode, setMode] = useState<SwapMode>('instant');
@@ -125,6 +126,8 @@ export const SwapTab: React.FC = () => {
           })
         );
         setConfirmLive(false);
+        setSelectedTx(res.tx);
+        openModal('explorer');
       } catch (err) {
         showToast(`${L('Swap failed')}: ${err instanceof Error ? err.message : 'error'}`);
       } finally {

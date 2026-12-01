@@ -21,15 +21,23 @@ export function useTransactions(params: {
   const [txs, setTxs] = usePersistedState<TxRecord[]>('cruoto_txs_v1', [], onQuotaError);
 
   const recordTx = useCallback(
-    (tx: Omit<TxRecord, 'id' | 'timestamp'>) => {
+    (tx: Omit<TxRecord, 'id' | 'timestamp'>): TxRecord => {
       const full: TxRecord = { ...tx, id: `tx-${Date.now()}`, timestamp: Date.now() };
       setTxs((prev) => [full, ...prev]);
       if (tx.type === 'swap' && tx.status !== 'simulated') {
         const saved = swapFeePct < 0.5 ? tx.usdValue * ((0.5 - swapFeePct) / 100) : 0;
         onRealSwapRecorded(tx.usdValue, saved);
       }
+      return full;
     },
     [setTxs, swapFeePct, onRealSwapRecorded]
+  );
+
+  const patchTx = useCallback(
+    (id: string, patch: Partial<TxRecord>) => {
+      setTxs((prev) => prev.map((t) => (t.id === id ? { ...t, ...patch } : t)));
+    },
+    [setTxs]
   );
 
   const updateTxStatus = useCallback(
@@ -56,7 +64,7 @@ export function useTransactions(params: {
           amount: amountToken,
           memo,
         });
-        recordTx({
+        const record = recordTx({
           hash: res.hash,
           type: 'send',
           chain: token.chain,
@@ -72,11 +80,11 @@ export function useTransactions(params: {
           memo: memo || undefined,
         });
         showToast(res.note);
-        return { mode: 'on-chain' as const, hash: res.hash };
+        return { mode: 'on-chain' as const, hash: res.hash, tx: record };
       }
 
       const simId = `SIM-${Date.now().toString(36).toUpperCase()}`;
-      recordTx({
+      const simRecord = recordTx({
         hash: simId,
         type: 'send',
         chain: token.chain,
@@ -92,7 +100,7 @@ export function useTransactions(params: {
         memo: memo || undefined,
       });
       showToast(L('Local simulation recorded ({id}): no on-chain funds were moved.', { id: simId }));
-      return { mode: 'simulated' as const, hash: simId };
+      return { mode: 'simulated' as const, hash: simId, tx: simRecord };
     },
     [sessionMnemonic, activeAccount, beta, recordTx, showToast]
   );
@@ -112,7 +120,7 @@ export function useTransactions(params: {
         amount: req.amount,
         referral,
       });
-      recordTx({
+      const swapRecord = recordTx({
         hash: res.hash,
         type: 'swap',
         chain: 'TON',
@@ -128,7 +136,7 @@ export function useTransactions(params: {
         dexRoute: `STON.fi (min received ${res.minOut.toFixed(4)} ${req.to.symbol})`,
         interfaceFeeUsd: referral ? req.amount * req.from.priceUsd * (swapFeePct / 100) : 0,
       });
-      return res;
+      return { ...res, tx: swapRecord };
     },
     [sessionMnemonic, activeAccount, swapFeePct, recordTx]
   );
@@ -139,6 +147,7 @@ export function useTransactions(params: {
     txs,
     recordTx,
     updateTxStatus,
+    patchTx,
     executeTransfer,
     executeTonSwap,
     resetTransactions,

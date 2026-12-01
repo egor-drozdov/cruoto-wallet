@@ -26,6 +26,7 @@ export const SendModal: React.FC = () => {
     showToast,
     beta,
     claimQuest,
+    setSelectedTx,
   } = useWallet();
 
   const sendable = useMemo(() => tokens.filter((t) => t.chain !== 'OTHER'), [tokens]);
@@ -115,7 +116,7 @@ export const SendModal: React.FC = () => {
     }
     setIsSending(true);
     try {
-      await executeTransfer({
+      const res = await executeTransfer({
         token: sendToken,
         to: resolvedDns ?? recipient.trim(),
         amountToken: tokenAmt,
@@ -123,7 +124,9 @@ export const SendModal: React.FC = () => {
       });
       claimQuest('first-send');
       setShowXray(false);
-      closeModal();
+      // Show the live transfer status window instead of just closing.
+      setSelectedTx(res.tx);
+      openModal('explorer');
     } catch (err) {
       showToast(`${tr('send.failed')}: ${err instanceof Error ? err.message : 'RPC error'}`);
     } finally {

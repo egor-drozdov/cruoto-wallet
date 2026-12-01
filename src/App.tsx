@@ -11,6 +11,7 @@ import { EarnTab } from './components/EarnTab';
 import { BonusesTab } from './components/BonusesTab';
 import { CruTab } from './components/CruTab';
 import { LegalCenter } from './components/LegalCenter';
+import { PendingTxWatcher } from './components/PendingTxWatcher';
 import { LegalShieldModal, OnboardingVaultModal } from './components/LegalShieldModal';
 import { TokenDetailAndPaperModal } from './components/ChartsAndPaperTrading';
 import { SettingsModal } from './components/SettingsModal';
@@ -160,6 +161,7 @@ export const App: React.FC = () => {
       <TokenDetailAndPaperModal />
       <SettingsModal />
       <LegalCenter />
+      <PendingTxWatcher />
       <SuperAppModals />
 
       {/* Service Worker Update Toast (A2) */}

@@ -152,18 +152,19 @@ interface WalletContextValue {
   addCustomToken: (t: TokenAsset) => void;
   recordTx: (tx: Omit<TxRecord, 'id' | 'timestamp'>) => void;
   updateTxStatus: (id: string, status: TxRecord['status']) => void;
+  patchTx: (id: string, patch: Partial<TxRecord>) => void;
   executeTransfer: (params: {
     token: TokenAsset;
     to: string;
     amountToken: number;
     memo?: string;
-  }) => Promise<{ mode: 'on-chain' | 'simulated'; hash: string }>;
+  }) => Promise<{ mode: 'on-chain' | 'simulated'; hash: string; tx: TxRecord }>;
 
   executeTonSwap: (params: {
     from: TokenAsset;
     to: TokenAsset;
     amount: number;
-  }) => Promise<{ hash: string; expectedOut: number; minOut: number; priceImpactPct: number }>;
+  }) => Promise<{ hash: string; expectedOut: number; minOut: number; priceImpactPct: number; tx: TxRecord }>;
 
   completeLegalAndProceed: () => void;
   setupNewVault: (mnemonic: string, pin: string, decoyPin?: string) => Promise<void>;
@@ -678,6 +679,7 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         addCustomToken: portfolio.addCustomToken,
         recordTx: transactions.recordTx,
         updateTxStatus: transactions.updateTxStatus,
+        patchTx: transactions.patchTx,
         executeTransfer: transactions.executeTransfer,
         executeTonSwap: transactions.executeTonSwap,
         completeLegalAndProceed,
