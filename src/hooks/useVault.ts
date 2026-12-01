@@ -7,6 +7,8 @@ import {
 } from '../services/cryptoCore';
 import { playVipCoinSound } from '../services/soundAndExport';
 import { L } from '../i18n';
+import { setTonScheme, tonKeys } from '../services/chains/tonKeys';
+import { fetchTonBalanceWithFailover } from '../services/rpc/ton';
 import { readPersistedJson } from './usePersistedState';
 
 const AUTO_LOCK_MS = 5 * 60 * 1000;
@@ -104,6 +106,18 @@ export function useVault(params: {
   const setupNewVault = useCallback(
     async (mnemonic: string, pin: string, decoyPin?: string) => {
       const blob = await buildEncryptedVault(mnemonic, pin, decoyPin);
+      // New and imported vaults use the documented TON scheme, unless the phrase already holds TON on
+      // the address older Cruoto versions derived; then that address is kept so the funds stay visible.
+      setTonScheme('standard');
+      try {
+        const legacy = await tonKeys(mnemonic, 0, 'legacy');
+        const legacyBalance = await fetchTonBalanceWithFailover(
+          legacy.wallet.address.toString({ bounceable: false, urlSafe: true })
+        );
+        if (legacyBalance > 0) setTonScheme('legacy');
+      } catch {
+        // offline: keep the documented scheme
+      }
       const mainAcc = await deriveMultiChainAccount(mnemonic, 0, 'Main Account', false);
       // Explicit vault write with dedicated error handling (D24)
       try {

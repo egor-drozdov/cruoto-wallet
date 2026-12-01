@@ -1,6 +1,5 @@
 import { Address, beginCell, internal, toNano, SendMode } from '@ton/core';
 import { TonClient, WalletContractV5R1 } from '@ton/ton';
-import { mnemonicToPrivateKey } from '@ton/crypto';
 import { createWalletClient, erc20Abi, http, parseEther, parseUnits } from 'viem';
 import { mainnet, base, arbitrum, bsc, polygon } from 'viem/chains';
 import { mnemonicToAccount } from 'viem/accounts';
@@ -10,6 +9,7 @@ import { deriveBitcoin, deriveTron } from './chains/derive';
 import { sendTrc20, sendTrx } from './chains/tron';
 import { sendBitcoin } from './chains/bitcoin';
 import { buildTonSwap } from './chains/stonfi';
+import { tonKeys } from './chains/tonKeys';
 
 export interface BroadcastResult {
   mode: 'on-chain' | 'simulated';
@@ -62,15 +62,8 @@ export function planSend(token: TokenAsset, beta: BetaFlags): SendPlan {
 }
 
 async function tonContext(mnemonic: string, accountIndex: number) {
-  const words = mnemonic.trim().toLowerCase().split(/\s+/);
-  const keyPair = await mnemonicToPrivateKey(words);
-  const wallet = WalletContractV5R1.create({
-    publicKey: keyPair.publicKey,
-    walletId: {
-      networkGlobalId: -239,
-      context: { workchain: 0, subwalletNumber: accountIndex, walletVersion: 'v5r1' },
-    },
-  });
+  // Same scheme as the address shown in the app (see chains/tonKeys.ts).
+  const { keyPair, wallet } = await tonKeys(mnemonic, accountIndex);
   const client = new TonClient({ endpoint: 'https://toncenter.com/api/v2/jsonRPC' });
   const contract = client.open(wallet);
   const seqno = await contract.getSeqno();

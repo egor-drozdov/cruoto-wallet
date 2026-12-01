@@ -1,12 +1,12 @@
 import { Buffer } from 'buffer';
 import { generateMnemonic, validateMnemonic } from '@scure/bip39';
 import { wordlist } from '@scure/bip39/wordlists/english';
-import { mnemonicToPrivateKey } from '@ton/crypto';
 import { WalletContractV5R1 } from '@ton/ton';
 import { mnemonicToAccount } from 'viem/accounts';
 import type { DerivedAccount, EncryptedVaultBlob } from '../types/wallet';
 import { addressMismatch, FAMILY_LABEL } from './addressing';
 import { deriveBitcoin, deriveTron } from './chains/derive';
+import { tonKeys } from './chains/tonKeys';
 import type { CoinChain } from '../types/wallet';
 
 // OWASP 2024+ recommended PBKDF2-SHA256 iterations (>= 600,000)
@@ -137,15 +137,9 @@ export async function deriveMultiChainAccount(
   // 1. Standard EVM EOA derivation (secp256k1 BIP-44 m/44'/60'/0'/0/{index})
   const evmAccount = mnemonicToAccount(cleaned, { addressIndex: index });
 
-  // 2. Standard TON WalletContractV5R1 (W5) derivation using standard subwalletNumber (NO silent fallback)
-  const tonKeyPair = await mnemonicToPrivateKey(words);
-  const walletV5 = WalletContractV5R1.create({
-    publicKey: tonKeyPair.publicKey,
-    walletId: {
-      networkGlobalId: -239,
-      context: { workchain: 0, subwalletNumber: index, walletVersion: 'v5r1' },
-    },
-  });
+  // 2. TON W5 wallet: documented 12/24-word scheme for new vaults, legacy scheme for vaults created earlier
+  void words;
+  const { wallet: walletV5 } = await tonKeys(cleaned, index);
   const tonAddress = walletV5.address.toString({ bounceable: false, urlSafe: true });
 
   // 3. TRON (m/44'/195'/0'/0/{index}) and Bitcoin native segwit (m/84'/0'/0'/0/{index})
