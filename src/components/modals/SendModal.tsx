@@ -388,7 +388,11 @@ export const SendModal: React.FC = () => {
             type="button"
             onClick={() => {
               setInputInFiat(false);
-              setAmountInput(String(sendToken.balance));
+              // For the network coin keep enough for the fee, like MetaMask's Max.
+              const isFeeCoin = sendToken.contractAddress === 'native' || sendToken.id === 'ton-native';
+              const reserve = isFeeCoin && fee ? fee.native : 0;
+              const max = Math.max(0, sendToken.balance - reserve);
+              setAmountInput(String(Number(max.toFixed(Math.min(sendToken.decimals, 8)))));
             }}
             className="text-[12px] font-bold"
             style={{ color: 'var(--ac2)' }}

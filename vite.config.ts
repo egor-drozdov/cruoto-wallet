@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { defineConfig } from 'vite';
+import { defineConfig, loadEnv } from 'vite';
 import react from '@vitejs/plugin-react';
 
 const pkg = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'package.json'), 'utf-8')) as { version: string };
@@ -19,9 +19,21 @@ function swVersionPlugin() {
   };
 }
 
-export default defineConfig({
+/** Dev server only: allow the local test chain in the Content Security Policy when VITE_DEV_EVM_RPC is set. */
+function devChainCspPlugin(devRpc: string | undefined) {
+  return {
+    name: 'cruoto-dev-chain-csp',
+    apply: 'serve' as const,
+    transformIndexHtml(html: string) {
+      if (!devRpc) return html;
+      return html.replace('connect-src ', `connect-src ${new URL(devRpc).origin} `);
+    },
+  };
+}
+
+export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: [react(), swVersionPlugin()],
+  plugins: [react(), swVersionPlugin(), devChainCspPlugin(loadEnv(mode, process.cwd(), '').VITE_DEV_EVM_RPC)],
   server: {
     allowedHosts: true,
   },
@@ -51,4 +63,4 @@ export default defineConfig({
       },
     },
   },
-});
+}));

@@ -9,6 +9,8 @@ export interface TxCheck {
   status: TxState;
   /** Real network hash when it becomes known (TON transfers start with a local placeholder). */
   hash?: string;
+  /** Actual fee paid, in the network coin, when the network reports it. */
+  feeNative?: number;
 }
 
 const NOT_FOUND: TxCheck = { status: 'pending' };
@@ -50,9 +52,17 @@ async function checkTon(tx: TxRecord): Promise<TxCheck> {
 async function checkEvm(tx: TxRecord): Promise<TxCheck> {
   const chain = tx.chain;
   if (chain !== 'ETHEREUM' && chain !== 'BASE' && chain !== 'ARBITRUM' && chain !== 'BNB' && chain !== 'POLYGON') return NOT_FOUND;
-  const receipt = (await callEvmRpcWithFailover(chain, 'eth_getTransactionReceipt', [tx.hash])) as { status?: string } | null;
+  const receipt = (await callEvmRpcWithFailover(chain, 'eth_getTransactionReceipt', [tx.hash])) as {
+    status?: string;
+    gasUsed?: string;
+    effectiveGasPrice?: string;
+  } | null;
   if (!receipt) return NOT_FOUND;
-  return { status: receipt.status === '0x0' ? 'failed' : 'confirmed' };
+  let feeNative: number | undefined;
+  if (receipt.gasUsed && receipt.effectiveGasPrice) {
+    feeNative = Number(BigInt(receipt.gasUsed) * BigInt(receipt.effectiveGasPrice)) / 1e18;
+  }
+  return { status: receipt.status === '0x0' ? 'failed' : 'confirmed', feeNative };
 }
 
 async function checkBitcoin(tx: TxRecord): Promise<TxCheck> {

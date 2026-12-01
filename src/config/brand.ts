@@ -24,6 +24,10 @@ function sanitizeAddress(val: string | undefined): string | null {
 }
 
 const FEE_RECIPIENT_TON = sanitizeAddress(env.VITE_FEE_RECIPIENT_TON);
+const DEV_EVM_RPC =
+  env.DEV === 'true' || (env as unknown as { DEV?: boolean }).DEV === true
+    ? (env.VITE_DEV_EVM_RPC ?? '').trim() || null
+    : null;
 const FEE_RECIPIENT_EVM = sanitizeAddress(env.VITE_FEE_RECIPIENT_EVM);
 const CRU_JETTON_MASTER = sanitizeAddress(env.VITE_CRU_JETTON_MASTER);
 
@@ -123,11 +127,11 @@ export const BRAND_CONFIG = {
       'https://toncenter.com/api/v2/jsonRPC',
       'https://mainnet.tonhubapi.com/jsonRPC',
     ],
-    ETHEREUM: [
-      'https://ethereum-rpc.publicnode.com',
-      'https://1rpc.io/eth',
-      'https://eth.llamarpc.com',
-    ],
+    // In local development only, VITE_DEV_EVM_RPC can point Ethereum at a local test chain (for example
+    // ganache on 127.0.0.1:8545) so real signing and sending can be tested without real money.
+    ETHEREUM: DEV_EVM_RPC
+      ? [DEV_EVM_RPC]
+      : ['https://ethereum-rpc.publicnode.com', 'https://1rpc.io/eth', 'https://eth.llamarpc.com'],
     BASE: [
       'https://mainnet.base.org',
       'https://base-rpc.publicnode.com',

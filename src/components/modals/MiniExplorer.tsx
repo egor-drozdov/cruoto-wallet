@@ -43,7 +43,11 @@ export const MiniExplorer: React.FC = () => {
         const res = await checkTxStatus(tx);
         if (stopped) return;
         if (res.status !== 'pending' || (res.hash && res.hash !== tx.hash)) {
-          patchTx(tx.id, { status: res.status === 'pending' ? tx.status : res.status, ...(res.hash ? { hash: res.hash } : {}) });
+          patchTx(tx.id, {
+            status: res.status === 'pending' ? tx.status : res.status,
+            ...(res.hash ? { hash: res.hash } : {}),
+            ...(res.feeNative !== undefined ? { networkFeeNative: Number(res.feeNative.toPrecision(4)) } : {}),
+          });
         }
       } finally {
         busy.current = false;

@@ -29,7 +29,11 @@ export const PendingTxWatcher: React.FC = () => {
             if (res.hash && res.hash !== tx.hash) patchTx(tx.id, { hash: res.hash });
             continue;
           }
-          patchTx(tx.id, { status: res.status, ...(res.hash ? { hash: res.hash } : {}) });
+          patchTx(tx.id, {
+            status: res.status,
+            ...(res.hash ? { hash: res.hash } : {}),
+            ...(res.feeNative !== undefined ? { networkFeeNative: Number(res.feeNative.toPrecision(4)) } : {}),
+          });
           showToast(
             res.status === 'confirmed'
               ? tr('txs.toastConfirmed', { amount: tx.amount, symbol: tx.symbol })
