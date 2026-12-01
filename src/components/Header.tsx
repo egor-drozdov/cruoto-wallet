@@ -63,10 +63,10 @@ export const Header: React.FC = () => {
   const currentLabel = activeWatchOnly
     ? activeWatchOnly.label
     : hasVault && !isUnlocked
-    ? 'Vault Locked'
+    ? L('Vault Locked')
     : activeAccount
     ? activeAccount.name
-    : 'Explore Mode';
+    : t('header.exploreMode');
 
   const handleLockClick = () => {
     if (hasVault && isUnlocked) {
@@ -136,8 +136,8 @@ export const Header: React.FC = () => {
                 </button>
                 <button
                   onClick={handleLockClick}
-                  aria-label={hasVault && isUnlocked ? 'Lock wallet' : 'Unlock wallet'}
-                  title={hasVault && isUnlocked ? 'Lock wallet' : 'Unlock or Create wallet'}
+                  aria-label={hasVault && isUnlocked ? L('Lock wallet') : L('Unlock wallet')}
+                  title={hasVault && isUnlocked ? L('Lock wallet') : L('Unlock wallet')}
                   className="tap cru-icon-btn"
                 >
                   <Lock className="w-5 h-5 stroke-[1.9]" />

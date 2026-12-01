@@ -474,4 +474,7 @@ export const uk: PartialDict = {
   "txs.openExplorer": "Відкрити в оглядачі",
   "txs.toastConfirmed": "Підтверджено: {amount} {symbol}",
   "txs.toastFailed": "Не виконано: {amount} {symbol}",
+  "send.feeLive": "Розраховано мережею для цього переказу, із запасом 20%.",
+  "send.feeTypical": "Звичайна комісія для цієї мережі.",
+  "send.notEnoughFee": "Не вистачає {symbol} на комісію мережі. Спершу поповніть трохи {symbol}.",
 };

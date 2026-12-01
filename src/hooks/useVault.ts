@@ -189,7 +189,7 @@ export function useVault(params: {
         savePinGuard({ ...guard, failedAttempts: nextAttempts });
         return {
           ok: false,
-          error: `Incorrect PIN or password (${MAX_PIN_ATTEMPTS - nextAttempts} attempts left).`,
+          error: L('Incorrect PIN or password ({n} attempts left).', { n: MAX_PIN_ATTEMPTS - nextAttempts }),
         };
       }
 

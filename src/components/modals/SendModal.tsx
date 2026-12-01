@@ -6,6 +6,7 @@ import { resolveWeb3Domain, scanAddressRiskGoPlus, formatCurrency, type AddressR
 import { classifyAddress, addressMismatch, chainFamily, FAMILY_LABEL } from '../../services/addressing';
 import { NETWORKS, networkLabel } from '../../services/chains/networks';
 import { planSend } from '../../services/txEngine';
+import { estimateTransferFee, type FeeEstimate } from '../../services/chains/fees';
 import { TokenPicker } from '../TokenPicker';
 import { CoinIcon } from '../CoinIcon';
 import { t as tr } from '../../i18n';
@@ -27,6 +28,7 @@ export const SendModal: React.FC = () => {
     beta,
     claimQuest,
     setSelectedTx,
+    activeAccount,
   } = useWallet();
 
   const sendable = useMemo(() => tokens.filter((t) => t.chain !== 'OTHER'), [tokens]);
@@ -59,7 +61,37 @@ export const SendModal: React.FC = () => {
   const tokenAmt = inputInFiat ? rawNum / Math.max(sendToken.priceUsd, 0.0001) : rawNum;
   const hasFunds = sendToken.balance >= tokenAmt && tokenAmt > 0;
   const plan = planSend(sendToken, beta);
-  const isLive = plan.mode === 'live' && hasFunds;
+
+  // Live network fee for this exact transfer (EVM: gas estimate x gas price, like MetaMask).
+  const [fee, setFee] = useState<FeeEstimate | null>(null);
+  const [feeLoading, setFeeLoading] = useState(false);
+  const ownAddress =
+    activeAccount && sendToken.chain !== 'OTHER' ? NETWORKS[sendToken.chain as keyof typeof NETWORKS].addressOf(activeAccount) : null;
+  useEffect(() => {
+    let cancelled = false;
+    setFeeLoading(true);
+    const timer = setTimeout(async () => {
+      const est = await estimateTransferFee({ token: sendToken, from: ownAddress, to: resolvedDns ?? recipient.trim(), amount: tokenAmt });
+      if (!cancelled) {
+        setFee(est);
+        setFeeLoading(false);
+      }
+    }, 450);
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [sendToken.id, recipient, resolvedDns, tokenAmt, ownAddress]);
+
+  // The network coin pays the fee: check there is enough of it (plus the amount when sending that coin).
+  const feeCoin = sendable.find(
+    (t) => t.chain === sendToken.chain && (t.contractAddress === 'native' || t.id === 'ton-native')
+  );
+  const sendingFeeCoin = feeCoin?.id === sendToken.id;
+  const feeShortfall =
+    fee && feeCoin ? fee.native + (sendingFeeCoin ? tokenAmt : 0) - feeCoin.balance : 0;
+  const notEnoughForFee = plan.mode === 'live' && hasFunds && Boolean(fee) && feeShortfall > 0;
+  const isLive = plan.mode === 'live' && hasFunds && !notEnoughForFee;
 
   useEffect(() => {
     if (!recipient.trim()) {
@@ -90,6 +122,8 @@ export const SendModal: React.FC = () => {
   const simReason =
     plan.mode === 'live' && !hasFunds
       ? tr('send.simNoFunds')
+      : notEnoughForFee
+      ? tr('send.notEnoughFee', { symbol: feeCoin?.symbol ?? '' })
       : plan.reason === 'token-beta'
       ? tr('send.simTokenBeta')
       : plan.reason === 'chain-beta'
@@ -400,9 +434,27 @@ export const SendModal: React.FC = () => {
         <div className="flex items-center justify-between text-[13px]">
           <span style={{ color: 'var(--tx2)' }}>{tr('send.fee')}</span>
           <span className="font-semibold">
-            {net ? `${net.typicalFeeUsd} USD · ${net.nativeSymbol}` : '—'}
+            {feeLoading && !fee
+              ? '…'
+              : fee
+              ? `≈ ${fee.native.toFixed(fee.native < 0.0001 ? 8 : 6).replace(/0+$/, '').replace(/\.$/, '')} ${fee.symbol}${
+                  feeCoin && feeCoin.priceUsd > 0 ? ` (${fiatOf(fee.native * feeCoin.priceUsd)})` : ''
+                }`
+              : net
+              ? `${net.typicalFeeUsd} USD · ${net.nativeSymbol}`
+              : '—'}
           </span>
         </div>
+        {fee && (
+          <div className="text-[11px]" style={{ color: 'var(--tx2)' }}>
+            {fee.live ? tr('send.feeLive') : tr('send.feeTypical')}
+          </div>
+        )}
+        {notEnoughForFee && feeCoin && (
+          <div className="text-[12px] font-semibold" style={{ color: 'var(--bad)' }}>
+            {tr('send.notEnoughFee', { symbol: feeCoin.symbol })}
+          </div>
+        )}
         {sendToken.id === 'usdt-ton' && (
           <div className="text-[12px] leading-[17px]" style={{ color: 'var(--tx2)' }}>
             {tr('send.tonFeeNote')}

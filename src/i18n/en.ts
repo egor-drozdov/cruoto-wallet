@@ -498,6 +498,9 @@ export const en = {
   "txs.openExplorer": "Open in explorer",
   "txs.toastConfirmed": "Confirmed: {amount} {symbol}",
   "txs.toastFailed": "Failed: {amount} {symbol}",
+  "send.feeLive": "Estimated by the network for this exact transfer, with a 20% margin.",
+  "send.feeTypical": "Typical fee for this network.",
+  "send.notEnoughFee": "Not enough {symbol} to pay the network fee. Add a little {symbol} first.",
 } as const;
 
 export type TranslationKey = keyof typeof en;

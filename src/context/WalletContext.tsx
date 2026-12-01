@@ -455,6 +455,7 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setLimitOrders([]);
     setQuests([]);
     setStakes([]);
+    setBetaState({ ...BRAND_CONFIG.BETA_DEFAULTS });
     setSettings(DEFAULT_SETTINGS);
     setActiveModal(null);
     try {

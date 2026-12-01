@@ -447,7 +447,7 @@ export const OnboardingVaultModal: React.FC = () => {
                   onClick={() => handleUnlockAttempt(unlockPin)}
                   className="tap w-full h-[52px] cru-btn-primary text-[15px] disabled:opacity-45"
                 >
-                  {busy ? 'Decrypting vault...' : 'Unlock'}
+                  {busy ? L('Decrypting vault...') : L('Unlock')}
                 </button>
               </div>
             )}
@@ -475,7 +475,7 @@ export const OnboardingVaultModal: React.FC = () => {
                 setUnlockPin((prev) => (prev.length < 12 ? prev + d : prev));
               }}
               onBackspace={() => setUnlockPin((prev) => prev.slice(0, -1))}
-              ctaLabel={busy ? 'Decrypting vault...' : 'Unlock'}
+              ctaLabel={busy ? L('Decrypting vault...') : L('Unlock')}
               ctaDisabled={busy || isLockedOut || unlockPin.length < 4}
               onCta={() => handleUnlockAttempt(unlockPin)}
             />
@@ -503,10 +503,10 @@ export const OnboardingVaultModal: React.FC = () => {
   };
 
   const headerTitle: Record<typeof mode, string> = {
-    menu: 'Your wallet',
-    create: 'Recovery phrase',
-    verify: 'Verify',
-    pin: 'Vault security',
+    menu: L('Your wallet'),
+    create: L('Recovery phrase'),
+    verify: L('Verify'),
+    pin: L('Vault security'),
     import: 'Import phrase',
     keyfile: 'Import keyfile',
   };
@@ -553,20 +553,20 @@ export const OnboardingVaultModal: React.FC = () => {
             <div className="space-y-2.5">
               {[
                 {
-                  title: 'Create 12 Words',
-                  sub: 'Recommended · standard strength',
+                  title: L('Create 12 words'),
+                  sub: L('Recommended · standard strength'),
                   icon: Plus,
                   onClick: () => startCreate(12),
                 },
                 {
-                  title: 'Create 24 Words',
-                  sub: 'Maximum strength · 256-bit entropy',
+                  title: L('Create 24 words'),
+                  sub: L('Maximum strength · 256-bit entropy'),
                   icon: ShieldCheck,
                   onClick: () => startCreate(24),
                 },
                 {
-                  title: 'Import Phrase',
-                  sub: 'Use an existing 12 or 24 word phrase',
+                  title: L('Import phrase'),
+                  sub: L('Use an existing 12 or 24 word phrase'),
                   icon: KeyRound,
                   onClick: () => {
                     setError('');
@@ -574,8 +574,8 @@ export const OnboardingVaultModal: React.FC = () => {
                   },
                 },
                 {
-                  title: 'Import .cruoto Keyfile',
-                  sub: 'Encrypted AES-256 backup file',
+                  title: L('Import .cruoto backup file'),
+                  sub: L('Encrypted AES-256 backup file'),
                   icon: FileText,
                   onClick: () => {
                     setError('');
@@ -694,14 +694,14 @@ export const OnboardingVaultModal: React.FC = () => {
                   {L('Confirm 3 random words')}
                 </h2>
                 <p className="text-[15px] mt-1" style={{ color: 'var(--tx2)' }}>
-                  Step 2 of 3
+                  {L('Step 2 of 3')}
                 </p>
               </div>
 
               <div className="space-y-3">
                 {verifyIndices.map((idx) => (
                   <div key={idx} className="cru-card p-4 space-y-3">
-                    <div className="text-[15px] font-semibold">Word #{idx + 1}</div>
+                    <div className="text-[15px] font-semibold">{L('Word #{n}', { n: idx + 1 })}</div>
                     <div className="flex flex-wrap gap-2">
                       {(verifyChoices[idx] ?? []).map((choice) => {
                         const selected = verifyInputs[idx] === choice;
@@ -868,15 +868,15 @@ export const OnboardingVaultModal: React.FC = () => {
               <div className="text-center">
                 <h2 className="text-[24px] font-bold tracking-[-0.02em]">
                   {enteringDecoy
-                    ? 'Choose a Decoy secret'
+                    ? L('Choose a decoy secret')
                     : secretMode === 'password'
-                    ? 'Set a vault password'
-                    : 'Choose your Primary PIN'}
+                    ? L('Set a vault password')
+                    : L('Choose your primary PIN')}
                 </h2>
                 <p className="text-[13px] mt-1" style={{ color: 'var(--tx2)' }}>
                   {secretMode === 'password'
-                    ? 'Step 3 of 3 · Recommended · 8+ characters'
-                    : 'Step 3 of 3 · 6–12 digits (8+ recommended)'}
+                    ? L('Step 3 of 3 · recommended · 8+ characters')
+                    : L('Step 3 of 3 · 6–12 digits (8+ recommended)')}
                 </p>
               </div>
 
@@ -1053,7 +1053,7 @@ export const OnboardingVaultModal: React.FC = () => {
                   }}
                   className="tap w-full h-[54px] cru-btn-primary text-[16px] disabled:opacity-40"
                 >
-                  {busy ? 'Encrypting AES-256 Vault...' : 'Encrypt & Continue'}
+                  {busy ? L('Encrypting the vault...') : L('Encrypt and continue')}
                 </button>
               </div>
             ) : (

@@ -474,4 +474,7 @@ export const es: PartialDict = {
   "txs.openExplorer": "Abrir en el explorador",
   "txs.toastConfirmed": "Confirmada: {amount} {symbol}",
   "txs.toastFailed": "Fallida: {amount} {symbol}",
+  "send.feeLive": "Estimada por la red para esta transferencia exacta, con un margen del 20%.",
+  "send.feeTypical": "Comisión habitual de esta red.",
+  "send.notEnoughFee": "No tienes suficiente {symbol} para la comisión de red. Añade primero un poco de {symbol}.",
 };

@@ -474,4 +474,7 @@ export const th: PartialDict = {
   "txs.openExplorer": "เปิดในเอ็กซ์พลอเรอร์",
   "txs.toastConfirmed": "ยืนยันแล้ว: {amount} {symbol}",
   "txs.toastFailed": "ไม่สำเร็จ: {amount} {symbol}",
+  "send.feeLive": "เครือข่ายประเมินสำหรับการโอนนี้โดยเฉพาะ เผื่อไว้ 20%",
+  "send.feeTypical": "ค่าธรรมเนียมปกติของเครือข่ายนี้",
+  "send.notEnoughFee": "{symbol} ไม่พอจ่ายค่าธรรมเนียมเครือข่าย เติม {symbol} เล็กน้อยก่อน",
 };

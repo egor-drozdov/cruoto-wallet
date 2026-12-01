@@ -19,8 +19,6 @@ export {
   EARN_PROTOCOLS,
   VERIFIED_ECOSYSTEM_DAPPS,
   formatTvl,
-  generateAnchoredOhlc,
-  type OhlcPoint,
 } from './rpc/prices';
 
 import { callEvmRpcWithFailover } from './rpc/evm';
@@ -62,6 +60,8 @@ export {
   coinIconUrl,
   getLatestSnapshot,
   getFxRate,
+  fetchPriceHistory,
+  type HistoryPoint,
   type MarketCoin,
   type MarketSnapshot,
   type PriceQuote,

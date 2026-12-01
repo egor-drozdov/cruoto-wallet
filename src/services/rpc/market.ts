@@ -139,7 +139,7 @@ async function fromCoinGecko(): Promise<MarketSnapshot> {
  * Each coin lists candidate pairs because tickers get renamed (Toncoin now trades as GRAMUSDT and the
  * old TONUSDT row is frozen). Rows that have not traded recently are ignored, never trusted.
  */
-const BINANCE_PAIRS: Record<string, string[]> = {
+export const BINANCE_PAIRS: Record<string, string[]> = {
   bitcoin: ['BTCUSDT'],
   ethereum: ['ETHUSDT'],
   'the-open-network': ['GRAMUSDT', 'TONUSDT'],
@@ -275,4 +275,56 @@ export async function refreshMarketSnapshot(): Promise<{ snapshot: MarketSnapsho
     }
   }
   return { snapshot: latest, live: false };
+}
+
+export interface HistoryPoint {
+  label: string;
+  open: number;
+  high: number;
+  low: number;
+  close: number;
+}
+
+const KLINE_PLAN: Record<string, { interval: string; limit: number }> = {
+  '24H': { interval: '1h', limit: 24 },
+  '1W': { interval: '4h', limit: 42 },
+  '1M': { interval: '1d', limit: 30 },
+  '3M': { interval: '1d', limit: 90 },
+  '6M': { interval: '3d', limit: 60 },
+  '1Y': { interval: '1w', limit: 52 },
+};
+
+/**
+ * Real price history (candles) from the Binance public market-data mirror.
+ * Returns null when the coin has no live pair there; the chart then says so instead of inventing data.
+ */
+export async function fetchPriceHistory(coingeckoId: string | undefined, timeframe: string): Promise<HistoryPoint[] | null> {
+  const pairs = coingeckoId ? BINANCE_PAIRS[coingeckoId] : undefined;
+  const plan = KLINE_PLAN[timeframe] ?? KLINE_PLAN['1M'];
+  if (!pairs) return null;
+  for (const pair of pairs) {
+    try {
+      const res = await fetchWithTimeout(
+        `https://data-api.binance.vision/api/v3/klines?symbol=${pair}&interval=${plan.interval}&limit=${plan.limit}`,
+        { method: 'GET' },
+        RPC_TIMEOUT_MS
+      );
+      if (!res.ok) continue;
+      const rows = (await res.json()) as [number, string, string, string, string][];
+      if (!Array.isArray(rows) || rows.length < 2) continue;
+      const lastClose = rows[rows.length - 1][0];
+      // A frozen pair (renamed ticker) has no recent candles: skip it.
+      if (Date.now() - lastClose > 14 * 24 * 60 * 60 * 1000) continue;
+      return rows.map((r) => ({
+        label: new Date(r[0]).toISOString(),
+        open: Number(r[1]),
+        high: Number(r[2]),
+        low: Number(r[3]),
+        close: Number(r[4]),
+      }));
+    } catch {
+      // try the next pair
+    }
+  }
+  return null;
 }

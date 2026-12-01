@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ChevronLeft,
   TrendingUp,
@@ -9,7 +9,7 @@ import {
   Share2,
 } from 'lucide-react';
 import { useWallet } from '../context/WalletContext';
-import { formatCurrency, generateAnchoredOhlc } from '../services/blockchainRpc';
+import { formatCurrency, fetchPriceHistory, type HistoryPoint } from '../services/blockchainRpc';
 import { downloadPnlShareCard } from '../services/soundAndExport';
 import { formatChangePct } from '../utils/format';
 import type { ChartStyle, ChartTimeframe } from '../types/wallet';
@@ -42,15 +42,41 @@ export const TokenDetailAndPaperModal: React.FC = () => {
   const [paperTp, setPaperTp] = useState('');
   const [paperSl, setPaperSl] = useState('');
 
-  const candles = useMemo(() => {
-    if (!selectedToken) return [];
-    return generateAnchoredOhlc(selectedToken.priceUsd, selectedToken.change24h, tf);
-  }, [selectedToken, tf]);
+  // Real candles from the exchange; null means "no history for this coin", never invented data.
+  const [history, setHistory] = useState<HistoryPoint[] | null>(null);
+  const [historyLoading, setHistoryLoading] = useState(false);
+  useEffect(() => {
+    if (!selectedToken) return;
+    let cancelled = false;
+    setHistoryLoading(true);
+    fetchPriceHistory(selectedToken.coingeckoId, tf).then((h) => {
+      if (cancelled) return;
+      setHistory(h);
+      setHistoryLoading(false);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [selectedToken?.coingeckoId, tf]);
+  const candles: HistoryPoint[] = useMemo(() => {
+    if (!history || !selectedToken) return [];
+    // Pin the last candle to the live price so the chart ends where the header starts.
+    const out = history.slice();
+    const last = out[out.length - 1];
+    out[out.length - 1] = {
+      ...last,
+      close: selectedToken.priceUsd || last.close,
+      high: Math.max(last.high, selectedToken.priceUsd || last.close),
+      low: Math.min(last.low, selectedToken.priceUsd || last.close),
+    };
+    return out;
+  }, [history, selectedToken]);
 
   if (activeModal !== 'token-detail' || !selectedToken) return null;
 
-  const minLow = Math.min(...candles.map((c) => c.low));
-  const maxHigh = Math.max(...candles.map((c) => c.high));
+  const hasHistory = candles.length > 1;
+  const minLow = hasHistory ? Math.min(...candles.map((c) => c.low)) : selectedToken.priceUsd;
+  const maxHigh = hasHistory ? Math.max(...candles.map((c) => c.high)) : selectedToken.priceUsd;
   const range = Math.max(maxHigh - minLow, selectedToken.priceUsd * 0.001);
   const firstOpen = candles[0]?.open ?? selectedToken.priceUsd;
   const periodChangePct = firstOpen > 0 ? ((selectedToken.priceUsd - firstOpen) / firstOpen) * 100 : 0;
@@ -113,19 +139,28 @@ export const TokenDetailAndPaperModal: React.FC = () => {
               {formatCurrency(selectedToken.priceUsd, currency)}
             </div>
             <div className="text-[13px] font-semibold mt-1 flex items-center justify-center gap-2 tabular-nums">
+              {hasHistory && (<>
               <span style={{ color: periodCh.tone === 'neutral' ? 'var(--tx2)' : 'var(--ac2)' }}>
                 {periodCh.tone === 'neutral'
                   ? formatCurrency(0, currency)
-                  : `${periodDeltaUsd >= 0 ? '+' : ''}${formatCurrency(periodDeltaUsd, currency)}`}
+                  : `${periodDeltaUsd >= 0 ? '+' : '−'}${formatCurrency(Math.abs(periodDeltaUsd), currency)}`}
               </span>
               <span style={{ color: periodCh.color }}>
                 {periodCh.text} ({tf})
               </span>
+              </>)}
             </div>
           </div>
 
           {/* Multi-Mode SVG Chart */}
           <div className="cru-card p-3 space-y-3">
+            {historyLoading && !hasHistory ? (
+              <div className="w-full h-36 rounded-[12px] sk" aria-label={L('Loading price history')} />
+            ) : !hasHistory ? (
+              <div className="w-full h-36 flex items-center justify-center text-center text-[13px] px-4" style={{ color: 'var(--tx2)' }}>
+                {L('Price history is not available for this coin.')}
+              </div>
+            ) : (
             <svg viewBox={`0 0 ${w} ${h}`} className="w-full h-36">
               {style === 'line' && (
                 <polyline
@@ -172,6 +207,7 @@ export const TokenDetailAndPaperModal: React.FC = () => {
                   );
                 })}
             </svg>
+            )}
 
             {/* Timeframes */}
             <div className="flex items-center justify-between gap-1">
@@ -247,19 +283,20 @@ export const TokenDetailAndPaperModal: React.FC = () => {
             </div>
           )}
 
-          {/* What-If Time Machine Calculator */}
+          {/* What-If calculator: only from real price history */}
+          {hasHistory && (
           <div className="cru-card p-4 space-y-2.5">
             <div className="flex items-center justify-between text-[13px] font-semibold">
               <span className="flex items-center gap-1.5">
-                <Clock className="w-4 h-4" style={{ color: 'var(--ac2)' }} /> What-If Time Machine ({tf})
+                <Clock className="w-4 h-4" style={{ color: 'var(--ac2)' }} /> {L('If you had bought earlier')} ({tf})
               </span>
               <span style={{ color: whatIfDelta >= 0 ? 'var(--ok)' : 'var(--bad)' }}>
-                {whatIfDelta >= 0 ? '+' : ''}
-                {formatCurrency(whatIfDelta, currency)}
+                {whatIfDelta >= 0 ? '+' : '−'}
+                {formatCurrency(Math.abs(whatIfDelta), currency)}
               </span>
             </div>
             <div className="flex items-center gap-2 text-[13px]">
-              <span style={{ color: 'var(--tx2)' }}>If you held $</span>
+              <span style={{ color: 'var(--tx2)' }}>{L('Amount then, $')}</span>
               <input
                 type="number"
                 value={whatIfUsd}
@@ -269,7 +306,9 @@ export const TokenDetailAndPaperModal: React.FC = () => {
               <span style={{ color: 'var(--tx2)' }}>→</span>
               <strong style={{ color: 'var(--tx)' }}>{formatCurrency(whatIfValueNow, currency)}</strong>
             </div>
+            <div className="text-[11px]" style={{ color: 'var(--tx2)' }}>{L('Based on real past prices. Past results do not predict the future.')}</div>
           </div>
+          )}
 
           {/* Paper Trading Simulator */}
           <div className="cru-card p-4 space-y-3">

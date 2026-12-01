@@ -498,4 +498,7 @@ export const ru: TranslationDict = {
   "txs.openExplorer": "Открыть в обозревателе",
   "txs.toastConfirmed": "Подтверждено: {amount} {symbol}",
   "txs.toastFailed": "Не выполнено: {amount} {symbol}",
+  "send.feeLive": "Рассчитано сетью для этого перевода, с запасом 20%.",
+  "send.feeTypical": "Обычная комиссия для этой сети.",
+  "send.notEnoughFee": "Не хватает {symbol} на комиссию сети. Сначала пополните немного {symbol}.",
 };
