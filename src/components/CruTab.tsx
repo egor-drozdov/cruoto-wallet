@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { Lock, Unlock, Info, FlaskConical, Copy } from 'lucide-react';
+import { Lock, Unlock, Info, FlaskConical, Copy, ShieldCheck } from 'lucide-react';
 import { useWallet } from '../context/WalletContext';
 import { BRAND_CONFIG } from '../config/brand';
 import { nextTier, progressToNext, tierFor } from '../services/tiers';
 import { TierBadge } from './TierBadge';
 import { TierLadder } from './TierLadder';
 import { CoinIcon } from './CoinIcon';
-import { t as tr } from '../i18n';
+import { t as tr, L } from '../i18n';
 
 function formatLeft(ms: number): string {
   const days = Math.ceil(ms / 86_400_000);
@@ -117,6 +117,16 @@ export const CruTab: React.FC = () => {
               style={{ width: `${Math.max(3, pct)}%`, background: 'linear-gradient(90deg, var(--ac), var(--ac2))' }}
             />
           </div>
+        </div>
+      </div>
+
+      {/* Requirement for claiming (not implemented yet) */}
+      <div className="cru-card p-4 flex items-start gap-3" style={{ border: '1.5px dashed var(--elev)' }}>
+        <ShieldCheck className="w-6 h-6 shrink-0" style={{ color: 'var(--ac2)' }} />
+        <div className="text-[12px] leading-[17px]" style={{ color: 'var(--tx2)' }}>
+          <div className="text-[13px] font-bold" style={{ color: 'var(--tx)' }}>{L('Confirm you are human')}</div>
+          {L('Confirm you are human in the Telegram bot. Needed to claim CRU. Coming soon.')}{' '}
+          {L('Staked CRU will multiply rewards earned from tasks. It pays no yield on its own.')}
         </div>
       </div>
 

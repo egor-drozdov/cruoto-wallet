@@ -116,9 +116,9 @@ export const TokenDetailAndPaperModal: React.FC = () => {
             onClick={() =>
               downloadPnlShareCard({
                 title: `${selectedToken.symbol} (${tf})`,
-                subtitle: `Live Price: $${selectedToken.priceUsd.toFixed(4)} · Cruoto Wallet`,
+                subtitle: `${L('Live Price')}: $${selectedToken.priceUsd.toFixed(4)} · Cruoto Wallet`,
                 pnlPct: `${periodChangePct >= 0 ? '+' : ''}${periodChangePct.toFixed(2)}%`,
-                valueText: `Holdings: ${privacyMode ? 'Hidden' : `${selectedToken.balance.toFixed(4)} ${selectedToken.symbol}`}`,
+                valueText: `${L('Holdings')}: ${privacyMode ? L('Hidden') : `${selectedToken.balance.toFixed(4)} ${selectedToken.symbol}`}`,
                 referralUrl: `${window.location.origin}/?ref=${activeAccount?.tonAddress ?? 'CRUOTO'}`,
                 isVipGold: feeTier.vip,
               })
@@ -254,13 +254,13 @@ export const TokenDetailAndPaperModal: React.FC = () => {
             >
               <div className="flex items-center gap-2 font-bold text-[14px]">
                 <ShieldCheck className="w-4 h-4" />
-                $CRU On-Chain Security &amp; Fair-Launch Proof
+                {L('$CRU On-Chain Security & Fair-Launch Proof')}
               </div>
               <div className="text-[12px] space-y-1 opacity-90">
-                <div>• Mint Authority: Permanently Revoked (0:000...000)</div>
-                <div>• Liquidity Pool (STON.fi): 80% LP Tokens Permanently Burned</div>
-                <div>• Owner / Admin Freeze Backdoors: None (Immutable TEP-74)</div>
-                <div>• Utility Only: Interface Fee Discounts (0.50% → 0.25% → 0.00%)</div>
+                <div>• {L('Mint Authority: Permanently Revoked (0:000...000)')}</div>
+                <div>• {L('Liquidity Pool (STON.fi): 80% LP Tokens Permanently Burned')}</div>
+                <div>• {L('Owner / Admin Freeze Backdoors: None (Immutable TEP-74)')}</div>
+                <div>• {L('Utility Only: Interface Fee Discounts (0.50% → 0.25% → 0.00%)')}</div>
               </div>
               <div className="flex flex-wrap gap-1.5 pt-1">
                 {[

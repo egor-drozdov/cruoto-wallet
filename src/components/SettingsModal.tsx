@@ -26,6 +26,7 @@ import { BRAND_CONFIG } from '../config/brand';
 import { CURRENCY_RATES } from '../services/blockchainRpc';
 import { evaluateSecretStrength, exportCruotoKeyfile, PBKDF2_ITERATIONS } from '../services/cryptoCore';
 import { t as tr, L } from '../i18n';
+import { themeLabel, strengthLabel } from '../utils/labels';
 import { LanguagePicker } from './LanguagePicker';
 import { OPEN_INTRO_EVENT } from './IntroTour';
 import { OPEN_LEGAL_EVENT } from './LegalCenter';
@@ -187,7 +188,7 @@ export const SettingsModal: React.FC = () => {
                 {t.id === 'light' && <Sun className="w-3.5 h-3.5" />}
                 {t.id === 'dark' && <Moon className="w-3.5 h-3.5" />}
                 {t.vip && <Sparkles className="w-3.5 h-3.5" />}
-                {t.label}
+                {themeLabel(t.id)}
               </button>
             ))}
           </div>
@@ -414,12 +415,12 @@ export const SettingsModal: React.FC = () => {
                 onClick={handleUpdateSecret}
                 className="tap cru-btn-primary px-4 h-10 text-[13px] disabled:opacity-40"
               >
-                {updatingPin ? 'Saving...' : 'Update'}
+                {updatingPin ? L('Saving...') : L('Update')}
               </button>
             </div>
             {newSecret.length > 0 && (
               <div className="text-[11px]" style={{ color: 'var(--tx2)' }}>
-                {L('Strength:')} <strong>{newSecretStrength.label}</strong> · {newSecretStrength.hint}
+                {L('Strength:')} <strong>{strengthLabel(newSecretStrength.label)}</strong> · {newSecretStrength.hint}
               </div>
             )}
           </div>
@@ -593,9 +594,9 @@ export const SettingsModal: React.FC = () => {
             {L('Founder & Local Data')}
           </div>
           <div className="text-[12px]" style={{ color: 'var(--tx2)' }}>
-            Fee Recipient:{' '}
+            {L('Fee Recipient:')}{' '}
             <strong style={{ color: 'var(--tx)' }}>
-              {BRAND_CONFIG.IS_FEE_CONFIGURED ? 'Configured' : 'Not Set (0 bps safe default)'}
+              {BRAND_CONFIG.IS_FEE_CONFIGURED ? L('Configured') : L('Not Set (0 bps safe default)')}
             </strong>
           </div>
           <div className="grid grid-cols-2 gap-2">

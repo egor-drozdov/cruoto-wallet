@@ -19,7 +19,7 @@ export const DappScanner: React.FC = () => {
         </button>
       </div>
       <p className="text-[13px]" style={{ color: 'var(--tx2)' }}>
-        {L('Paste a TON Connect 2.0 / WalletConnect v2 URI or dApp domain to inspect before connecting:')}
+        {L('Paste a TON Connect link or a dApp domain to check it before connecting:')}
       </p>
       <input
         value={dappUrl}

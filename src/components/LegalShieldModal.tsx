@@ -17,11 +17,13 @@ import { useWallet } from '../context/WalletContext';
 import {
   createNewMnemonic,
   evaluateSecretStrength,
-  importCruotoKeyfile,
-  isValidMnemonicPhrase,
 } from '../services/cryptoCore';
 import { t as tr, L } from '../i18n';
+import { strengthLabel } from '../utils/labels';
 import { OPEN_LEGAL_EVENT } from './LegalCenter';
+import { ShieldGuide } from './ShieldGuide';
+import { pickVerifyChoices, pickVerifyIndices } from '../services/phraseVerify';
+import { openKeyfile, parseImportPhrase } from '../services/phraseImport';
 
 /** Reusable Signature Purple Keypad from Reference Design */
 const PurpleKeypad: React.FC<{
@@ -79,6 +81,23 @@ const PurpleKeypad: React.FC<{
     </div>
   );
 };
+
+/** Progress indicator for the create / import flow. */
+const StepBar: React.FC<{ step: number; total: number; label: string }> = ({ step, total, label }) => (
+  <div className="px-4 pb-1 shrink-0" role="progressbar" aria-valuemin={1} aria-valuemax={total} aria-valuenow={step} aria-label={label}>
+    <div className="flex gap-1.5">
+      {Array.from({ length: total }).map((_, i) => (
+        <div key={i} className="h-1.5 flex-1 rounded-full overflow-hidden" style={{ backgroundColor: 'var(--elev)' }}>
+          <div
+            className="h-full rounded-full transition-all duration-500"
+            style={{ width: i < step ? '100%' : '0%', backgroundColor: i === step - 1 ? 'var(--ac)' : 'var(--ac2)' }}
+          />
+        </div>
+      ))}
+    </div>
+    <div className="text-[11px] font-semibold mt-1" style={{ color: 'var(--tx2)' }}>{label}</div>
+  </div>
+);
 
 export const LegalShieldModal: React.FC = () => {
   const { showLegalGate, setShowLegalGate, completeLegalAndProceed } = useWallet();
@@ -187,6 +206,8 @@ export const LegalShieldModal: React.FC = () => {
                 );
               })}
             </div>
+
+            <ShieldGuide />
           </div>
 
           {!hasScrolledBottom && !allChecked && (
@@ -235,6 +256,7 @@ export const OnboardingVaultModal: React.FC = () => {
   const [mnemonic, setMnemonic] = useState('');
   const [savedConfirm, setSavedConfirm] = useState(false);
   const [importInput, setImportInput] = useState('');
+  const [flow, setFlow] = useState<'create' | 'import'>('create');
   const [verifyInputs, setVerifyInputs] = useState<Record<number, string>>({});
 
   // A1: Secret mode: default 'password' (8+ chars) or 'pin' (6-12 digits)
@@ -250,19 +272,15 @@ export const OnboardingVaultModal: React.FC = () => {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
 
-  const verifyIndices = useMemo(() => [2, 6, 10], []);
   const words = useMemo(() => mnemonic.split(' ').filter(Boolean), [mnemonic]);
+  // Three random distinct positions across the whole phrase, new for every phrase shown
+  const verifyIndices = useMemo(() => pickVerifyIndices(words.length), [words]);
 
   const verifyChoices = useMemo(() => {
     const map: Record<number, string[]> = {};
     if (words.length < 12) return map;
-    verifyIndices.forEach((idx, pos) => {
-      const correct = words[idx];
-      const d1 = words[(idx + 3 + pos) % words.length];
-      const d2 = words[(idx + 7 + pos) % words.length];
-      const arr = Array.from(new Set([correct, d1, d2]));
-      arr.sort((a, b) => a.localeCompare(b));
-      map[idx] = arr;
+    verifyIndices.forEach((idx) => {
+      map[idx] = pickVerifyChoices(words, idx);
     });
     return map;
   }, [words, verifyIndices]);
@@ -487,6 +505,7 @@ export const OnboardingVaultModal: React.FC = () => {
 
   const startCreate = (count: 12 | 24) => {
     setWordCount(count);
+    setFlow('create');
     setMnemonic(createNewMnemonic(count));
     setVerifyInputs({});
     setSavedConfirm(false);
@@ -507,8 +526,8 @@ export const OnboardingVaultModal: React.FC = () => {
     create: L('Recovery phrase'),
     verify: L('Verify'),
     pin: L('Vault security'),
-    import: 'Import phrase',
-    keyfile: 'Import keyfile',
+    import: L('Import phrase'),
+    keyfile: L('Import keyfile'),
   };
 
   const activeSecret = enteringDecoy ? decoyPin : primaryPin;
@@ -537,6 +556,22 @@ export const OnboardingVaultModal: React.FC = () => {
           <div className="text-[17px] font-semibold">{headerTitle[mode]}</div>
           <div className="w-11" />
         </div>
+
+        {(mode === 'create' || mode === 'verify' || mode === 'pin') && (
+          <StepBar
+            step={flow === 'import' ? 2 : mode === 'create' ? 1 : mode === 'verify' ? 2 : 3}
+            total={flow === 'import' ? 2 : 3}
+            label={
+              flow === 'import'
+                ? L('Step {n} of {total} · Secure it', { n: 2, total: 2 })
+                : mode === 'create'
+                ? L('Step {n} of {total} · Write it down', { n: 1, total: 3 })
+                : mode === 'verify'
+                ? L('Step {n} of {total} · Check it', { n: 2, total: 3 })
+                : L('Step {n} of {total} · Secure it', { n: 3, total: 3 })
+            }
+          />
+        )}
 
         {/* === MODE: MENU (s-Create-Wallet) === */}
         {mode === 'menu' && (
@@ -570,6 +605,7 @@ export const OnboardingVaultModal: React.FC = () => {
                   icon: KeyRound,
                   onClick: () => {
                     setError('');
+                    setFlow('import');
                     setMode('import');
                   },
                 },
@@ -579,6 +615,7 @@ export const OnboardingVaultModal: React.FC = () => {
                   icon: FileText,
                   onClick: () => {
                     setError('');
+                    setFlow('import');
                     setMode('keyfile');
                   },
                 },
@@ -610,14 +647,14 @@ export const OnboardingVaultModal: React.FC = () => {
         {/* === MODE: CREATE (s-Recovery-Phrase) === */}
         {mode === 'create' && (
           <>
-            <div className="flex-1 overflow-y-auto px-4 pt-2 pb-4 space-y-4">
-              <h2 className="text-[26px] leading-[32px] font-bold tracking-[-0.02em]">
+            <div className="flex-1 overflow-y-auto px-4 pt-1 pb-3 space-y-3">
+              <h2 className="text-[22px] leading-[28px] font-bold tracking-[-0.02em] anim-pop">
                 {tr('mn.write', { n: wordCount })}
               </h2>
 
               <div
                 role="alert"
-                className="p-4 rounded-[18px] space-y-2.5"
+                className="p-3.5 rounded-[18px] space-y-2 anim-pop"
                 style={{
                   backgroundColor: 'color-mix(in srgb, var(--bad) 14%, var(--surf))',
                   border: '2px solid var(--bad)',
@@ -634,17 +671,17 @@ export const OnboardingVaultModal: React.FC = () => {
                 </ul>
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
+              <div className="grid grid-cols-3 gap-1.5">
                 {words.map((w, i) => (
                   <div
                     key={i}
-                    className="flex items-center gap-2 px-3 py-3 rounded-[14px] text-[15px] font-semibold"
-                    style={{ backgroundColor: 'var(--surf)' }}
+                    className="chip-in flex items-center gap-1.5 px-2.5 py-2.5 rounded-[12px] text-[14px] font-semibold min-w-0"
+                    style={{ backgroundColor: 'var(--surf)', animationDelay: `${Math.min(i, 24) * 25}ms` }}
                   >
-                    <span className="text-[12px] font-medium w-5 tabular-nums" style={{ color: 'var(--tx2)' }}>
+                    <span className="text-[11px] font-medium w-4 shrink-0 tabular-nums" style={{ color: 'var(--tx2)' }}>
                       {i + 1}
                     </span>
-                    <span>{w}</span>
+                    <span className="truncate">{w}</span>
                   </div>
                 ))}
               </div>
@@ -693,15 +730,18 @@ export const OnboardingVaultModal: React.FC = () => {
                 <h2 className="text-[26px] leading-[32px] font-bold tracking-[-0.02em]">
                   {L('Confirm 3 random words')}
                 </h2>
-                <p className="text-[15px] mt-1" style={{ color: 'var(--tx2)' }}>
-                  {L('Step 2 of 3')}
+                <p className="text-[14px] mt-1" style={{ color: 'var(--tx2)' }}>
+                  {L('Pick the right word for each number from your written copy.')}
                 </p>
               </div>
 
               <div className="space-y-3">
-                {verifyIndices.map((idx) => (
-                  <div key={idx} className="cru-card p-4 space-y-3">
-                    <div className="text-[15px] font-semibold">{L('Word #{n}', { n: idx + 1 })}</div>
+                {verifyIndices.map((idx, n) => (
+                  <div key={idx} className="cru-card chip-in p-4 space-y-3" style={{ animationDelay: `${n * 80}ms` }}>
+                    <div className="flex items-center gap-2 text-[15px] font-semibold">
+                      <span className="w-7 h-7 rounded-[9px] inline-flex items-center justify-center text-[13px] tabular-nums" style={{ backgroundColor: 'var(--ac)', color: 'var(--acfg)' }}>{idx + 1}</span>
+                      {L('Word #{n}', { n: idx + 1 })}
+                    </div>
                     <div className="flex flex-wrap gap-2">
                       {(verifyChoices[idx] ?? []).map((choice) => {
                         const selected = verifyInputs[idx] === choice;
@@ -786,13 +826,13 @@ export const OnboardingVaultModal: React.FC = () => {
             </div>
             <div className="px-4 pt-2 pb-6 shrink-0">
               <button
-                onClick={() => {
-                  const cleaned = importInput.trim().toLowerCase().replace(/\s+/g, ' ');
-                  if (!isValidMnemonicPhrase(cleaned)) {
-                    setError(L('Invalid BIP-39 recovery phrase. Must be 12 or 24 valid English words.'));
+                onClick={async () => {
+                  const res = await parseImportPhrase(importInput);
+                  if (!res.ok) {
+                    setError(res.message);
                     return;
                   }
-                  setMnemonic(cleaned);
+                  setMnemonic(res.phrase);
                   setMode('pin');
                 }}
                 className="tap w-full h-[56px] cru-btn-primary text-[16px]"
@@ -845,17 +885,19 @@ export const OnboardingVaultModal: React.FC = () => {
             <div className="px-4 pt-2 pb-6 shrink-0">
               <button
                 onClick={async () => {
-                  const phrase = await importCruotoKeyfile(keyfileContent, keyfilePassword);
-                  if (!phrase) {
-                    setError(L('Failed to decrypt .cruoto keyfile. Check file and password.'));
+                  setBusy(true);
+                  const res = await openKeyfile(keyfileContent, keyfilePassword);
+                  setBusy(false);
+                  if (!res.ok) {
+                    setError(res.message);
                     return;
                   }
-                  setMnemonic(phrase);
+                  setMnemonic(res.phrase);
                   setMode('pin');
                 }}
                 className="tap w-full h-[56px] cru-btn-primary text-[16px]"
               >
-                {L('Decrypt & Set Security')}
+                {busy ? L('Decrypting vault...') : L('Decrypt & Set Security')}
               </button>
             </div>
           </>
@@ -875,8 +917,8 @@ export const OnboardingVaultModal: React.FC = () => {
                 </h2>
                 <p className="text-[13px] mt-1" style={{ color: 'var(--tx2)' }}>
                   {secretMode === 'password'
-                    ? L('Step 3 of 3 · recommended · 8+ characters')
-                    : L('Step 3 of 3 · 6–12 digits (8+ recommended)')}
+                    ? L('Recommended · 8+ characters')
+                    : L('6–12 digits (8+ recommended)')}
                 </p>
               </div>
 
@@ -987,10 +1029,10 @@ export const OnboardingVaultModal: React.FC = () => {
                   >
                     <ShieldCheck className="w-4 h-4" />
                     {enteringDecoy
-                      ? `Back to Primary PIN (${primaryPin.length} digits)`
+                      ? L('Back to Primary PIN ({n} digits)', { n: primaryPin.length })
                       : decoyPin.length >= 6
-                      ? `Decoy PIN set (${decoyPin.length} digits)`
-                      : 'Add Decoy PIN (optional)'}
+                      ? L('Decoy PIN set ({n} digits)', { n: decoyPin.length })
+                      : L('Add Decoy PIN (optional)')}
                   </button>
                 </div>
               )}
@@ -1001,7 +1043,7 @@ export const OnboardingVaultModal: React.FC = () => {
                   <div className="flex items-center justify-between text-[12px]">
                     <span style={{ color: 'var(--tx2)' }}>{L('Strength')}</span>
                     <span className="font-bold" style={{ color: strengthColor }}>
-                      {strength.label}
+                      {strengthLabel(strength.label)}
                     </span>
                   </div>
                   <div className="grid grid-cols-4 gap-1.5">
@@ -1070,7 +1112,7 @@ export const OnboardingVaultModal: React.FC = () => {
                   if (enteringDecoy) setDecoyPin((p) => p.slice(0, -1));
                   else setPrimaryPin((p) => p.slice(0, -1));
                 }}
-                ctaLabel={busy ? 'Encrypting AES-256 Vault...' : 'Continue'}
+                ctaLabel={busy ? L('Encrypting AES-256 Vault...') : L('Continue')}
                 ctaDisabled={!canSubmitSecret}
                 onCta={async () => {
                   if (decoyPin && decoyPin.length < 6) {

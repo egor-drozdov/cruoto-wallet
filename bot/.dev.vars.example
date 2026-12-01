@@ -1,0 +1,8 @@
+# Copy to bot/.dev.vars for `wrangler dev` (git-ignored). Test values only.
+BOT_TOKEN=123456:TEST_TOKEN_FROM_BOTFATHER
+WEBHOOK_SECRET=change_me_16_chars_min_abc
+PHONE_SALT=change_me_random_32_chars_minimum_xyz
+MINI_APP_URL=http://localhost:5173/
+ADMIN_IDS=
+REQUIRED_CHANNELS=
+DISTRIBUTION_STARTED=false

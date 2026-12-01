@@ -102,9 +102,9 @@ export const es: PartialDict = {
   'onb.s1.title': 'Tus claves, tu dinero',
   'onb.s1.body':
     'Cruoto es una cartera de autocustodia. Tu frase de recuperación se crea en este dispositivo y se queda aquí. Nunca la vemos y no podemos acceder a tus fondos.',
-  'onb.s2.title': 'Sin servidores ni cuentas',
+  'onb.s2.title': 'Las claves nunca tocan un servidor',
   'onb.s2.body':
-    'No hay registro, correo ni base de datos. La app funciona en tu navegador o en Telegram y habla directamente con blockchains públicas.',
+    'Sin registro ni correo. Tu frase secreta vive solo en tu teléfono, cifrada. La app habla directamente con las blockchains públicas.',
   'onb.s3.title': 'Una frase, muchas redes',
   'onb.s3.body':
     'Una frase de 12 o 24 palabras te da direcciones en TON, Ethereum, Base y Arbitrum. TON y EVM son dos familias distintas de blockchains y Cruoto gestiona ambas.',
@@ -135,9 +135,9 @@ export const es: PartialDict = {
   'arch.keys.title': 'Las claves se quedan en tu dispositivo',
   'arch.keys.body':
     'Tu frase de recuperación se cifra con AES-256-GCM (clave derivada con PBKDF2) y se guarda en este navegador. Nunca se sube a ningún sitio.',
-  'arch.data.title': 'Sin servidores de Cruoto',
+  'arch.data.title': 'Las claves nunca llegan a nuestros servidores',
   'arch.data.body':
-    'Cruoto no tiene base de datos, analítica ni registros. La app son archivos estáticos servidos por GitHub Pages.',
+    'Tus claves y tu frase nunca salen de este dispositivo. La app son archivos estáticos en GitHub Pages. El programa de recompensas (bot de Telegram, tras el lanzamiento) guarda solo tu ID de Telegram, dirección TON, puntos y un hash de tu teléfono.',
   'arch.third.title': 'Servicios públicos con los que se conecta tu dispositivo',
   'arch.third.body':
     'Tu navegador llama directamente a APIs públicas: nodos TON y EVM, precios de CoinGecko, cotizaciones de STON.fi y comprobaciones de GoPlus. Esos proveedores pueden ver tu IP y las direcciones públicas que consultas.',
@@ -172,7 +172,7 @@ export const es: PartialDict = {
   'guide.step': 'Paso {n} de {m}',
   'guide.wallet.1.t': 'Tu saldo',
   'guide.wallet.1.b':
-    'La tarjeta superior muestra el valor total de todo lo que tienes en todas las redes. Los precios vienen de CoinGecko y pueden tardar un minuto.',
+    'La tarjeta superior muestra el valor total de todo lo que tienes en todas las redes. Los precios vienen de Binance, con DefiLlama y CoinGecko de respaldo, y pueden tardar un minuto.',
   'guide.wallet.2.t': 'Enviar y recibir',
   'guide.wallet.2.b':
     'Recibir muestra tu dirección y un código QR. Antes de enviar elige la red correcta: una dirección TON solo funciona en TON y una dirección 0x funciona en Ethereum, Base y Arbitrum. Una red equivocada puede hacerte perder fondos.',
@@ -417,7 +417,7 @@ export const es: PartialDict = {
   'shield.sub': 'Cuatro confirmaciones rápidas. Obligatorias para todos.',
   'shield.readFull': 'Leer las condiciones completas, la privacidad y los riesgos',
   'shield.s1.t': 'Cruoto nunca guarda mis claves. Solo yo puedo recuperar esta cartera.',
-  'shield.s1.d': 'Una interfaz de código abierto del lado del cliente (licencia MIT, «tal cual»). Sin custodio ni base de datos de usuarios.',
+  'shield.s1.d': 'Una interfaz de código abierto del lado del cliente (licencia MIT, «tal cual»). Sin custodio: tus claves y tu frase nunca llegan a ningún servidor.',
   'shield.s2.t': 'Si pierdo mi frase de recuperación, nadie puede restaurar mis fondos.',
   'shield.s2.d': 'Tus 12 o 24 palabras y tu copia cifrada .cruoto se quedan solo en tu dispositivo.',
   'shield.s3.t': '$CRU es un token de utilidad para descuentos en comisiones. No es una inversión y la rentabilidad no está garantizada.',

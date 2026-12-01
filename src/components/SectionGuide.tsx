@@ -1,9 +1,10 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { X, CircleHelp, Wallet, ArrowLeftRight, TrendingUp, Gift, Gem } from 'lucide-react';
+import { X, Wallet, ArrowLeftRight, TrendingUp, Gift, Gem } from 'lucide-react';
 import { t } from '../i18n';
 import type { TranslationKey } from '../i18n/en';
 import type { ActiveTab } from '../types/wallet';
 
+export const OPEN_GUIDE_EVENT = 'cruoto-open-guide';
 const GUIDES_STORAGE_KEY = 'cruoto_guides_v1';
 const STEPS_PER_GUIDE = 3;
 
@@ -84,6 +85,15 @@ export const SectionGuide: React.FC<SectionGuideProps> = ({ tab, paused }) => {
     return () => window.removeEventListener('keydown', onKey);
   }, [open, close]);
 
+  useEffect(() => {
+    const onOpen = () => {
+      setStep(0);
+      setOpen(true);
+    };
+    window.addEventListener(OPEN_GUIDE_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_GUIDE_EVENT, onOpen);
+  }, []);
+
   if (!isGuideTab(tab)) return null;
   const Icon = TAB_ICONS[tab];
   const lastStep = step === STEPS_PER_GUIDE - 1;
@@ -92,20 +102,6 @@ export const SectionGuide: React.FC<SectionGuideProps> = ({ tab, paused }) => {
 
   return (
     <>
-      <div className="flex justify-end pt-1 pb-1">
-        <button
-          onClick={() => {
-            setStep(0);
-            setOpen(true);
-          }}
-          className="tap inline-flex items-center gap-1.5 px-3 h-8 rounded-full text-[12px] font-semibold"
-          style={{ backgroundColor: 'var(--surf)', color: 'var(--tx2)' }}
-        >
-          <CircleHelp className="w-4 h-4" />
-          {t('common.guide')}
-        </button>
-      </div>
-
       {open && (
         <div
           className="fixed inset-0 z-[85] flex items-center justify-center p-4 anim-fade"

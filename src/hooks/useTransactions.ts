@@ -107,7 +107,7 @@ export function useTransactions(params: {
 
   const executeTonSwap = useCallback(
     async (req: { from: TokenAsset; to: TokenAsset; amount: number }) => {
-      if (!sessionMnemonic || !activeAccount) throw new Error('Unlock your wallet first');
+      if (!sessionMnemonic || !activeAccount) throw new Error(L('Unlock your wallet first'));
       const referral =
         BRAND_CONFIG.FEE_RECIPIENT_TON && swapFeePct > 0
           ? { address: BRAND_CONFIG.FEE_RECIPIENT_TON, bps: Math.round(swapFeePct * 100) }

@@ -120,7 +120,7 @@ export const PortfolioAnalytics: React.FC = () => {
       <button
         onClick={() =>
           downloadPnlShareCard({
-            title: `Portfolio · ${analyticsTf}`,
+            title: `${L('Portfolio')} · ${analyticsTf}`,
             subtitle: `${feeTier.label} Tier · Saved $${feeSavingsUsd.toFixed(2)} with $CRU`,
             pnlPct: '+4.8%',
             valueText: `Total: ${formatCurrency(totalPortfolioUsd, currency, privacyMode)}`,

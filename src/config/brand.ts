@@ -63,6 +63,8 @@ export const BRAND_CONFIG = {
 
   GITHUB_REPO_URL: env.VITE_GITHUB_REPO_URL || 'https://github.com/egor-drozdov/cruoto-wallet',
   TELEGRAM_BOT_USERNAME: env.VITE_TELEGRAM_BOT_USERNAME || 'CruotoWalletBot',
+  // When true the app only runs inside Telegram; a browser sees an "Open in Telegram" page instead.
+  TELEGRAM_ONLY: env.VITE_TELEGRAM_ONLY === 'true',
 
   // Fee Tiers (Software Interface Routing Fees collected directly on-chain via DEX referrer parameter).
   // Thresholds are sized for a 100,000,000 supply with a very small launch liquidity pool:

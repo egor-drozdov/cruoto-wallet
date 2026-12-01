@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Wallet, ArrowLeftRight, TrendingUp, Gift, Gem, ExternalLink } from 'lucide-react';
+import { Wallet, ArrowLeftRight, TrendingUp, Gift, Gem, ExternalLink, Plus } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useWallet } from './context/WalletContext';
 import { BRAND_CONFIG } from './config/brand';
-import { t } from './i18n';
+import { t, L } from './i18n';
 import { Header } from './components/Header';
 import { WalletTab } from './components/WalletTab';
 import { SwapTab } from './components/SwapTab';
@@ -17,7 +17,11 @@ import { TokenDetailAndPaperModal } from './components/ChartsAndPaperTrading';
 import { SettingsModal } from './components/SettingsModal';
 import { IntroTour, hasSeenIntro, OPEN_INTRO_EVENT } from './components/IntroTour';
 import { SectionGuide, markGuideSeen } from './components/SectionGuide';
+import { WeakPinModal } from './components/home/WeakPinModal';
 import { SuperAppModals } from './components/modals';
+import { TelegramGate, isInsideTelegram } from './components/wallet/TelegramGate';
+import { InviteWelcome } from './components/wallet/InviteWelcome';
+import { takeInvite } from './components/wallet/inviteParam';
 import type { ActiveTab } from './types/wallet';
 
 // C13: TrendingUp for Earn, Gift for Bonuses, permanent 11px labels
@@ -30,8 +34,9 @@ const NAV_ITEMS: { id: ActiveTab; labelKey: 'nav.wallet' | 'nav.swap' | 'nav.ear
 ];
 
 export const App: React.FC = () => {
-  const { activeTab, setActiveTab, toast, toastCenter, locale } = useWallet();
+  const { activeTab, setActiveTab, toast, toastCenter, locale, hasVault, openModal } = useWallet();
   const [introOpen, setIntroOpen] = useState<boolean>(() => !hasSeenIntro());
+  const [invite, setInvite] = useState<{ code: string; name: string } | null>(() => takeInvite());
   const [swWaiting, setSwWaiting] = useState<ServiceWorker | null>(null);
 
   useEffect(() => {
@@ -50,6 +55,8 @@ export const App: React.FC = () => {
   }, []);
 
   const tgBotUrl = `https://t.me/${BRAND_CONFIG.TELEGRAM_BOT_USERNAME}`;
+
+  if (BRAND_CONFIG.TELEGRAM_ONLY && !isInsideTelegram()) return <TelegramGate />;
 
   return (
     <div
@@ -73,7 +80,7 @@ export const App: React.FC = () => {
         {/* C14: Safe-area aware bottom padding so last element is always fully visible above nav */}
         <main
           className="flex-1 w-full px-4 pt-2"
-          style={{ paddingBottom: 'calc(72px + env(safe-area-inset-bottom, 0px) + 24px)' }}
+          style={{ paddingBottom: `calc(${hasVault ? 72 : 136}px + env(safe-area-inset-bottom, 0px) + 24px)` }}
         >
           <SectionGuide tab={activeTab} paused={introOpen} />
           {activeTab === 'wallet' && <WalletTab />}
@@ -92,6 +99,17 @@ export const App: React.FC = () => {
             paddingBottom: 'env(safe-area-inset-bottom, 0px)',
           }}
         >
+          {!hasVault && (
+            <div className="max-w-[430px] mx-auto px-4 pt-2.5">
+              <button
+                onClick={() => openModal('onboarding', true)}
+                className="tap w-full h-12 rounded-[16px] text-[15px] font-bold flex items-center justify-center gap-2 shadow-md"
+                style={{ backgroundColor: 'var(--ac)', color: 'var(--acfg)' }}
+              >
+                <Plus className="w-5 h-5 stroke-[2.5]" /> {L('Create wallet')}
+              </button>
+            </div>
+          )}
           <div className="max-w-[430px] mx-auto h-[72px] px-3 grid grid-cols-5 items-center">
             {NAV_ITEMS.map((item) => {
               const active = activeTab === item.id;
@@ -155,9 +173,21 @@ export const App: React.FC = () => {
         />
       )}
 
+      {invite && !introOpen && !hasVault && (
+        <InviteWelcome
+          name={invite.name}
+          onClose={() => setInvite(null)}
+          onCreate={() => {
+            setInvite(null);
+            openModal('onboarding', true);
+          }}
+        />
+      )}
+
       {/* Modals & Legal Shield */}
       <LegalShieldModal />
       <OnboardingVaultModal />
+      <WeakPinModal />
       <TokenDetailAndPaperModal />
       <SettingsModal />
       <LegalCenter />

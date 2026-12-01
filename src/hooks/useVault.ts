@@ -161,7 +161,7 @@ export function useVault(params: {
 
   const unlockWithPin = useCallback(
     async (pin: string): Promise<{ ok: boolean; error?: string; lockoutUntil?: number }> => {
-      if (!vaultBlob) return { ok: false, error: 'No local vault found.' };
+      if (!vaultBlob) return { ok: false, error: L('No local vault found.') };
       const guard = loadPinGuard();
       const now = Date.now();
       if (now < guard.lockoutUntil) {

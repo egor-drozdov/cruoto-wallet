@@ -27,10 +27,10 @@ export const FragmentHub: React.FC = () => {
       <div className="grid grid-cols-2 gap-2.5">
         {(
           [
-            ['stars', 'Stars', 'Buy in Telegram', Star, 'var(--t1)', 'var(--ok)'],
-            ['premium', 'Premium', '3, 6 or 12 months', Sparkles, 'var(--t3)', 'var(--ac2)'],
-            ['username', '@Username', 'Collectible handles', AtSign, 'var(--t2)', '#0098ea'],
-            ['number', '+888 Numbers', 'Anonymous numbers', Phone, 'var(--t2)', '#1aa37a'],
+            ['stars', L('Stars'), L('Buy in Telegram'), Star, 'var(--t1)', 'var(--ok)'],
+            ['premium', L('Premium'), L('3, 6 or 12 months'), Sparkles, 'var(--t3)', 'var(--ac2)'],
+            ['username', L('@Username'), L('Collectible handles'), AtSign, 'var(--t2)', '#0098ea'],
+            ['number', L('+888 Numbers'), L('Anonymous numbers'), Phone, 'var(--t2)', '#1aa37a'],
           ] as const
         ).map(([k, title, sub, Icon, bg, fg]) => (
           <button
@@ -67,7 +67,7 @@ export const FragmentHub: React.FC = () => {
           type="number"
           value={fragQty}
           onChange={(e) => setFragQty(e.target.value)}
-          placeholder={fragCategory === 'stars' ? 'Stars Qty' : 'Months / TON'}
+          placeholder={fragCategory === 'stars' ? L('Stars Qty') : L('Months / TON')}
           className="cru-input px-3.5 h-12 text-[14px] tabular-nums"
         />
         <select

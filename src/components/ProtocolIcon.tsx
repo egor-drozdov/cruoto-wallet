@@ -1,21 +1,19 @@
 import React, { useState } from 'react';
 
-/** Bundled logo files in public/protocols (protocol id -> file name without extension). */
+/** Bundled logo files in public/protocols (protocol id -> file name without extension). TON protocols only. */
 const ICON_FILE: Record<string, string> = {
   tonstakers: 'tonstakers',
   bemo: 'bemo',
   hipo: 'hipo',
-  'sky-maker': 'sky',
-  'aave-v3': 'aave',
-  'compound-v3': 'compound-finance',
-  pendle: 'pendle',
-  'lido-rocketpool': 'rocket-pool',
 };
 
 const BRAND_COLOR: Record<string, string> = {
-  'stonfi-dedust-lp': '#0098EA',
-  ethena: '#8A8A8A',
-  'morpho-blue': '#2470FF',
+  kton: '#0098EA',
+  evaa: '#1F6FEB',
+  stonfi: '#0098EA',
+  dedust: '#E8590C',
+  affluent: '#7C3AED',
+  storm: '#0F172A',
 };
 
 interface ProtocolIconProps {

@@ -109,9 +109,9 @@ export const en = {
   'onb.s1.title': 'Your keys, your money',
   'onb.s1.body':
     'Cruoto is a self-custodial wallet. Your secret recovery phrase is created on this device and stays here. We never see it and cannot access your funds.',
-  'onb.s2.title': 'No servers, no accounts',
+  'onb.s2.title': 'Keys never touch a server',
   'onb.s2.body':
-    'There is no sign-up, email or database. The app runs in your browser or Telegram and talks straight to public blockchains.',
+    'No sign-up and no email. Your secret phrase lives only on your phone, encrypted. The app talks straight to public blockchains.',
   'onb.s3.title': 'One phrase, many networks',
   'onb.s3.body':
     'One 12 or 24-word phrase gives you addresses on TON, Ethereum, Base and Arbitrum. TON and EVM are two different families of blockchains, and Cruoto manages both for you.',
@@ -146,9 +146,9 @@ export const en = {
   'arch.keys.title': 'Keys stay on your device',
   'arch.keys.body':
     'Your recovery phrase is encrypted with AES-256-GCM (key derived with PBKDF2) and saved in this browser. It is never uploaded anywhere.',
-  'arch.data.title': 'No Cruoto servers',
+  'arch.data.title': 'Keys never reach our servers',
   'arch.data.body':
-    'Cruoto runs no database, analytics or logging. The app is a set of static files served by GitHub Pages.',
+    'Your keys and phrase never leave this device. The app itself is static files on GitHub Pages. The optional rewards program (Telegram bot, after launch) stores only your Telegram ID, TON address, points and a hash of your phone number.',
   'arch.third.title': 'Public services your device contacts',
   'arch.third.body':
     'Your browser calls public APIs directly: TON and EVM nodes, CoinGecko prices, STON.fi quotes and GoPlus security checks. Those providers can see your IP address and the public addresses you query.',
@@ -186,7 +186,7 @@ export const en = {
   'guide.step': 'Step {n} of {m}',
   'guide.wallet.1.t': 'Your balance',
   'guide.wallet.1.b':
-    'The top card shows the total value of everything you hold across all networks. Prices come from CoinGecko and can be delayed by a minute.',
+    'The top card shows the total value of everything you hold across all networks. Prices come from Binance, with DefiLlama and CoinGecko as backups, and can be delayed by a minute.',
   'guide.wallet.2.t': 'Send and receive',
   'guide.wallet.2.b':
     'Receive shows your address and a QR code. Before you send, pick the right network: a TON address works only on TON, a 0x address works on Ethereum, Base and Arbitrum. A wrong network can lose funds.',
@@ -440,7 +440,7 @@ export const en = {
   'shield.sub': 'Four quick confirmations. Required for everyone.',
   'shield.readFull': 'Read the full terms, privacy and risks',
   'shield.s1.t': 'Cruoto never holds my keys. Only I can recover this wallet.',
-  'shield.s1.d': 'A pure open-source client-side interface (MIT License, "as is"). No custodian, no user database.',
+  'shield.s1.d': 'A pure open-source client-side interface (MIT License, "as is"). No custodian: your keys and phrase never reach any server.',
   'shield.s2.t': 'If I lose my recovery phrase, nobody can restore my funds.',
   'shield.s2.d': 'Your 12 or 24 words and your encrypted .cruoto backup stay on your device only.',
   'shield.s3.t': '$CRU is a utility token for fee discounts. It is not an investment and returns are not guaranteed.',

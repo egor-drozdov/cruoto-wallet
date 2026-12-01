@@ -7,7 +7,7 @@ export const SplitBill: React.FC = () => {
   const { closeModal, activeAccount, claimQuest, showToast } = useWallet();
   const [splitTotal, setSplitTotal] = useState('84');
   const [splitPeople, setSplitPeople] = useState('3');
-  const [splitTitle, setSplitTitle] = useState('Dinner split');
+  const [splitTitle, setSplitTitle] = useState(L('Dinner split'));
   const [splitLink, setSplitLink] = useState('');
 
   const perPerson = (Number(splitTotal) || 0) / Math.max(1, Number(splitPeople) || 1);

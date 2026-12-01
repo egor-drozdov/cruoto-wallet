@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import {
   AlignLeft,
   TrendingUp,
@@ -16,12 +16,18 @@ import {
   Sun,
   Moon,
   Sparkles,
+  EyeOff as HideIcon,
+  Undo2,
+  Info,
 } from 'lucide-react';
 import { useWallet } from '../context/WalletContext';
 import { t, L } from '../i18n';
+import { themeLabel } from '../utils/labels';
 import { LanguagePicker } from './LanguagePicker';
 import { CURRENCY_RATES } from '../services/blockchainRpc';
 import { formatHighlightedAddress } from '../services/cryptoCore';
+import { HelpMenu } from './home/HelpMenu';
+import { useHiddenAccounts } from '../hooks/useHiddenAccounts';
 import type { DisplayCurrency, ThemeMode } from '../types/wallet';
 
 const CURRENCIES: DisplayCurrency[] = ['USD', 'EUR', 'KZT', 'TRY', 'GBP'];
@@ -37,6 +43,7 @@ export const Header: React.FC = () => {
   const {
     hasVault,
     isUnlocked,
+    isDecoySession,
     accounts,
     activeAccount,
     activeAccountIndex,
@@ -59,6 +66,12 @@ export const Header: React.FC = () => {
 
   const [showDrawer, setShowDrawer] = useState(false);
   const [newAccName, setNewAccName] = useState('');
+  const [confirmHide, setConfirmHide] = useState<number | null>(null);
+  const [showHidden, setShowHidden] = useState(false);
+  const allIdx = useMemo(() => accounts.map((a) => a.index), [accounts]);
+  const hiddenAcc = useHiddenAccounts(allIdx, !isDecoySession);
+  const visibleAccounts = accounts.filter((a) => !hiddenAcc.hidden.includes(a.index));
+  const hiddenAccounts = accounts.filter((a) => hiddenAcc.hidden.includes(a.index));
 
   const currentLabel = activeWatchOnly
     ? activeWatchOnly.label
@@ -116,6 +129,7 @@ export const Header: React.FC = () => {
                 >
                   {t('header.exploreMode')}
                 </span>
+                <HelpMenu />
                 <button
                   onClick={() => openModal('settings')}
                   aria-label={L('Settings')}
@@ -125,7 +139,8 @@ export const Header: React.FC = () => {
                 </button>
               </div>
             ) : (
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
+                <HelpMenu />
                 <button
                   onClick={() => openModal('analytics')}
                   aria-label={L('Analytics')}
@@ -222,7 +237,7 @@ export const Header: React.FC = () => {
                 ) : (
                   <Eye className="w-5 h-5" style={{ color: 'var(--tx)' }} />
                 )}
-                <span>{privacyMode ? 'Hidden' : 'Balances'}</span>
+                <span>{privacyMode ? L('Hidden') : L('Balances')}</span>
               </button>
 
               <button
@@ -275,7 +290,7 @@ export const Header: React.FC = () => {
                       {t.id === 'light' && <Sun className="w-3.5 h-3.5" />}
                       {t.id === 'dark' && <Moon className="w-3.5 h-3.5" />}
                       {t.vip && <Sparkles className="w-3.5 h-3.5" />}
-                      <span>{t.label}</span>
+                      <span>{themeLabel(t.id)}</span>
                     </button>
                   );
                 })}
@@ -299,38 +314,48 @@ export const Header: React.FC = () => {
                 </button>
               ) : (
                 <div className="space-y-2">
-                  {accounts.map((acc) => {
+                  {visibleAccounts.map((acc) => {
                     const isSel = !activeWatchOnly && acc.index === activeAccountIndex;
                     const fmt = formatHighlightedAddress(acc.tonAddress);
                     return (
-                      <button
+                      <div
                         key={acc.index}
-                        onClick={() => {
-                          switchAccount(acc.index);
-                          setShowDrawer(false);
-                        }}
-                        className="tap w-full cru-card px-3.5 py-3 flex items-center justify-between text-left"
-                        style={
-                          isSel
-                            ? { boxShadow: 'inset 0 0 0 1.5px var(--ac2)' }
-                            : undefined
-                        }
+                        className="cru-card flex items-center"
+                        style={isSel ? { boxShadow: 'inset 0 0 0 1.5px var(--ac2)' } : undefined}
                       >
-                        <div>
-                          <div className="text-[14px] font-semibold">{acc.name}</div>
-                          <div className="text-[12px] font-mono" style={{ color: 'var(--tx2)' }}>
-                            {fmt.prefix}...{fmt.suffix}
+                        <button
+                          onClick={() => {
+                            switchAccount(acc.index);
+                            setShowDrawer(false);
+                          }}
+                          className="tap flex-1 min-w-0 px-3.5 py-3 flex items-center justify-between text-left rounded-[18px]"
+                        >
+                          <div className="min-w-0">
+                            <div className="text-[14px] font-semibold truncate">{acc.name}</div>
+                            <div className="text-[12px] font-mono" style={{ color: 'var(--tx2)' }}>
+                              {fmt.prefix}...{fmt.suffix}
+                            </div>
                           </div>
-                        </div>
-                        {isSel && (
-                          <span
-                            className="w-6 h-6 rounded-full flex items-center justify-center"
-                            style={{ backgroundColor: 'var(--ac)', color: 'var(--acfg)' }}
+                          {isSel && (
+                            <span
+                              className="w-6 h-6 rounded-full flex items-center justify-center shrink-0"
+                              style={{ backgroundColor: 'var(--ac)', color: 'var(--acfg)' }}
+                            >
+                              <Check className="w-3.5 h-3.5 stroke-[2.5]" />
+                            </span>
+                          )}
+                        </button>
+                        {isUnlocked && hiddenAcc.canHide(acc.index) && (
+                          <button
+                            onClick={() => setConfirmHide(acc.index)}
+                            aria-label={L('Hide account')}
+                            className="tap w-10 h-10 mr-1.5 rounded-xl flex items-center justify-center shrink-0"
+                            style={{ color: 'var(--tx2)' }}
                           >
-                            <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                          </span>
+                            <HideIcon className="w-[18px] h-[18px]" />
+                          </button>
                         )}
-                      </button>
+                      </div>
                     );
                   })}
                 </div>
@@ -357,6 +382,44 @@ export const Header: React.FC = () => {
                 </div>
               )}
             </div>
+
+            {/* Sub-account explainer and hidden accounts */}
+            {accounts.length > 0 && (
+              <div className="space-y-2 -mt-1">
+                <div
+                  className="flex items-start gap-2 px-3 py-2.5 rounded-[14px] text-[12px] leading-[17px]"
+                  style={{ backgroundColor: 'var(--surf)', color: 'var(--tx2)' }}
+                >
+                  <Info className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{L('All accounts come from your one secret phrase. Hiding an account never moves or deletes funds.')}</span>
+                </div>
+                {hiddenAccounts.length > 0 && (
+                  <button
+                    onClick={() => setShowHidden((v) => !v)}
+                    className="tap text-[12px] font-semibold px-1"
+                    style={{ color: 'var(--ac2)' }}
+                  >
+                    {L('Hidden accounts ({n})', { n: hiddenAccounts.length })}
+                  </button>
+                )}
+                {showHidden &&
+                  hiddenAccounts.map((acc) => (
+                    <div key={acc.index} className="cru-card px-3.5 py-2.5 flex items-center justify-between chip-in">
+                      <span className="text-[13px] font-semibold truncate">{acc.name}</span>
+                      <button
+                        onClick={() => {
+                          hiddenAcc.restore(acc.index);
+                          if (hiddenAcc.hidden.length <= 1) setShowHidden(false);
+                        }}
+                        className="tap inline-flex items-center gap-1 px-3 h-8 rounded-lg text-[12px] font-bold"
+                        style={{ backgroundColor: 'var(--ac)', color: 'var(--acfg)' }}
+                      >
+                        <Undo2 className="w-3.5 h-3.5" /> {L('Restore')}
+                      </button>
+                    </div>
+                  ))}
+              </div>
+            )}
 
             {/* Watch-Only Whales */}
             {watchOnlyAccounts.length > 0 && (
@@ -404,6 +467,48 @@ export const Header: React.FC = () => {
                 <Lock className="w-4 h-4" /> {L('Lock Local Vault')}
               </button>
             )}
+          </div>
+        </div>
+      )}
+      {confirmHide !== null && (
+        <div
+          className="fixed inset-0 z-[60] flex items-end sm:items-center justify-center sm:p-4 anim-fade"
+          style={{ backgroundColor: 'var(--scrim)' }}
+          onClick={() => setConfirmHide(null)}
+        >
+          <div
+            className="w-full max-w-[430px] cru-sheet sheetin p-5 space-y-4"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div
+              className="w-14 h-14 rounded-[18px] flex items-center justify-center art-float"
+              style={{ backgroundColor: 'var(--surf)', color: 'var(--ac2)' }}
+            >
+              <HideIcon className="w-7 h-7" />
+            </div>
+            <h3 className="text-[20px] font-bold">{L('Hide this account?')}</h3>
+            <p className="text-[14px] leading-[20px]" style={{ color: 'var(--tx2)' }}>
+              {L('It disappears from the list, but your funds stay safe on the network. You can bring it back any time under "Hidden accounts".')}
+            </p>
+            <div className="grid grid-cols-2 gap-2">
+              <button onClick={() => setConfirmHide(null)} className="tap h-12 cru-btn-secondary text-[14px] font-semibold">
+                {L('Cancel')}
+              </button>
+              <button
+                onClick={() => {
+                  const idx = confirmHide;
+                  if (idx === activeAccountIndex) {
+                    const other = visibleAccounts.find((a) => a.index !== idx);
+                    if (other) switchAccount(other.index);
+                  }
+                  hiddenAcc.hide(idx);
+                  setConfirmHide(null);
+                }}
+                className="tap h-12 cru-btn-primary text-[14px] font-bold"
+              >
+                {L('Hide')}
+              </button>
+            </div>
           </div>
         </div>
       )}

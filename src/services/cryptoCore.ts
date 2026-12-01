@@ -1,4 +1,5 @@
 import { Buffer } from 'buffer';
+import { L } from '../i18n';
 import { generateMnemonic, validateMnemonic } from '@scure/bip39';
 import { wordlist } from '@scure/bip39/wordlists/english';
 import { WalletContractV5R1 } from '@ton/ton';
@@ -37,7 +38,7 @@ export function evaluateSecretStrength(secret: string, mode: 'pin' | 'password')
         score: 0,
         label: 'Weak',
         isRecommended: false,
-        hint: 'Use 8–12 non-repeating digits, or switch to Password mode.',
+        hint: L('Use 8–12 non-repeating digits, or switch to Password mode.'),
       };
     }
     if (len < 8) {
@@ -45,7 +46,7 @@ export function evaluateSecretStrength(secret: string, mode: 'pin' | 'password')
         score: 1,
         label: 'Fair',
         isRecommended: false,
-        hint: '6–7 digits work, but 8+ digits or a password is much safer offline.',
+        hint: L('6–7 digits work, but 8+ digits or a password is much safer offline.'),
       };
     }
     if (len < 10) {
@@ -53,14 +54,14 @@ export function evaluateSecretStrength(secret: string, mode: 'pin' | 'password')
         score: 2,
         label: 'Strong',
         isRecommended: true,
-        hint: 'Good PIN length. A mixed password is even harder to brute-force offline.',
+        hint: L('Good PIN length. A mixed password is even harder to brute-force offline.'),
       };
     }
     return {
       score: 3,
       label: 'Very strong',
       isRecommended: true,
-      hint: 'Strong numeric PIN.',
+      hint: L('Strong numeric PIN.'),
     };
   }
 
@@ -70,7 +71,7 @@ export function evaluateSecretStrength(secret: string, mode: 'pin' | 'password')
       score: 0,
       label: 'Weak',
       isRecommended: false,
-      hint: 'Password must be at least 8 characters.',
+      hint: L('Password must be at least 8 characters.'),
     };
   }
   let classes = 0;
@@ -80,16 +81,16 @@ export function evaluateSecretStrength(secret: string, mode: 'pin' | 'password')
   if (/[^a-zA-Z0-9]/.test(secret)) classes += 1;
 
   if (len >= 12 && classes >= 3) {
-    return { score: 3, label: 'Very strong', isRecommended: true, hint: 'Resistant to offline brute-force.' };
+    return { score: 3, label: 'Very strong', isRecommended: true, hint: L('Resistant to offline brute-force.') };
   }
   if (len >= 10 || classes >= 3) {
-    return { score: 2, label: 'Strong', isRecommended: true, hint: 'Good passphrase strength.' };
+    return { score: 2, label: 'Strong', isRecommended: true, hint: L('Good passphrase strength.') };
   }
   return {
     score: 1,
     label: 'Fair',
     isRecommended: false,
-    hint: 'Add uppercase, numbers, or symbols (12+ chars recommended).',
+    hint: L('Add uppercase, numbers, or symbols (12+ chars recommended).'),
   };
 }
 

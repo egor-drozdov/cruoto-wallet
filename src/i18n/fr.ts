@@ -102,9 +102,9 @@ export const fr: PartialDict = {
   'onb.s1.title': 'Vos clés, votre argent',
   'onb.s1.body':
     'Cruoto est un portefeuille en auto-garde. Votre phrase de récupération secrète est créée sur cet appareil et y reste. Nous ne la voyons jamais et ne pouvons pas accéder à vos fonds.',
-  'onb.s2.title': 'Pas de serveurs, pas de comptes',
+  'onb.s2.title': 'Vos clés ne touchent jamais un serveur',
   'onb.s2.body':
-    'Aucune inscription, aucun e-mail, aucune base de données. L’application fonctionne dans votre navigateur ou Telegram et parle directement aux blockchains publiques.',
+    'Ni inscription ni e-mail. Votre phrase secrète reste chiffrée sur votre téléphone. L’application parle directement aux blockchains publiques.',
   'onb.s3.title': 'Une phrase, plusieurs réseaux',
   'onb.s3.body':
     'Une phrase de 12 ou 24 mots vous donne des adresses sur TON, Ethereum, Base et Arbitrum. TON et EVM sont deux familles de blockchains différentes, et Cruoto gère les deux.',
@@ -135,9 +135,9 @@ export const fr: PartialDict = {
   'arch.keys.title': 'Les clés restent sur votre appareil',
   'arch.keys.body':
     'Votre phrase de récupération est chiffrée en AES-256-GCM (clé dérivée par PBKDF2) et enregistrée dans ce navigateur. Elle n’est jamais envoyée ailleurs.',
-  'arch.data.title': 'Aucun serveur Cruoto',
+  'arch.data.title': 'Vos clés n’atteignent jamais nos serveurs',
   'arch.data.body':
-    'Cruoto n’exploite ni base de données, ni analyse, ni journaux. L’application est un ensemble de fichiers statiques servis par GitHub Pages.',
+    'Vos clés et votre phrase ne quittent jamais cet appareil. L’application est faite de fichiers statiques sur GitHub Pages. Le programme de récompenses (bot Telegram, après le lancement) ne conserve que votre ID Telegram, votre adresse TON, vos points et un hachage de votre numéro.',
   'arch.third.title': 'Services publics contactés par votre appareil',
   'arch.third.body':
     'Votre navigateur appelle directement des API publiques : nœuds TON et EVM, prix CoinGecko, cotations STON.fi et contrôles GoPlus. Ces fournisseurs voient votre adresse IP et les adresses publiques que vous consultez.',
@@ -172,7 +172,7 @@ export const fr: PartialDict = {
   'guide.step': 'Étape {n} sur {m}',
   'guide.wallet.1.t': 'Votre solde',
   'guide.wallet.1.b':
-    'La carte du haut affiche la valeur totale de tout ce que vous détenez sur tous les réseaux. Les prix viennent de CoinGecko et peuvent avoir une minute de retard.',
+    'La carte du haut montre la valeur totale de tout ce que vous détenez sur tous les réseaux. Les prix viennent de Binance, avec DefiLlama et CoinGecko en secours, et peuvent avoir une minute de retard.',
   'guide.wallet.2.t': 'Envoyer et recevoir',
   'guide.wallet.2.b':
     'Recevoir affiche votre adresse et un QR code. Avant d’envoyer, choisissez le bon réseau : une adresse TON ne fonctionne que sur TON, une adresse 0x fonctionne sur Ethereum, Base et Arbitrum. Un mauvais réseau peut entraîner une perte de fonds.',
@@ -417,7 +417,7 @@ export const fr: PartialDict = {
   'shield.sub': 'Quatre confirmations rapides. Obligatoires pour tous.',
   'shield.readFull': 'Lire les conditions complètes, la confidentialité et les risques',
   'shield.s1.t': 'Cruoto ne détient jamais mes clés. Moi seul peux récupérer ce portefeuille.',
-  'shield.s1.d': 'Une interface open source côté client (licence MIT, « en l’état »). Aucun dépositaire, aucune base de données d’utilisateurs.',
+  'shield.s1.d': 'Une interface open source côté client (licence MIT, « en l’état »). Aucun dépositaire : vos clés et votre phrase n’atteignent jamais aucun serveur.',
   'shield.s2.t': 'Si je perds ma phrase de récupération, personne ne peut restaurer mes fonds.',
   'shield.s2.d': 'Vos 12 ou 24 mots et votre sauvegarde chiffrée .cruoto restent uniquement sur votre appareil.',
   'shield.s3.t': '$CRU est un jeton utilitaire pour des remises sur les frais. Ce n’est pas un investissement et les rendements ne sont pas garantis.',

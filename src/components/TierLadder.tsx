@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { ChevronDown, Check } from 'lucide-react';
 import { TIER_LIST, type Tier } from '../services/tiers';
 import { TierBadge } from './TierBadge';
+import './bonuses/bonuses.css';
 import { t as tr } from '../i18n';
 import type { TranslationKey } from '../i18n/en';
 
@@ -39,10 +40,10 @@ export const TierLadder: React.FC<TierLadderProps> = ({ currentId, effectiveCru 
         return (
           <div
             key={tier.id}
-            className={`cru-card overflow-hidden anim-pop ${current && tier.id === 'PLATINUM' ? 'platinum-border' : ''} ${
+            className={`cru-card overflow-hidden anim-pop ${tier.id === 'PLATINUM' ? 'bn-shine' : ''} ${current && tier.id === 'PLATINUM' ? 'platinum-border' : ''} ${
               current && tier.vip && tier.id !== 'PLATINUM' ? 'vip-gold-border' : ''
             }`}
-            style={{ animationDelay: `${i * 70}ms`, outline: current ? '2px solid var(--ac)' : 'none' }}
+            style={{ animationDelay: `${i * 70}ms`, outline: current ? '2px solid var(--ac)' : '2px solid transparent', transition: 'outline-color .3s' }}
           >
             <button
               onClick={() => setOpen(expanded ? null : tier.id)}
@@ -72,16 +73,26 @@ export const TierLadder: React.FC<TierLadderProps> = ({ currentId, effectiveCru 
               </div>
               <ChevronDown className={`w-4 h-4 shrink-0 transition-transform ${expanded ? 'rotate-180' : ''}`} style={{ color: 'var(--tx2)' }} />
             </button>
-            {expanded && (
-              <ul className="px-4 pb-4 space-y-1.5 anim-fade">
-                {perksFor(tier).map((p) => (
-                  <li key={p.key + (p.vars?.pct ?? '')} className="flex gap-2 text-[13px] leading-[18px]">
-                    <Check className="w-4 h-4 shrink-0 mt-px" style={{ color: 'var(--ok)' }} />
-                    <span>{tr(p.key, p.vars)}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
+            <div className={`bn-grid-open ${expanded ? 'open' : ''}`}>
+              <div>
+                <ul className="px-4 pb-4 space-y-1.5">
+                  {perksFor(tier).map((p, pi) => (
+                    <li
+                      key={p.key + (p.vars?.pct ?? '')}
+                      className="flex gap-2 text-[13px] leading-[18px]"
+                      style={{
+                        opacity: expanded ? 1 : 0,
+                        transform: expanded ? 'none' : 'translateY(-4px)',
+                        transition: `opacity .3s ${pi * 50}ms, transform .3s ${pi * 50}ms`,
+                      }}
+                    >
+                      <Check className="w-4 h-4 shrink-0 mt-px" style={{ color: 'var(--ok)' }} />
+                      <span>{tr(p.key, p.vars)}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
           </div>
         );
       })}

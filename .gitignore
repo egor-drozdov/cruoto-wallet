@@ -7,3 +7,6 @@ dist/
 .DS_Store
 .claude/
 coverage/
+bot/.dev.vars
+bot/.wrangler/
+.wrangler/

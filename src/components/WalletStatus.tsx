@@ -3,7 +3,17 @@ import { RefreshCw, X, ChevronRight, Activity, Gauge, LineChart, Award, FlaskCon
 import { useWallet } from '../context/WalletContext';
 import { BRAND_CONFIG } from '../config/brand';
 import { getLatestSnapshot } from '../services/blockchainRpc';
-import { t as tr } from '../i18n';
+import { t as tr, L } from '../i18n';
+import { CoinIcon } from './CoinIcon';
+import { NETWORKS } from '../services/chains/networks';
+import {
+  checkAllNetworks,
+  getCachedHealth,
+  HEALTH_CHAINS,
+  summarizeHealth,
+  type NetLevel,
+  type NetworkHealth,
+} from '../services/rpc/health';
 
 type Level = 'live' | 'stale' | 'offline';
 
@@ -12,6 +22,47 @@ const LEVEL_COLOR: Record<Level, string> = {
   stale: 'var(--warn)',
   offline: 'var(--bad)',
 };
+
+const NET_COLOR: Record<NetLevel, string> = { up: 'var(--ok)', degraded: 'var(--warn)', down: 'var(--bad)' };
+
+function formatBlock(n: number | null): string {
+  return n === null ? '' : `#${n.toLocaleString('en-US').replace(/,/g, ' ')}`;
+}
+
+const reduceMotion = () =>
+  typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+function NetChip({ chain, h, index }: { chain: (typeof HEALTH_CHAINS)[number]; h: NetworkHealth | undefined; index: number }) {
+  const net = NETWORKS[chain];
+  const color = h ? NET_COLOR[h.level] : 'var(--tx2)';
+  const animate = h?.level === 'up' && !reduceMotion();
+  return (
+    <div
+      className="flex items-center gap-2 p-2 rounded-[14px] anim-pop min-w-0"
+      style={{ backgroundColor: 'var(--elev)', animationDelay: `${index * 45}ms` }}
+    >
+      <CoinIcon symbol={net.iconSymbol} size={28} />
+      <div className="min-w-0 flex-1 leading-tight">
+        <div className="text-[12px] font-bold truncate">{net.label}</div>
+        <div className="text-[10px] tabular-nums truncate" style={{ color: 'var(--tx2)' }}>
+          {!h ? L('Checking...') : h.level === 'down' ? L('Not responding') : `${h.latencyMs} ms ${formatBlock(h.block)}`}
+        </div>
+      </div>
+      <span className="relative w-2.5 h-2.5 shrink-0" aria-label={h ? h.level : 'checking'}>
+        {animate && (
+          <span
+            className="absolute inset-0 rounded-full"
+            style={{ backgroundColor: color, animation: 'cruPing 1.8s ease-out infinite' }}
+          />
+        )}
+        <span
+          className={`absolute inset-0 rounded-full ${h ? '' : 'sk'}`}
+          style={{ backgroundColor: color }}
+        />
+      </span>
+    </div>
+  );
+}
 
 function relativeTime(ts: number | null): string {
   if (!ts) return tr('status.never');
@@ -30,7 +81,6 @@ export const WalletStatus: React.FC = () => {
   const {
     gasStatus,
     feeTier,
-    rpcHealth,
     pricesStale,
     networkUnavailable,
     isRefreshing,
@@ -39,6 +89,22 @@ export const WalletStatus: React.FC = () => {
     setActiveTab,
   } = useWallet();
   const [open, setOpen] = useState(false);
+  const [health, setHealth] = useState<NetworkHealth[] | null>(getCachedHealth());
+  const [checking, setChecking] = useState(false);
+
+  const runChecks = (force: boolean) => {
+    setChecking(true);
+    checkAllNetworks(force)
+      .then(setHealth)
+      .catch(() => undefined)
+      .finally(() => setChecking(false));
+  };
+
+  useEffect(() => {
+    if (open) runChecks(false);
+  }, [open]);
+
+  const summary = health ? summarizeHealth(health) : null;
 
   const level: Level = networkUnavailable ? 'offline' : pricesStale ? 'stale' : 'live';
   const gasWord =
@@ -90,6 +156,7 @@ export const WalletStatus: React.FC = () => {
             className="w-full max-w-[430px] cru-sheet sheetin p-5 space-y-4 max-h-[88vh] overflow-y-auto text-left"
             onClick={(e) => e.stopPropagation()}
           >
+            <style>{`@keyframes cruPing{0%{transform:scale(1);opacity:.55}100%{transform:scale(2.6);opacity:0}}`}</style>
             <div className="flex items-center justify-between">
               <div className="text-[20px] font-bold">{tr('status.title')}</div>
               <button onClick={() => setOpen(false)} aria-label={tr('common.close')} className="tap cru-icon-btn">
@@ -98,24 +165,18 @@ export const WalletStatus: React.FC = () => {
             </div>
 
             <div className="cru-card p-3.5 space-y-2 anim-pop" style={section(0)}>
-              <div className="flex items-center gap-2 text-[14px] font-semibold">
-                <Activity className="w-4 h-4" style={{ color: LEVEL_COLOR[level] }} />
-                {tr('status.connection')}
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2 text-[14px] font-semibold">
+                  <Activity className="w-4 h-4" style={{ color: summary ? NET_COLOR[summary.overall] : LEVEL_COLOR[level] }} />
+                  {tr('status.connection')}
+                </div>
+                <span className="text-[12px] font-semibold tabular-nums" style={{ color: 'var(--tx2)' }}>
+                  {summary ? `${summary.up + summary.degraded}/${summary.total} ${L('online')}` : L('Checking...')}
+                </span>
               </div>
-              <div className="space-y-1.5">
-                {rpcHealth.map((r) => (
-                  <div key={r.chain} className="flex items-center justify-between text-[12px]">
-                    <span className="inline-flex items-center gap-2 font-semibold">
-                      <span
-                        className="w-1.5 h-1.5 rounded-full"
-                        style={{ backgroundColor: r.healthy ? 'var(--ok)' : 'var(--bad)' }}
-                      />
-                      {r.chain}
-                    </span>
-                    <span className="tabular-nums" style={{ color: 'var(--tx2)' }}>
-                      {r.latencyMs > 0 ? `${r.latencyMs} ms` : '—'}
-                    </span>
-                  </div>
+              <div className="grid grid-cols-2 gap-1.5">
+                {HEALTH_CHAINS.map((c, i) => (
+                  <NetChip key={c} chain={c} index={i} h={health?.find((n) => n.chain === c)} />
                 ))}
               </div>
             </div>
@@ -176,10 +237,13 @@ export const WalletStatus: React.FC = () => {
             )}
 
             <button
-              onClick={() => refreshLiveData()}
+              onClick={() => {
+                refreshLiveData();
+                runChecks(true);
+              }}
               className="tap w-full h-12 cru-btn-secondary text-[14px] font-semibold inline-flex items-center justify-center gap-2"
             >
-              <RefreshCw className={`w-4 h-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-4 h-4 ${isRefreshing || checking ? 'animate-spin' : ''}`} />
               {tr('status.refresh')}
             </button>
           </div>

@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react';
 import { BRAND_CONFIG, type FeeTierId, type BetaFlags } from '../config/brand';
-import { QUEST_CATALOG, isQuestAvailable } from '../config/quests';
+import { QUEST_CATALOG, QUEST_BY_ID } from '../config/quests';
+import { getFirstLaunch, getStreak, questStateAt, recordQuestClaim } from '../services/questSchedule';
 import { LEGAL_VERSION } from '../legal';
 import { effectiveCruFor, tierFor, type Stake } from '../services/tiers';
 import type {
@@ -232,7 +233,7 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   // Definitions come from the catalogue; only progress (completed / last claim) is stored per user.
   const quests = useMemo<QuestItem[]>(
     () =>
-      QUEST_CATALOG.filter((d) => isQuestAvailable(d)).map((d) => {
+      QUEST_CATALOG.map((d) => {
         const st = questState.find((q) => q.id === d.id);
         return {
           id: d.id,
@@ -471,13 +472,17 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       requestWalletAction(() => {
         const target = quests.find((q) => q.id === questId);
         if (!target) return;
-        if (target.repeatable24h && target.lastClaimedAt && Date.now() - target.lastClaimedAt < 86_400_000) {
+        const def = QUEST_BY_ID[questId];
+        if (!def || def.kind === 'promo') return;
+        const now = Date.now();
+        const info = questStateAt(def, target, { now, firstLaunch: getFirstLaunch(now), streak: getStreak(now) });
+        if (info.status === 'cooldown') {
           showToast(tr('quest.alreadyClaimed'));
           return;
         }
-        if (!target.repeatable24h && target.completed) return;
+        if (info.status !== 'open') return;
 
-        const now = Date.now();
+        recordQuestClaim(questId, now);
         setQuests((prev) =>
           prev.some((q) => q.id === questId)
             ? prev.map((q) => (q.id === questId ? { ...q, completed: true, lastClaimedAt: now } : q))

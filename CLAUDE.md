@@ -61,3 +61,11 @@ This document provides complete, up-to-date architectural and product context fo
 - **Price charts** use real Binance klines (`fetchPriceHistory`); never draw synthetic price history.
 - `package.json` overrides `zod` to 4.6.7 to fix GHSA-mrhx-c7xc-m3w5; re-run `RUN_NET_TESTS=1 npx vitest run src/services/chains/stonfi.net.test.ts` after touching TON libraries.
 - **Local test chain:** put `VITE_DEV_EVM_RPC=http://127.0.0.1:8545` in `.env.development.local` (git-ignored) and run ganache with chain id 1 and the test mnemonic to send real transactions without real money. Dev server only; the production build ignores it.
+
+## 6. Stage 8 (Dec 2026): Telegram-only product, rewards server
+- **Telegram Mini App only** (no standalone website). `VITE_TELEGRAM_ONLY=true` shows "Open in Telegram" outside Telegram; keep it off until the bot is live.
+- **Telegram blockchain guidelines:** a multichain TON wallet may send/receive other chains, but never promote or link non-TON apps/dApps, never connect non-TON wallets (TON Connect only), never reward non-TON activity. $CRU is on TON. Earn platforms (`src/config/earnProtocols.ts`) and ecosystem (`src/config/ecosystem.ts`) are TON-only.
+- **Rewards server:** `bot/` (Cloudflare Worker + D1). Stores Telegram ID, TON address, points, phone hash; never keys. Client wrapper `src/services/rewardsApi.ts` returns `{available:false}` without `VITE_REWARDS_API`. Deploy guide: `docs/REWARDS_SERVER_RU.md`. Update the privacy policy before it goes live.
+- **Quests:** `src/config/quests.ts` + schedule in `src/services/questSchedule.ts` (unlock over time). Promo quests are reviewed manually in the bot.
+- **Translations:** new strings use `L('English')`; add translations with `node scripts/merge-phrases.mjs <json>` (format `{ "English": { ru, uk, es, de, fr, th } }`).
+- Report: `docs/STAGE8_REPORT_RU.md`.

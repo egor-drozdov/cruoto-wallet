@@ -7,12 +7,16 @@ import {
   Trash2,
   AlertTriangle,
   ChevronDown,
+  Info,
+  X,
+  ArrowRight,
 } from 'lucide-react';
 import { useWallet } from '../context/WalletContext';
 import { fetchRealSwapQuote, formatCurrency, type SwapQuoteResult } from '../services/blockchainRpc';
 import { formatChangePct } from '../utils/format';
 import { t as tr, L } from '../i18n';
 import { TokenPicker } from './TokenPicker';
+import { CoinIcon } from './CoinIcon';
 
 type SwapMode = 'instant' | 'bridge' | 'limit' | 'dust';
 
@@ -47,6 +51,9 @@ export const SwapTab: React.FC = () => {
   const [triggerPrice, setTriggerPrice] = useState('5.80');
   const [quote, setQuote] = useState<SwapQuoteResult | null>(null);
   const [loadingQuote, setLoadingQuote] = useState(false);
+  const [flips, setFlips] = useState(0);
+  const [showInfo, setShowInfo] = useState(false);
+  const [showDetails, setShowDetails] = useState(false);
 
   const pickable = useMemo(() => tokens.filter((t) => t.chain !== 'OTHER'), [tokens]);
   const fromToken = tokens.find((t) => t.id === fromId) ?? tokens[0];
@@ -97,6 +104,17 @@ export const SwapTab: React.FC = () => {
         .slice(0, 5),
     [tokens]
   );
+
+  const flipPair = () => {
+    if (mode === 'dust') return;
+    setFlips((n) => n + 1);
+    setFromId(toId);
+    setToId(fromId);
+  };
+
+  const rate = quote && amountNum > 0 ? quote.amountOut / amountNum : 0;
+  const rateText = (n: number) => (n >= 1 ? n.toFixed(4) : n.toPrecision(4));
+  const sameTon = fromToken.chain === 'TON' && toToken.chain === 'TON';
 
   const handleSwapModeChange = (m: SwapMode) => {
     setMode(m);
@@ -165,59 +183,262 @@ export const SwapTab: React.FC = () => {
     });
   };
 
-  return (
-    <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-[28px] font-bold tracking-[-0.02em]">{tr('swap.title')}</h1>
-        <span
-          className="text-[12px] font-semibold px-2.5 py-1 rounded-full"
-          style={{ backgroundColor: 'var(--surf)', color: 'var(--tx2)' }}
-        >
-          {L('Fee')} {feeTier.swapFeePct.toFixed(2)}%
-        </span>
-      </div>
+  const row = (label: string, value: React.ReactNode) => (
+    <div className="flex items-center justify-between gap-3 text-[13px] py-1.5">
+      <span style={{ color: 'var(--tx2)' }}>{label}</span>
+      <span className="font-semibold tabular-nums text-right">{value}</span>
+    </div>
+  );
 
-      {/* C17: 4 Sub-Mode Pills fitting cleanly on 375px without clipping */}
-      <div className="grid grid-cols-4 gap-1.5">
-        {(
-          [
-            ['instant', tr('swap.modeInstant')],
-            ['bridge', tr('swap.modeBridge')],
-            ['limit', tr('swap.modeLimit')],
-            ['dust', tr('swap.modeDust')],
-          ] as const
-        ).map(([k, lbl]) => {
-          const active = mode === k;
-          return (
+  return (
+    <div className="space-y-3 -mt-1">
+      <style>{`
+        @keyframes swFlow{to{stroke-dashoffset:-24}}
+        @keyframes swFloat{0%,100%{transform:translate(0,0)}50%{transform:translate(8px,-6px)}}
+        @keyframes swIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+        .sw-flow{stroke-dasharray:4 8;animation:swFlow 1.2s linear infinite}
+        .sw-orb{animation:swFloat 7s ease-in-out infinite}
+        .sw-in{animation:swIn .35s ease-out both}
+        @media (prefers-reduced-motion: reduce){.sw-flow,.sw-orb,.sw-in{animation:none}}
+      `}</style>
+
+      {/* Hero: gradient stage with the swap card */}
+      <div
+        className="relative overflow-hidden rounded-[28px] p-3.5 space-y-2.5"
+        style={{
+          background:
+            'linear-gradient(145deg, color-mix(in srgb, var(--ac2) 22%, var(--bg)) 0%, color-mix(in srgb, var(--ac) 16%, var(--bg)) 100%)',
+        }}
+      >
+        <span
+          aria-hidden
+          className="sw-orb absolute -top-10 -right-8 w-36 h-36 rounded-full pointer-events-none"
+          style={{ background: 'radial-gradient(circle, color-mix(in srgb, var(--ac) 55%, transparent), transparent 70%)' }}
+        />
+        <span
+          aria-hidden
+          className="sw-orb absolute -bottom-12 -left-10 w-40 h-40 rounded-full pointer-events-none"
+          style={{
+            background: 'radial-gradient(circle, color-mix(in srgb, var(--ac2) 45%, transparent), transparent 70%)',
+            animationDelay: '-3s',
+          }}
+        />
+
+        <div className="relative flex items-center justify-between">
+          <h1 className="text-[24px] font-bold tracking-[-0.02em]">{tr('swap.title')}</h1>
+          <div className="flex items-center gap-1.5">
+            <span
+              className="text-[12px] font-semibold px-2.5 h-8 inline-flex items-center rounded-full"
+              style={{ backgroundColor: 'color-mix(in srgb, var(--bg) 70%, transparent)', color: 'var(--tx2)' }}
+            >
+              {L('Fee')} {feeTier.swapFeePct.toFixed(2)}%
+            </span>
             <button
-              key={k}
-              onClick={() => handleSwapModeChange(k)}
-              className="tap px-1.5 h-9 rounded-[12px] text-[12px] font-semibold whitespace-nowrap truncate"
+              onClick={() => setShowInfo(true)}
+              aria-label={L('About swaps')}
+              className="tap w-8 h-8 rounded-full flex items-center justify-center"
+              style={{ backgroundColor: 'color-mix(in srgb, var(--bg) 70%, transparent)', color: 'var(--tx2)' }}
+            >
+              <Info className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+
+        <div className="relative flex gap-1 overflow-x-auto no-scrollbar">
+          {(
+            [
+              ['instant', tr('swap.modeInstant')],
+              ['bridge', tr('swap.modeBridge')],
+              ['limit', tr('swap.modeLimit')],
+              ['dust', tr('swap.modeDust')],
+            ] as const
+          ).map(([k, lbl]) => {
+            const active = mode === k;
+            return (
+              <button
+                key={k}
+                onClick={() => handleSwapModeChange(k)}
+                className="tap flex-1 shrink-0 px-3 h-8 rounded-full text-[12px] font-semibold whitespace-nowrap transition-colors"
+                style={
+                  active
+                    ? { backgroundColor: 'var(--ac)', color: 'var(--acfg)' }
+                    : { backgroundColor: 'color-mix(in srgb, var(--bg) 55%, transparent)', color: 'var(--tx2)' }
+                }
+              >
+                {lbl}
+                {k === 'bridge' && <span className="ml-1 text-[9px] font-bold opacity-70">{tr('swap.soon')}</span>}
+              </button>
+            );
+          })}
+        </div>
+
+        {mode === 'bridge' && (
+          <div className="relative px-3.5 py-2.5 rounded-[16px] sw-in text-[13px] font-semibold flex items-center gap-2"
+            style={{ backgroundColor: 'color-mix(in srgb, var(--bg) 78%, transparent)' }}>
+            <Sparkles className="w-4 h-4 shrink-0" style={{ color: 'var(--ac2)' }} />
+            <span className="flex-1">{tr('swap.bridgeSoonTitle')}</span>
+          </div>
+        )}
+
+        {/* You pay */}
+        <div className="relative cru-card p-3.5 space-y-1.5">
+          <div className="flex items-center justify-between text-[12px]" style={{ color: 'var(--tx2)' }}>
+            <span className="font-medium">{tr('swap.youSend')}</span>
+            <span className="inline-flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setAmountIn(fromToken.balance > 0 ? String(fromToken.balance) : '10')}
+                className="font-medium tabular-nums"
+              >
+                {fromToken.balance.toFixed(4)} {fromToken.symbol}
+              </button>
+              <button
+                type="button"
+                onClick={() => setAmountIn(fromToken.balance > 0 ? String(fromToken.balance) : '10')}
+                className="tap px-2 h-5 rounded-full text-[10px] font-bold"
+                style={{ backgroundColor: 'var(--t1)', color: 'var(--tx)' }}
+              >
+                {L('Max')}
+              </button>
+            </span>
+          </div>
+          <div className="flex items-center gap-3">
+            <TokenPicker compact tokens={pickable} value={fromId} onChange={setFromId} currency={currency} />
+            <div className="flex-1 min-w-0 text-right">
+              <input
+                type="number"
+                inputMode="decimal"
+                value={amountIn}
+                onChange={(e) => setAmountIn(e.target.value)}
+                placeholder="0.00"
+                className="w-full text-right bg-transparent text-[30px] leading-[34px] font-bold tracking-[-0.02em] outline-none"
+              />
+              <div className="text-[12px] tabular-nums" style={{ color: 'var(--tx2)' }}>
+                {formatCurrency(amountNum * fromToken.priceUsd, currency)}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Flip */}
+        <div className="relative flex justify-center -my-[22px] z-10">
+          <button
+            onClick={flipPair}
+            aria-label={L('Swap pair direction')}
+            className="tap w-11 h-11 rounded-full flex items-center justify-center shadow-md"
+            style={{ backgroundColor: 'var(--ac)', color: 'var(--acfg)', border: '4px solid var(--bg)' }}
+          >
+            <ArrowDownUp
+              className="w-4 h-4 stroke-[2.4]"
+              style={{ transform: `rotate(${flips * 180}deg)`, transition: 'transform 0.45s cubic-bezier(0.34,1.4,0.64,1)' }}
+            />
+          </button>
+        </div>
+
+        {/* You get */}
+        <div className="relative cru-card p-3.5 space-y-1.5">
+          <div className="flex items-center justify-between text-[12px]" style={{ color: 'var(--tx2)' }}>
+            <span className="font-medium">{mode === 'dust' ? L('Converted into $CRU') : tr('swap.youGet')}</span>
+            {quote && (
+              <span key={quote.usdOut.toFixed(2)} className="sw-in font-semibold tabular-nums" style={{ color: 'var(--ok)' }}>
+                ≈ {formatCurrency(quote.usdOut, currency)}
+              </span>
+            )}
+          </div>
+          <div className="flex items-center gap-3">
+            <TokenPicker compact showBalances={false} disabled={mode === 'dust'} tokens={pickable} value={mode === 'dust' ? 'cru-ton' : toId} onChange={setToId} currency={currency} />
+            <div className="flex-1 min-w-0 text-right flex items-center justify-end min-h-[34px]">
+              {loadingQuote ? (
+                <div className="h-8 w-28 rounded-[10px] sk" aria-label={L('Loading quote')} />
+              ) : quote ? (
+                <span key={quote.amountOut.toFixed(4)} className="sw-in text-[30px] leading-[34px] font-bold tracking-[-0.02em] tabular-nums truncate">
+                  {quote.amountOut.toFixed(4)}
+                </span>
+              ) : (
+                <span className="text-[12px] font-semibold leading-tight" style={{ color: 'var(--tx2)' }}>
+                  {L('Quote unavailable · Indicative rate')}
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
+
+        {/* Route visual */}
+        {quote && mode !== 'bridge' && (
+          <div
+            className="relative sw-in rounded-[18px] px-3 py-2.5 flex items-center gap-2"
+            style={{ backgroundColor: 'color-mix(in srgb, var(--bg) 78%, transparent)' }}
+            aria-label={L('Route')}
+          >
+            <CoinIcon symbol={fromToken.symbol} verified={fromToken.verified} size={26} />
+            <svg className="flex-1 h-3 min-w-[16px]" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden>
+              <line x1="0" y1="6" x2="100" y2="6" stroke="var(--ac2)" strokeWidth="2" strokeLinecap="round" className="sw-flow" />
+            </svg>
+            <span
+              className="px-2.5 h-7 rounded-full text-[11px] font-bold inline-flex items-center gap-1 shrink-0 max-w-[120px]"
               style={
-                active
-                  ? { backgroundColor: 'var(--ac)', color: 'var(--acfg)' }
-                  : { backgroundColor: 'var(--surf)', color: 'var(--tx2)' }
+                quote.isLiveQuote
+                  ? { backgroundColor: 'var(--t1)', color: 'var(--tx)' }
+                  : { backgroundColor: 'color-mix(in srgb, var(--warn) 16%, transparent)', color: 'var(--warn)' }
               }
             >
-              {lbl}
-              {k === 'bridge' && (
-                <span className="ml-1 text-[9px] font-bold opacity-70">{tr('swap.soon')}</span>
-              )}
-            </button>
-          );
-        })}
+              {quote.isLiveQuote && <CheckCircle2 className="w-3 h-3 shrink-0" style={{ color: 'var(--ok)' }} />}
+              <span className="truncate">{quote.dex}</span>
+            </span>
+            <svg className="flex-1 h-3 min-w-[16px]" viewBox="0 0 100 12" preserveAspectRatio="none" aria-hidden>
+              <line x1="0" y1="6" x2="100" y2="6" stroke="var(--ac2)" strokeWidth="2" strokeLinecap="round" className="sw-flow" />
+            </svg>
+            <ArrowRight className="w-3.5 h-3.5 -ml-1.5 shrink-0" style={{ color: 'var(--ac2)' }} />
+            <CoinIcon symbol={toToken.symbol} verified={toToken.verified} size={26} />
+          </div>
+        )}
       </div>
 
-      {mode === 'bridge' && (
-        <div className="cru-card p-4 space-y-1.5 anim-pop">
-          <div className="text-[15px] font-bold">{tr('swap.bridgeSoonTitle')}</div>
-          <div className="text-[13px] leading-[19px]" style={{ color: 'var(--tx2)' }}>
-            {tr('swap.bridgeSoonBody')}
-          </div>
+      {/* Rate row + details accordion */}
+      {quote && mode !== 'bridge' && (
+        <div className="cru-card px-3.5 py-2.5 sw-in">
+          <button
+            type="button"
+            onClick={() => setShowDetails((v) => !v)}
+            aria-expanded={showDetails}
+            className="tap w-full flex items-center justify-between gap-2 text-[13px]"
+          >
+            <span key={rateText(rate)} className="sw-in font-semibold tabular-nums truncate">
+              1 {fromToken.symbol} ≈ {rateText(rate)} {toToken.symbol}
+            </span>
+            <span className="inline-flex items-center gap-1.5 shrink-0" style={{ color: 'var(--tx2)' }}>
+              <span className="text-[11px] font-bold px-1.5 py-0.5 rounded-md"
+                style={quote.isLiveQuote ? { backgroundColor: 'var(--t1)', color: 'var(--ok)' } : { backgroundColor: 'color-mix(in srgb, var(--warn) 16%, transparent)', color: 'var(--warn)' }}>
+                {quote.isLiveQuote ? L('LIVE') : 'SPOT'}
+              </span>
+              <ChevronDown className="w-4 h-4" style={{ transform: showDetails ? 'rotate(180deg)' : 'none', transition: 'transform .25s' }} />
+            </span>
+          </button>
+          {showDetails && (
+            <div className="sw-in mt-1.5 pt-1.5 divide-y" style={{ borderTop: '1px solid var(--elev)' }}>
+              {row(L('Interface fee'), `${feeTier.swapFeePct.toFixed(2)}% · ${feeTier.label}`)}
+              {row(L('Network fee'), fromToken.chain === 'TON' ? '~0.3 TON' : L('Depends on the network'))}
+              {quote.isLiveQuote && row(L('Price impact'), `${quote.priceImpactPct}%`)}
+              {row(
+                L('Slippage limit'),
+                <label className="inline-flex items-center gap-2 cursor-pointer">
+                  <ShieldCheck className="w-4 h-4" style={{ color: 'var(--ok)' }} />
+                  <span>{canLive ? '1%' : '0.5%'}</span>
+                  <input
+                    type="checkbox"
+                    aria-label={L('Slippage Guard (0.5%)')}
+                    checked={mevShield}
+                    onChange={(e) => setMevShield(e.target.checked)}
+                    className="w-4 h-4 accent-[#6f9400]"
+                  />
+                </label>
+              )}
+            </div>
+          )}
         </div>
       )}
 
-      {/* 24h Market Movers Strip (C19) */}
+      {/* Trending movers */}
       {trendingMovers.length > 0 && (
         <div className="flex gap-2 overflow-x-auto no-scrollbar">
           {trendingMovers.map((t) => {
@@ -230,9 +451,10 @@ export const SwapTab: React.FC = () => {
                   if (fromId === t.id) setFromId('usdt-ton');
                   setMode('instant');
                 }}
-                className="tap shrink-0 px-3 h-9 rounded-[12px] flex items-center gap-1.5 text-[12px] font-semibold tabular-nums"
+                className="tap shrink-0 pl-1.5 pr-3 h-10 rounded-full flex items-center gap-1.5 text-[12px] font-semibold tabular-nums"
                 style={{ backgroundColor: 'var(--surf)' }}
               >
+                <CoinIcon symbol={t.symbol} verified={t.verified} size={26} />
                 <span>{t.symbol}</span>
                 <span style={{ color: ch.color }}>{ch.text}</span>
               </button>
@@ -240,85 +462,6 @@ export const SwapTab: React.FC = () => {
           })}
         </div>
       )}
-
-      {/* You Send / You Get Pair Cards */}
-      <div className="space-y-2.5 relative">
-        {/* You Send */}
-        <div className="cru-card p-4 space-y-2">
-          <div className="flex items-center justify-between text-[12px]" style={{ color: 'var(--tx2)' }}>
-            <span className="font-medium">{tr('swap.youSend')}</span>
-            <button
-              type="button"
-              onClick={() => setAmountIn(fromToken.balance > 0 ? String(fromToken.balance) : '10')}
-              className="font-medium hover:underline"
-            >
-              {L('Balance')}: {fromToken.balance.toFixed(4)} {fromToken.symbol}
-            </button>
-          </div>
-          <div className="flex items-center gap-3">
-            <TokenPicker compact tokens={pickable} value={fromId} onChange={setFromId} currency={currency} />
-            <input
-              type="number"
-              value={amountIn}
-              onChange={(e) => setAmountIn(e.target.value)}
-              placeholder="0.00"
-              className="flex-1 min-w-0 text-right bg-transparent text-[28px] font-bold tracking-[-0.02em] outline-none"
-            />
-          </div>
-        </div>
-
-        {/* Floating Swap Flip Button */}
-        <div className="flex justify-center -my-4 relative z-10">
-          <button
-            onClick={() => {
-              if (mode === 'dust') return;
-              const tmp = fromId;
-              setFromId(toId);
-              setToId(tmp);
-            }}
-            aria-label={L('Swap pair direction')}
-            className="tap w-10 h-10 rounded-full flex items-center justify-center shadow-md"
-            style={{
-              backgroundColor: 'var(--ac)',
-              color: 'var(--acfg)',
-              border: '3px solid var(--bg)',
-            }}
-          >
-            <ArrowDownUp className="w-4 h-4 stroke-[2.2]" />
-          </button>
-        </div>
-
-        {/* You Get */}
-        <div className="cru-card p-4 space-y-2">
-          <div className="flex items-center justify-between text-[12px]" style={{ color: 'var(--tx2)' }}>
-            <span className="font-medium">
-              {mode === 'dust' ? L('Converted into $CRU') : tr('swap.youGet')}
-            </span>
-            {quote && (
-              <span className="font-semibold" style={{ color: 'var(--ok)' }}>
-                ≈ {formatCurrency(quote.usdOut, currency)}
-              </span>
-            )}
-          </div>
-          <div className="flex items-center gap-3">
-            <TokenPicker compact showBalances={false} disabled={mode === 'dust'} tokens={pickable} value={mode === 'dust' ? 'cru-ton' : toId} onChange={setToId} currency={currency} />
-            {/* C16: Shimmer skeleton while loading, explicit message when quote unavailable */}
-            <div className="flex-1 min-w-0 text-right flex items-center justify-end">
-              {loadingQuote ? (
-                <div className="h-8 w-28 rounded-[10px] sk" aria-label={L('Loading quote')} />
-              ) : quote ? (
-                <span className="text-[28px] font-bold tracking-[-0.02em] tabular-nums truncate">
-                  {quote.amountOut.toFixed(4)}
-                </span>
-              ) : (
-                <span className="text-[12px] font-semibold leading-tight" style={{ color: 'var(--tx2)' }}>
-                  {L('Quote unavailable · Indicative rate')}
-                </span>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
 
       {canLive && confirmLive && quote && (
         <div className="cru-card p-4 text-[13px] space-y-1.5 anim-pop">
@@ -341,41 +484,11 @@ export const SwapTab: React.FC = () => {
         </div>
       )}
 
-      {/* How this swap is priced and executed, in plain words */}
-      {quote && mode !== 'bridge' && (
-        <div className="px-1 text-[12px] leading-[17px]" style={{ color: 'var(--tx2)' }}>
-          {fromToken.chain === 'TON' && toToken.chain === 'TON'
-            ? tr('swap.routeTon')
-            : fromToken.chain === toToken.chain
-            ? tr('swap.routeEvm')
-            : tr('swap.routeCross')}{' '}
-          {canLive ? tr('swap.liveNote') : tr('swap.previewNote')}
-        </div>
-      )}
-
-      {/* C15: Explore Mode vs Demo / Simulation Warning */}
-      {!hasVault ? (
-        <div
-          className="px-4 py-3 rounded-[16px] flex items-center justify-between gap-3"
-          style={{ backgroundColor: 'var(--surf)' }}
-        >
-          <span className="text-[13px] font-semibold">{tr('swap.createWalletPrompt')}</span>
-          <button
-            onClick={() => openModal('onboarding', true)}
-            className="tap px-3.5 h-9 rounded-[12px] text-[12px] font-bold shrink-0"
-            style={{ backgroundColor: 'var(--ac)', color: 'var(--acfg)' }}
-          >
-            {tr('swap.createWalletBtn')}
-          </button>
-        </div>
-      ) : (
+      {hasVault && (
         amountNum > fromToken.balance && (
           <div
             className="px-3.5 py-2.5 rounded-[14px] text-[12px] font-medium flex items-center gap-2"
-            style={{
-              backgroundColor: 'color-mix(in srgb, var(--warn) 13%, var(--surf))',
-              color: 'var(--warn)',
-            }}
+            style={{ backgroundColor: 'color-mix(in srgb, var(--warn) 13%, var(--surf))', color: 'var(--warn)' }}
           >
             <AlertTriangle className="w-4 h-4 shrink-0" />
             <span>{L('Demo / Simulation Mode: Insufficient balance (0 real funds moved)')}</span>
@@ -414,58 +527,6 @@ export const SwapTab: React.FC = () => {
         </div>
       )}
 
-      {/* Quote Status Pill (matches s-Swap LIVE pill) */}
-      {quote && (
-        <div className="cru-card px-4 py-3 space-y-1.5">
-          <div className="flex items-center justify-between gap-2 text-[12px]">
-            <div className="flex items-center gap-2 min-w-0">
-              <span
-                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0"
-                style={
-                  quote.isLiveQuote
-                    ? { backgroundColor: 'var(--t1)', color: 'var(--ok)' }
-                    : {
-                        backgroundColor: 'color-mix(in srgb, var(--warn) 16%, transparent)',
-                        color: 'var(--warn)',
-                      }
-                }
-              >
-                {quote.isLiveQuote ? (
-                  <>
-                    <CheckCircle2 className="w-3 h-3" /> {L('LIVE')}
-                  </>
-                ) : (
-                  'SPOT'
-                )}
-              </span>
-              <span className="font-semibold truncate">{quote.dex}</span>
-            </div>
-            {quote.isLiveQuote && (
-              <span className="font-semibold shrink-0" style={{ color: 'var(--ok)' }}>
-                {L('Price impact')} {quote.priceImpactPct}%
-              </span>
-            )}
-          </div>
-          <div className="text-[11px]" style={{ color: 'var(--tx2)' }}>
-            {quote.isLiveQuote ? L('Live pool simulation from the STON.fi API.') : L('Indicative rate from market prices. A live quote is shown when the exchange answers.')}
-          </div>
-        </div>
-      )}
-
-      {/* Slippage Guard Row */}
-      <label className="cru-card px-4 py-3 flex items-center justify-between cursor-pointer text-[13px]">
-        <span className="flex items-center gap-2 font-semibold">
-          <ShieldCheck className="w-4 h-4" style={{ color: 'var(--ok)' }} />
-          {L('Slippage Guard (0.5%)')}
-        </span>
-        <input
-          type="checkbox"
-          checked={mevShield}
-          onChange={(e) => setMevShield(e.target.checked)}
-          className="w-4 h-4 accent-[#6f9400]"
-        />
-      </label>
-
       {/* Primary Action Button */}
       {mode === 'limit' ? (
         <button
@@ -477,7 +538,7 @@ export const SwapTab: React.FC = () => {
                 amountIn: amountNum,
                 triggerPriceUsd: Number(triggerPrice) || toToken.priceUsd,
                 orderKind: limitKind,
-                protocol: fromToken.chain === 'TON' ? 'STON.fi Conditional Preview' : '1inch Limit Order Preview',
+                protocol: fromToken.chain === 'TON' ? 'STON.fi Conditional Preview' : L('Limit Order Preview'),
               });
               claimQuest('first-swap');
             })
@@ -536,6 +597,41 @@ export const SwapTab: React.FC = () => {
                 </button>
               </div>
             ))}
+        </div>
+      )}
+      {showInfo && (
+        <div
+          className="fixed inset-0 z-[85] flex items-end sm:items-center justify-center sm:p-4 anim-fade"
+          style={{ backgroundColor: 'var(--scrim)' }}
+          onClick={() => setShowInfo(false)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={L('About swaps')}
+            className="w-full max-w-[430px] cru-sheet sheetin p-5 space-y-3 max-h-[85vh] overflow-y-auto text-left"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="flex items-center justify-between">
+              <div className="text-[20px] font-bold">{L('About swaps')}</div>
+              <button onClick={() => setShowInfo(false)} aria-label={tr('common.close')} className="tap cru-icon-btn">
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <p className="text-[13px] leading-[19px]" style={{ color: 'var(--tx2)' }}>
+              {sameTon ? tr('swap.routeTon') : fromToken.chain === toToken.chain ? tr('swap.routeEvm') : tr('swap.routeCross')}
+            </p>
+            <p className="text-[13px] leading-[19px]" style={{ color: 'var(--tx2)' }}>
+              {canLive ? tr('swap.liveNote') : tr('swap.previewNote')}
+            </p>
+            <p className="text-[13px] leading-[19px]" style={{ color: 'var(--tx2)' }}>
+              {quote?.isLiveQuote
+                ? L('Live pool simulation from the STON.fi API.')
+                : L('Indicative rate from market prices. A live quote is shown when the exchange answers.')}
+            </p>
+            <div className="text-[14px] font-bold pt-1">{tr('swap.bridgeSoonTitle')}</div>
+            <p className="text-[13px] leading-[19px]" style={{ color: 'var(--tx2)' }}>{tr('swap.bridgeSoonBody')}</p>
+          </div>
         </div>
       )}
     </div>

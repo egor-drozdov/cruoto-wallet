@@ -9,7 +9,7 @@ import { planSend } from '../../services/txEngine';
 import { estimateTransferFee, type FeeEstimate } from '../../services/chains/fees';
 import { TokenPicker } from '../TokenPicker';
 import { CoinIcon } from '../CoinIcon';
-import { t as tr } from '../../i18n';
+import { t as tr, L } from '../../i18n';
 import type { TokenAsset } from '../../types/wallet';
 
 export const SendModal: React.FC = () => {
@@ -246,7 +246,7 @@ export const SendModal: React.FC = () => {
             onClick={() => {
               if (recipient.trim() && family) {
                 addContact({
-                  name: `Contact ${contacts.length + 1}`,
+                  name: L('Contact {n}', { n: contacts.length + 1 }),
                   address: recipient.trim(),
                   chain: family,
                   defaultMemo: memo || undefined,
@@ -373,9 +373,9 @@ export const SendModal: React.FC = () => {
           style={{ backgroundColor: 'color-mix(in srgb, var(--warn) 14%, var(--surf))', color: 'var(--warn)' }}
         >
           <div className="font-bold flex items-center gap-1.5">
-            <AlertTriangle className="w-4 h-4" /> CEX Memo Guard ({cexDetected})
+            <AlertTriangle className="w-4 h-4" /> {L('CEX Memo Guard')} ({cexDetected})
           </div>
-          <p>This looks like an exchange address. A Memo / Tag is required.</p>
+          <p>{L('This looks like an exchange address. A Memo / Tag is required.')}</p>
         </div>
       )}
 

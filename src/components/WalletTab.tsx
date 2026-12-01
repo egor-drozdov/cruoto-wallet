@@ -18,11 +18,9 @@ import {
   CheckCircle2,
   Lock,
   Binoculars,
-  PackageOpen,
   Clock,
-  LineChart,
-  GraduationCap,
-  ShieldCheck,
+  ChevronRight,
+  Target,
 } from 'lucide-react';
 import { useWallet } from '../context/WalletContext';
 import { BRAND_CONFIG } from '../config/brand';
@@ -31,11 +29,17 @@ import { formatChangePct } from '../utils/format';
 import { t as tr, L } from '../i18n';
 import { CoinIcon } from './CoinIcon';
 import { MarketList } from './MarketList';
+import { ExploreHome } from './home/ExploreHome';
 import { WalletStatus } from './WalletStatus';
 import { PINNED_TOKEN_IDS } from '../services/chains/catalog';
 import { fetchChainHistory } from '../services/chains/history';
-import { networkLabel } from '../services/chains/networks';
 import type { TxRecord } from '../types/wallet';
+import { useSavingsGoals } from '../hooks/useSavingsGoals';
+import { totalEarmarked } from '../services/goals';
+import { HistorySheet } from './wallet/HistorySheet';
+import { GiftsPanel } from './wallet/GiftsPanel';
+import { TxRow } from './wallet/TxRow';
+import { mergeActivity } from './wallet/historyUtils';
 
 function getTokenTileStyle(symbol: string, verified: boolean): { bg: string; fg: string; glyph: string } {
   if (!verified) return { bg: 'color-mix(in srgb, var(--bad) 16%, transparent)', fg: 'var(--bad)', glyph: '?' };
@@ -68,8 +72,6 @@ export const WalletTab: React.FC = () => {
     isRefreshing,
     pricesStale,
     networkUnavailable,
-    weakPinWarning,
-    dismissWeakPinWarning,
     refreshLiveData,
     openModal,
     setActiveTab,
@@ -82,7 +84,8 @@ export const WalletTab: React.FC = () => {
 
   const [view, setView] = useState<'tokens' | 'nfts' | 'whales'>('tokens');
   const [chainTxs, setChainTxs] = useState<TxRecord[]>([]);
-  const [showAllActivity, setShowAllActivity] = useState(false);
+  const [historyOpen, setHistoryOpen] = useState(false);
+  const { goals } = useSavingsGoals();
   useEffect(() => {
     if (!activeAccount || !isUnlocked) {
       setChainTxs([]);
@@ -100,10 +103,7 @@ export const WalletTab: React.FC = () => {
       window.clearInterval(timer);
     };
   }, [activeAccount, isUnlocked]);
-  const activity = useMemo(() => {
-    const local = new Set(txs.map((t) => t.hash));
-    return [...txs, ...chainTxs.filter((c) => !local.has(c.hash))].sort((x, y) => y.timestamp - x.timestamp);
-  }, [txs, chainTxs]);
+  const activity = useMemo(() => mergeActivity(txs, chainTxs), [txs, chainTxs]);
 
   const [showMoreTools, setShowMoreTools] = useState(false);
   const [showCustomImport, setShowCustomImport] = useState(false);
@@ -118,94 +118,19 @@ export const WalletTab: React.FC = () => {
   };
 
   // === EXPLORE MODE (s-Explore) when no local vault exists yet ===
-  if (!hasVault) {
-    return (
-      <div className="space-y-5 pt-2">
-        <div>
-          <div className="text-[14px] font-medium" style={{ color: 'var(--tx2)' }}>
-            {tr('wallet.market')}
-          </div>
-          <h1 className="text-[32px] leading-[38px] font-bold tracking-[-0.02em] mt-1">
-            {tr('wallet.exploreHeadline1')}
-            <br />
-            {tr('wallet.exploreHeadline2')}
-          </h1>
-          <p className="mt-2 text-[14px] leading-[20px]" style={{ color: 'var(--tx2)' }}>
-            {tr('wallet.exploreSub')}
-          </p>
-        </div>
-
-        {/* What you can do before creating a wallet */}
-        <div className="grid grid-cols-1 gap-2">
-          {(
-            [
-              [LineChart, 'wallet.explore.f1.title', 'wallet.explore.f1.body', 'var(--t1)', 'var(--ok)'],
-              [GraduationCap, 'wallet.explore.f2.title', 'wallet.explore.f2.body', 'var(--t3)', 'var(--ac2)'],
-              [ShieldCheck, 'wallet.explore.f3.title', 'wallet.explore.f3.body', 'var(--t2)', '#1aa37a'],
-            ] as const
-          ).map(([Icon, title, body, tint, fg], i) => (
-            <div
-              key={title}
-              className="cru-card p-3.5 flex items-start gap-3 anim-pop"
-              style={{ animationDelay: `${i * 90}ms` }}
-            >
-              <div
-                className="w-10 h-10 rounded-[12px] flex items-center justify-center shrink-0"
-                style={{ backgroundColor: tint, color: fg }}
-              >
-                <Icon className="w-5 h-5" />
-              </div>
-              <div>
-                <div className="text-[14px] font-semibold">{tr(title)}</div>
-                <div className="text-[12px] leading-[17px] mt-0.5" style={{ color: 'var(--tx2)' }}>
-                  {tr(body)}
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-
-        {/* Live market list: BTC, ETH, USDT, $CRU first (tap a coin for chart & paper trading) */}
-        <MarketList />
-
-        {/* Lime Onboarding Hero Banner (matches s-Explore + B7) */}
-        <div
-          className="p-5 rounded-[18px] space-y-4"
-          style={{ backgroundColor: 'var(--ac)', color: 'var(--acfg)' }}
-        >
-          <div className="space-y-2">
-            <div className="text-[20px] leading-[26px] font-bold">
-              {tr('wallet.ctaTitle')}
-            </div>
-            <div
-              className="inline-flex text-[12px] font-bold px-2.5 py-1 rounded-full"
-              style={{ backgroundColor: 'rgba(0,0,0,0.12)' }}
-            >
-              {BRAND_CONFIG.IS_CRU_DEPLOYED
-                ? tr('wallet.ctaRewardLive')
-                : tr('wallet.ctaRewardPreLaunch')}
-            </div>
-          </div>
-          <button
-            onClick={() => openModal('onboarding', true)}
-            className="tap w-full h-[52px] rounded-[16px] text-[16px] font-semibold flex items-center justify-center"
-            style={{ backgroundColor: 'var(--cta-dark-bg)', color: 'var(--cta-dark-fg)' }}
-          >
-            {tr('wallet.getStarted')}
-          </button>
-        </div>
-      </div>
-    );
-  }
+  if (!hasVault) return <ExploreHome />;
 
   // Weighted 24h portfolio change
   const delta24hUsd = tokens.reduce(
     (sum, t) => sum + t.balance * t.priceUsd * (t.change24h / 100),
     0
   );
+  const setAsideUsd = goals.length
+    ? tokens.reduce((sum, t) => sum + Math.min(t.balance, totalEarmarked(goals, t.id)) * t.priceUsd, 0)
+    : 0;
   const delta24hPct = totalPortfolioUsd > 0 ? (delta24hUsd / totalPortfolioUsd) * 100 : 0;
   const gasLabel =
-    gasStatus.level === 'low' ? 'Gas Low' : gasStatus.level === 'normal' ? 'Gas Normal' : 'Gas High';
+    gasStatus.level === 'low' ? L('Gas Low') : gasStatus.level === 'normal' ? L('Gas Normal') : L('Gas High');
 
   return (
     <div className="space-y-5">
@@ -235,40 +160,6 @@ export const WalletTab: React.FC = () => {
             {tr('ui.unlock')}
           </span>
         </button>
-      )}
-
-      {/* Soft Weak-PIN Strengthening Prompt (A1) */}
-      {isUnlocked && weakPinWarning && (
-        <div
-          className="p-3.5 rounded-[18px] flex items-start justify-between gap-3"
-          style={{
-            backgroundColor: 'color-mix(in srgb, var(--warn) 13%, var(--surf))',
-            border: '1px solid color-mix(in srgb, var(--warn) 38%, transparent)',
-          }}
-        >
-          <div className="space-y-1">
-            <div className="text-[13px] font-bold">{tr('ui.strengthenPin')}</div>
-            <div className="text-[12px]" style={{ color: 'var(--tx2)' }}>
-              {tr('ui.strengthenBody')}
-            </div>
-            <div className="flex gap-2 pt-1">
-              <button
-                onClick={() => openModal('settings')}
-                className="tap px-3 py-1 rounded-lg text-[12px] font-bold"
-                style={{ backgroundColor: 'var(--ac)', color: 'var(--acfg)' }}
-              >
-                {tr('ui.updateInSettings')}
-              </button>
-              <button
-                onClick={dismissWeakPinWarning}
-                className="tap px-2.5 py-1 rounded-lg text-[12px] font-semibold"
-                style={{ color: 'var(--tx2)' }}
-              >
-                {tr('ui.later')}
-              </button>
-            </div>
-          </div>
-        </div>
       )}
 
       {/* Centered Portfolio Hero (matches s-Wallet) */}
@@ -305,6 +196,19 @@ export const WalletTab: React.FC = () => {
             );
           })()}
         </div>
+        {setAsideUsd > 0 && (
+          <button
+            onClick={() => setActiveTab('earn')}
+            className="tap chip-in mt-2 inline-flex items-center gap-1.5 px-3 h-7 rounded-full text-[12px] font-semibold tabular-nums"
+            style={{ backgroundColor: 'var(--t3)', color: 'var(--ac2)' }}
+          >
+            <Target className="w-3.5 h-3.5" />
+            {L('{set} set aside in goals · {free} available', {
+              set: formatCurrency(setAsideUsd, currency, privacyMode),
+              free: formatCurrency(Math.max(0, totalPortfolioUsd - setAsideUsd), currency, privacyMode),
+            })}
+          </button>
+        )}
         <WalletStatus />
       </div>
 
@@ -360,12 +264,12 @@ export const WalletTab: React.FC = () => {
       {showMoreTools && (
         <div className="grid grid-cols-2 gap-2.5 sheetin">
           {[
-            { label: 'Fragment / TG Stars', icon: Star, bg: 'var(--t1)', fg: 'var(--ok)', action: () => openModal('fragment', true) },
-            { label: 'Gift Check', icon: Gift, bg: 'var(--t3)', fg: 'var(--ac2)', action: () => openModal('gift', true) },
-            { label: 'Split Bill', icon: Users, bg: 'var(--t2)', fg: '#1aa37a', action: () => openModal('split', true) },
-            { label: 'Multi-Send', icon: Layers, bg: 'var(--t3)', fg: 'var(--ac2)', action: () => openModal('multisender', true) },
-            { label: 'Dust to $CRU', icon: Sparkles, bg: 'var(--t1)', fg: 'var(--ok)', action: () => setActiveTab('swap') },
-            { label: 'Add to Home +50', icon: Smartphone, bg: 'var(--t2)', fg: '#0098ea', action: handleInstallShortcut },
+            { label: L('Fragment / TG Stars'), icon: Star, bg: 'var(--t1)', fg: 'var(--ok)', action: () => openModal('fragment', true) },
+            { label: L('Gift Check'), icon: Gift, bg: 'var(--t3)', fg: 'var(--ac2)', action: () => openModal('gift', true) },
+            { label: L('Split Bill'), icon: Users, bg: 'var(--t2)', fg: '#1aa37a', action: () => openModal('split', true) },
+            { label: L('Multi-Send'), icon: Layers, bg: 'var(--t3)', fg: 'var(--ac2)', action: () => openModal('multisender', true) },
+            { label: L('Dust to $CRU'), icon: Sparkles, bg: 'var(--t1)', fg: 'var(--ok)', action: () => setActiveTab('swap') },
+            { label: L('Add to Home +50'), icon: Smartphone, bg: 'var(--t2)', fg: '#0098ea', action: handleInstallShortcut },
           ].map((tool) => (
             <button
               key={tool.label}
@@ -471,6 +375,11 @@ export const WalletTab: React.FC = () => {
                         : `${t.balance.toFixed(t.balance > 0 ? 4 : 2)} ${t.symbol}`}{' '}
                       · {t.chain}
                     </div>
+                    {totalEarmarked(goals, t.id) > 0 && !privacyMode && (
+                      <div className="text-[11px] mt-0.5 font-semibold truncate tabular-nums" style={{ color: 'var(--ac2)' }}>
+                        {L('{n} set aside', { n: `${Number(Math.min(t.balance, totalEarmarked(goals, t.id)).toPrecision(5))} ${t.symbol}` })}
+                      </div>
+                    )}
                   </div>
 
                   <div className="text-right shrink-0 tabular-nums">
@@ -541,41 +450,7 @@ export const WalletTab: React.FC = () => {
       )}
 
       {/* === NFTs & TELEGRAM GIFTS (matches s-Empty-States) === */}
-      {view === 'nfts' &&
-        (nfts.length === 0 ? (
-          <div className="cru-card p-6 text-center space-y-2">
-            <div
-              className="w-12 h-12 mx-auto rounded-[14px] flex items-center justify-center"
-              style={{ backgroundColor: 'var(--elev)', color: 'var(--tx2)' }}
-            >
-              <PackageOpen className="w-6 h-6" />
-            </div>
-            <div className="text-[16px] font-semibold">{tr('wallet.noNfts')}</div>
-            <div className="text-[13px]" style={{ color: 'var(--tx2)' }}>
-              {L('Gifts you receive in Telegram will appear here.')}
-            </div>
-          </div>
-        ) : (
-          <div className="grid grid-cols-2 gap-3">
-            {nfts.map((n) => (
-              <div key={n.id} className="cru-card p-3.5 space-y-2">
-                <div
-                  className="h-24 rounded-[14px] flex items-center justify-center text-4xl"
-                  style={{ backgroundColor: 'var(--t3)' }}
-                >
-                  {n.emoji}
-                </div>
-                <div className="text-[14px] font-semibold truncate">{n.name}</div>
-                <div className="flex items-center justify-between text-[12px]" style={{ color: 'var(--tx2)' }}>
-                  <span>{n.collection}</span>
-                  <span className="font-semibold" style={{ color: 'var(--ok)' }}>
-                    ~${n.floorPriceUsd}
-                  </span>
-                </div>
-              </div>
-            ))}
-          </div>
-        ))}
+      {view === 'nfts' && <GiftsPanel nfts={nfts} />}
 
       {/* === WHALES (matches s-Empty-States) === */}
       {view === 'whales' && (
@@ -667,14 +542,19 @@ export const WalletTab: React.FC = () => {
 
       {/* === RECENT ACTIVITY: this app's transfers plus history read from the networks === */}
       <div className="space-y-2.5 pt-1">
-        <div className="flex items-center justify-between px-1">
+        <button
+          onClick={() => activity.length > 0 && setHistoryOpen(true)}
+          className="tap w-full flex items-center justify-between px-1 text-left"
+          aria-label={L('All transactions')}
+        >
           <span className="text-[14px] font-semibold">{tr('wallet.recentActivity')}</span>
           {activity.length > 0 && (
-            <span className="text-[12px] font-medium" style={{ color: 'var(--tx2)' }}>
+            <span className="text-[12px] font-medium inline-flex items-center gap-0.5" style={{ color: 'var(--tx2)' }}>
               {tr('act.count', { n: activity.length })}
+              <ChevronRight className="w-4 h-4" />
             </span>
           )}
-        </div>
+        </button>
 
         {activity.length === 0 ? (
           <div className="cru-card p-5 flex items-center gap-3.5">
@@ -692,60 +572,39 @@ export const WalletTab: React.FC = () => {
             </div>
           </div>
         ) : (
-          activity.slice(0, showAllActivity ? 30 : 6).map((tx) => {
-            const incoming = tx.type === 'receive';
-            const label =
-              tx.type === 'receive' ? tr('act.received') : tx.type === 'send' ? tr('act.sent') : tx.type === 'swap' ? tr('act.swap') : tr('act.other');
-            const statusLabel =
-              tx.status === 'confirmed' ? tr('act.confirmed') : tx.status === 'pending' ? tr('act.pending') : tx.status === 'failed' ? tr('act.failed') : tr('act.simulated');
-            const statusColor =
-              tx.status === 'confirmed' ? 'var(--ok)' : tx.status === 'failed' ? 'var(--bad)' : 'var(--warn)';
-            return (
-              <button
-                key={tx.id}
-                onClick={() => {
-                  setSelectedTx(tx);
-                  openModal('explorer', false);
-                }}
-                className="tap w-full cru-card p-3.5 flex items-center gap-3 text-left"
-              >
-                <div
-                  className="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
-                  style={{ backgroundColor: incoming ? 'var(--t1)' : 'var(--elev)', color: incoming ? 'var(--ok)' : 'var(--tx)' }}
-                >
-                  {incoming ? <ArrowDownLeft className="w-5 h-5" /> : tx.type === 'swap' ? <ArrowLeftRight className="w-5 h-5" /> : <ArrowUpRight className="w-5 h-5" />}
-                </div>
-                <div className="flex-1 min-w-0">
-                  <div className="text-[14px] font-semibold truncate">
-                    {label} · {tx.symbol}
-                  </div>
-                  <div className="text-[12px] mt-0.5 truncate" style={{ color: 'var(--tx2)' }}>
-                    {networkLabel(tx.chain)} · {new Date(tx.timestamp).toLocaleString([], { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
-                  </div>
-                </div>
-                <div className="text-right shrink-0">
-                  <div className="text-[14px] font-semibold tabular-nums" style={{ color: incoming ? 'var(--ok)' : undefined }}>
-                    {incoming ? '+' : tx.type === 'send' ? '−' : ''}
-                    {Number(tx.amount.toFixed(6))} {tx.symbol.includes('→') ? '' : tx.symbol}
-                  </div>
-                  <div className="text-[11px] font-semibold mt-0.5" style={{ color: statusColor }}>
-                    {statusLabel}
-                  </div>
-                </div>
-              </button>
-            );
-          })
+          activity.slice(0, 5).map((tx, i) => (
+            <TxRow
+              key={tx.id}
+              tx={tx}
+              index={i}
+              onOpen={(x) => {
+                setSelectedTx(x);
+                openModal('explorer', false);
+              }}
+            />
+          ))
         )}
-        {activity.length > 6 && (
+        {activity.length > 0 && (
           <button
-            onClick={() => setShowAllActivity((v) => !v)}
-            className="tap w-full h-10 rounded-[12px] text-[13px] font-semibold"
-            style={{ backgroundColor: 'var(--surf)', color: 'var(--tx2)' }}
+            onClick={() => setHistoryOpen(true)}
+            className="tap w-full h-11 rounded-[12px] text-[13px] font-bold inline-flex items-center justify-center gap-1"
+            style={{ backgroundColor: 'var(--t3)', color: 'var(--ac2)' }}
           >
-            {showAllActivity ? tr('wallet.showFewer') : tr('act.showAll')}
+            {L('All transactions')} <ChevronRight className="w-4 h-4" />
           </button>
         )}
       </div>
+
+      {historyOpen && (
+        <HistorySheet
+          activity={activity}
+          onClose={() => setHistoryOpen(false)}
+          onOpenTx={(x) => {
+            setSelectedTx(x);
+            openModal('explorer', false);
+          }}
+        />
+      )}
     </div>
   );
 };

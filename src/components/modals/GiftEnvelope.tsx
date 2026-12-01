@@ -6,7 +6,7 @@ import { L } from '../../i18n';
 export const GiftEnvelope: React.FC = () => {
   const { closeModal, claimQuest, showToast } = useWallet();
   const [giftAmount, setGiftAmount] = useState('5.00');
-  const [giftNote, setGiftNote] = useState('Happy Birthday!');
+  const [giftNote, setGiftNote] = useState(L('Happy Birthday!'));
   const [generatedGiftLink, setGeneratedGiftLink] = useState('');
 
   return (

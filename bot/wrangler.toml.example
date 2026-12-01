@@ -1,0 +1,20 @@
+# Copy to bot/wrangler.toml, then fill in database_id (printed by `wrangler d1 create`).
+name = "cruoto-rewards"
+main = "src/index.ts"
+compatibility_date = "2025-01-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "cruoto-rewards"
+database_id = "PASTE_DATABASE_ID_HERE"
+
+[vars]
+MINI_APP_URL = "https://egor-drozdov.github.io/cruoto-wallet/"
+ALLOWED_ORIGIN = "https://egor-drozdov.github.io"
+BOT_USERNAME = ""                # without @, for referral links
+ADMIN_IDS = ""                   # comma separated Telegram IDs, e.g. "123456789"
+REQUIRED_CHANNELS = ""           # empty = gate off. e.g. "@cruoto_news,@cruoto_chat"
+DISTRIBUTION_STARTED = "false"   # "true" turns on the leaderboard
+BLOCKED_PHONE_PREFIXES = ""      # optional, digits, comma separated
+
+# Secrets (never put them here): wrangler secret put BOT_TOKEN | WEBHOOK_SECRET | PHONE_SALT
