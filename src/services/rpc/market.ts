@@ -59,7 +59,7 @@ export interface MarketSnapshot {
   /** Units of each display currency per 1 USD. */
   fx: Record<DisplayCurrency, number>;
   at: number;
-  source: 'coingecko' | 'binance' | 'cache';
+  source: 'coingecko' | 'binance' | 'llama' | 'cache';
 }
 
 export const FALLBACK_FX: Record<DisplayCurrency, number> = {
@@ -134,40 +134,51 @@ async function fromCoinGecko(): Promise<MarketSnapshot> {
   return { prices, fx, at: Date.now(), source: 'coingecko' };
 }
 
-/** Binance public market-data mirror (CORS enabled, no key). Prices are in USDT, treated as USD. */
-const BINANCE_PAIRS: Record<string, string> = {
-  bitcoin: 'BTCUSDT',
-  ethereum: 'ETHUSDT',
-  'the-open-network': 'TONUSDT',
-  'usd-coin': 'USDCUSDT',
-  binancecoin: 'BNBUSDT',
-  solana: 'SOLUSDT',
-  tron: 'TRXUSDT',
-  'polygon-ecosystem-token': 'POLUSDT',
-  arbitrum: 'ARBUSDT',
-  notcoin: 'NOTUSDT',
-  dogecoin: 'DOGEUSDT',
-  ripple: 'XRPUSDT',
-  cardano: 'ADAUSDT',
-  chainlink: 'LINKUSDT',
-  uniswap: 'UNIUSDT',
-  litecoin: 'LTCUSDT',
-  'avalanche-2': 'AVAXUSDT',
+/**
+ * Binance public market-data mirror (CORS enabled, no key). Prices are in USDT, treated as USD.
+ * Each coin lists candidate pairs because tickers get renamed (Toncoin now trades as GRAMUSDT and the
+ * old TONUSDT row is frozen). Rows that have not traded recently are ignored, never trusted.
+ */
+const BINANCE_PAIRS: Record<string, string[]> = {
+  bitcoin: ['BTCUSDT'],
+  ethereum: ['ETHUSDT'],
+  'the-open-network': ['GRAMUSDT', 'TONUSDT'],
+  'usd-coin': ['USDCUSDT'],
+  binancecoin: ['BNBUSDT'],
+  solana: ['SOLUSDT'],
+  tron: ['TRXUSDT'],
+  'polygon-ecosystem-token': ['POLUSDT'],
+  arbitrum: ['ARBUSDT'],
+  notcoin: ['NOTUSDT'],
+  dogecoin: ['DOGEUSDT'],
+  ripple: ['XRPUSDT'],
+  cardano: ['ADAUSDT'],
+  chainlink: ['LINKUSDT'],
+  uniswap: ['UNIUSDT'],
+  litecoin: ['LTCUSDT'],
+  'avalanche-2': ['AVAXUSDT'],
 };
+const MAX_QUOTE_AGE_MS = 15 * 60 * 1000;
 
 async function fromBinance(): Promise<MarketSnapshot> {
-  const symbols = encodeURIComponent(JSON.stringify(Object.values(BINANCE_PAIRS)));
+  const all = [...new Set(Object.values(BINANCE_PAIRS).flat())];
   const res = await fetchWithTimeout(
-    `https://data-api.binance.vision/api/v3/ticker/24hr?symbols=${symbols}`,
+    `https://data-api.binance.vision/api/v3/ticker/24hr?symbols=${encodeURIComponent(JSON.stringify(all))}`,
     { method: 'GET' },
     RPC_TIMEOUT_MS
   );
   if (!res.ok) throw new Error(`Binance ${res.status}`);
-  const rows = (await res.json()) as { symbol: string; lastPrice: string; priceChangePercent: string }[];
-  const bySymbol = new Map(rows.map((r) => [r.symbol, r]));
+  const rows = (await res.json()) as {
+    symbol: string;
+    lastPrice: string;
+    priceChangePercent: string;
+    closeTime: number;
+  }[];
+  const now = Date.now();
+  const fresh = new Map(rows.filter((r) => now - r.closeTime < MAX_QUOTE_AGE_MS).map((r) => [r.symbol, r]));
   const prices: Record<string, PriceQuote> = {};
-  for (const [cg, pair] of Object.entries(BINANCE_PAIRS)) {
-    const r = bySymbol.get(pair);
+  for (const [cg, pairs] of Object.entries(BINANCE_PAIRS)) {
+    const r = pairs.map((p) => fresh.get(p)).find(Boolean);
     const usd = r ? Number(r.lastPrice) : NaN;
     if (r && Number.isFinite(usd) && usd > 0) {
       prices[cg] = { usd, change24h: Number(Number(r.priceChangePercent).toFixed(2)) };
@@ -178,18 +189,84 @@ async function fromBinance(): Promise<MarketSnapshot> {
   prices.tether = { usd: 1, change24h: 0 };
   prices.dai = { usd: 1, change24h: 0 };
   if (prices.bitcoin) prices['wrapped-bitcoin'] = { ...prices.bitcoin };
-  // Binance has no fiat rates: keep the last known ones.
+  // Binance has no fiat rates: they are added by refreshMarketSnapshot.
   return { prices, fx: { ...(latest?.fx ?? FALLBACK_FX) }, at: Date.now(), source: 'binance' };
 }
 
+/** DefiLlama coin prices: free, no key, CORS enabled, covers every CoinGecko id (no 24h change). */
+async function fromLlama(): Promise<MarketSnapshot> {
+  const ids = MARKET_COINS.map((c) => c.cg).filter((x): x is string => Boolean(x));
+  const res = await fetchWithTimeout(
+    `https://coins.llama.fi/prices/current/${ids.map((i) => `coingecko:${i}`).join(',')}`,
+    { method: 'GET' },
+    RPC_TIMEOUT_MS
+  );
+  if (!res.ok) throw new Error(`Llama ${res.status}`);
+  const data = (await res.json()) as { coins?: Record<string, { price?: number }> };
+  const prices: Record<string, PriceQuote> = {};
+  for (const id of ids) {
+    const p = data.coins?.[`coingecko:${id}`]?.price;
+    if (typeof p === 'number' && p > 0) {
+      prices[id] = { usd: p, change24h: latest?.prices[id]?.change24h ?? 0 };
+    }
+  }
+  if (Object.keys(prices).length === 0) throw new Error('Llama empty');
+  return { prices, fx: { ...(latest?.fx ?? FALLBACK_FX) }, at: Date.now(), source: 'llama' };
+}
+
+/** Fiat rates (units per 1 USD) from open.er-api.com: free, no key, CORS enabled, refreshed daily. */
+const FX_KEY = 'cruoto_fx_v1';
+const FX_TTL_MS = 6 * 60 * 60 * 1000;
+async function fetchFiatRates(): Promise<Record<DisplayCurrency, number> | null> {
+  try {
+    const cached = JSON.parse(localStorage.getItem(FX_KEY) ?? 'null') as { at: number; fx: Record<DisplayCurrency, number> } | null;
+    if (cached && Date.now() - cached.at < FX_TTL_MS) return cached.fx;
+  } catch {
+    // ignore unreadable cache
+  }
+  try {
+    const res = await fetchWithTimeout('https://open.er-api.com/v6/latest/USD', { method: 'GET' }, RPC_TIMEOUT_MS);
+    if (!res.ok) return null;
+    const json = (await res.json()) as { result?: string; rates?: Record<string, number> };
+    if (json.result !== 'success' || !json.rates) return null;
+    const fx = { ...FALLBACK_FX } as Record<DisplayCurrency, number>;
+    for (const f of FIAT) {
+      const v = json.rates[f];
+      if (typeof v === 'number' && v > 0) fx[f] = v;
+    }
+    fx.USD = 1;
+    try {
+      localStorage.setItem(FX_KEY, JSON.stringify({ at: Date.now(), fx }));
+    } catch {
+      // storage full or unavailable
+    }
+    return fx;
+  } catch {
+    return null;
+  }
+}
+
 /**
- * Loads live prices and fiat rates. CoinGecko is the primary source; when it is rate limited
- * or unreachable the Binance public data mirror is used. If both fail the last cached snapshot is returned.
+ * Loads live prices and fiat rates from free, key-less sources, in this order:
+ * Binance public mirror (price + 24h change), DefiLlama (price), CoinGecko (price + change + fiat).
+ * Fiat rates come from open.er-api.com. If every source fails the last cached snapshot is returned.
  */
 export async function refreshMarketSnapshot(): Promise<{ snapshot: MarketSnapshot | null; live: boolean }> {
-  for (const source of [fromCoinGecko, fromBinance]) {
+  for (const source of [fromBinance, fromLlama, fromCoinGecko]) {
     try {
       const snap = await source();
+      // Fill any coin the first source could not price from the next free source (price only).
+      const missing = MARKET_COINS.filter((c) => c.cg && !snap.prices[c.cg]);
+      if (missing.length > 0 && source !== fromLlama) {
+        try {
+          const fill = await fromLlama();
+          for (const c of missing) if (c.cg && fill.prices[c.cg]) snap.prices[c.cg] = fill.prices[c.cg];
+        } catch {
+          // keep what we have
+        }
+      }
+      const fiat = await fetchFiatRates();
+      if (fiat) snap.fx = fiat;
       latest = snap;
       writeCache(snap);
       return { snapshot: snap, live: true };
