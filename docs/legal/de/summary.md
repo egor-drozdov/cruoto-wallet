@@ -2,6 +2,7 @@
 
 > Dies ist eine kurze Zusammenfassung zur Orientierung. Maßgeblich und rechtlich verbindlich sind die vollständigen Dokumente auf Englisch (und Russisch).
 
+- **Die gesamte Verantwortung liegt bei dir.** Cruoto ist ein Werkzeug. Nur du entscheidest, was du mit deiner Wallet tust, und nur du trägst das Ergebnis. Wir verwahren keine Schlüssel und können nichts wiederherstellen oder rückgängig machen.
 - **Du kontrollierst die Schlüssel.** Deine Wiederherstellungsphrase wird auf deinem Gerät erzeugt und verschlüsselt. Wir können weder auf dein Guthaben zugreifen noch es wiederherstellen.
 - **Keine Konten, kein Tracking.** Es gibt keine Datenbank, keine Analyse und keine Cookies. Öffentliche Dienste, die die App abfragt, sehen deine IP-Adresse und öffentliche Adressen.
 - **Transaktionen sind endgültig.** Eine Überweisung lässt sich nicht rückgängig machen. Prüfe Adresse, Netzwerk und Betrag vor dem Senden.

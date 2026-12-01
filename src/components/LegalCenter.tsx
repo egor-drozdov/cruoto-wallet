@@ -6,7 +6,6 @@ import { t as tr } from '../i18n';
 import {
   bundleFor,
   fillPlaceholders,
-  hasUnfilledPlaceholders,
   summaryFor,
   LEGAL_VERSION,
   type LegalDoc,
@@ -51,11 +50,10 @@ export const LegalCenter: React.FC = () => {
 
   if (!open) return null;
 
-  const { bundle, full } = bundleFor(locale);
+  const { bundle, full, docLang } = bundleFor(locale);
   const summary = full ? null : summaryFor(locale);
   const doc: LegalDoc | undefined = docId ? bundle.docs.find((d) => d.id === docId) : undefined;
   const pdfLang = locale === 'ru' ? 'ru' : 'en';
-  const draft = !BRAND_CONFIG.LEGAL.reviewed || hasUnfilledPlaceholders();
 
   return (
     <div
@@ -84,18 +82,13 @@ export const LegalCenter: React.FC = () => {
         </div>
 
         <div className="overflow-y-auto px-5 pb-6 space-y-3.5">
-          {draft && (
-            <div
-              className="flex gap-2.5 p-3 rounded-[14px] text-[12px] leading-[17px]"
-              style={{
-                backgroundColor: 'color-mix(in srgb, var(--warn) 14%, var(--surf))',
-                color: 'var(--warn)',
-              }}
-            >
-              <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{tr('legal.draft')}</span>
-            </div>
-          )}
+          <div
+            className="flex gap-2.5 p-3 rounded-[14px] text-[12px] leading-[17px]"
+            style={{ backgroundColor: 'var(--surf)', color: 'var(--tx2)' }}
+          >
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
+            <span>{tr('legal.notAdvice')}</span>
+          </div>
 
           {!doc && (
             <>
@@ -182,7 +175,7 @@ export const LegalCenter: React.FC = () => {
                   {tr('legal.englishBinding')}
                 </div>
               )}
-              <p className="text-[13px] leading-[19px]" style={{ color: 'var(--tx2)' }}>{fillPlaceholders(doc.intro)}</p>
+              <p className="text-[13px] leading-[19px]" style={{ color: 'var(--tx2)' }}>{fillPlaceholders(doc.intro, docLang)}</p>
               <div className="text-[11px]" style={{ color: 'var(--tx2)' }}>
                 {tr('legal.version', { v: bundle.version })}
               </div>
@@ -191,14 +184,14 @@ export const LegalCenter: React.FC = () => {
                   <h3 className="text-[14px] font-bold">{s.h}</h3>
                   {s.p.map((para, i) => (
                     <p key={i} className="text-[13px] leading-[19px]" style={{ color: 'var(--tx2)' }}>
-                      {fillPlaceholders(para)}
+                      {fillPlaceholders(para, docLang)}
                     </p>
                   ))}
                   {s.list && (
                     <ul className="list-disc pl-5 space-y-1">
                       {s.list.map((li, i) => (
                         <li key={i} className="text-[13px] leading-[19px]" style={{ color: 'var(--tx2)' }}>
-                          {fillPlaceholders(li)}
+                          {fillPlaceholders(li, docLang)}
                         </li>
                       ))}
                     </ul>

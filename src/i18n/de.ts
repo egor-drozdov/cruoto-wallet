@@ -406,7 +406,7 @@ export const de: PartialDict = {
 
   'legal.title': 'Rechtliches',
   'legal.intro': 'Bedingungen, Datenschutz, Risiken, der $CRU-Token-Hinweis, wie Cruoto aufgebaut ist und die Open-Source-Lizenz. Version {v}.',
-  'legal.draft': 'Entwurf: Diese Texte wurden noch nicht von einem Anwalt geprüft, und einige Angaben zum Herausgeber sind noch Platzhalter. Sie dienen der Transparenz und sind keine Rechtsberatung.',
+  'legal.notAdvice': "Zur Transparenz veröffentlicht. Dies ist keine Rechtsberatung; für deine persönliche Situation wende dich an eine qualifizierte Fachperson.",
   'legal.otherFormats': 'In anderer Form lesen',
   'legal.webPage': 'Webseite',
   'legal.englishBinding': 'Der vollständige Text ist auf Englisch und die rechtlich verbindliche Fassung. Eine übersetzte Zusammenfassung steht auf dem vorigen Bildschirm.',

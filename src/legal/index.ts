@@ -29,29 +29,36 @@ export interface LegalSummary {
 export const LEGAL_VERSION: string = enJson.version;
 export const LEGAL_DOC_IDS = enJson.docs.map((d) => d.id);
 
-/** Placeholder text shown until the publisher fills in real details (see brand.ts LEGAL). */
-const PLACEHOLDER: Record<string, string> = {
-  publisher: '[PUBLISHER NAME: TO BE COMPLETED]',
-  contact: '[CONTACT EMAIL: TO BE COMPLETED]',
-  country: '[COUNTRY: TO BE COMPLETED]',
+type DocLang = 'en' | 'ru';
+
+/**
+ * Publisher details. If they are not configured (see brand.ts LEGAL) the documents use plain wording
+ * that points to the public project page instead of a named company, so nothing is invented.
+ */
+const DEFAULTS: Record<DocLang, { publisher: string; country: string }> = {
+  en: {
+    publisher: 'the Cruoto Wallet project maintainers',
+    country: 'the country where the publisher resides',
+  },
+  ru: {
+    publisher: 'разработчики проекта Cruoto Wallet',
+    country: 'страны проживания издателя',
+  },
 };
 
-export function fillPlaceholders(text: string): string {
-  return text.replace(/\{\{(publisher|contact|country)\}\}/g, (_, key: 'publisher' | 'contact' | 'country') => {
-    return BRAND_CONFIG.LEGAL[key] ?? PLACEHOLDER[key];
-  });
-}
-
-/** True while any placeholder is still unfilled. */
-export function hasUnfilledPlaceholders(): boolean {
+export function fillPlaceholders(text: string, lang: DocLang = 'en'): string {
   const l = BRAND_CONFIG.LEGAL;
-  return !l.publisher || !l.contact || !l.country;
+  const issues = `${BRAND_CONFIG.GITHUB_REPO_URL}/issues`;
+  return text
+    .replace(/\{\{publisher\}\}/g, l.publisher ?? DEFAULTS[lang].publisher)
+    .replace(/\{\{contact\}\}/g, l.contact ?? issues)
+    .replace(/\{\{country\}\}/g, l.country ?? DEFAULTS[lang].country);
 }
 
 /** Full documents exist in English and Russian; other languages get a translated summary. */
-export function bundleFor(locale: LocaleCode): { bundle: LegalBundle; full: boolean } {
-  if (locale === 'ru') return { bundle: ruJson as LegalBundle, full: true };
-  return { bundle: enJson as LegalBundle, full: locale === 'en' };
+export function bundleFor(locale: LocaleCode): { bundle: LegalBundle; full: boolean; docLang: DocLang } {
+  if (locale === 'ru') return { bundle: ruJson as LegalBundle, full: true, docLang: 'ru' };
+  return { bundle: enJson as LegalBundle, full: locale === 'en', docLang: 'en' };
 }
 
 export function summaryFor(locale: LocaleCode): LegalSummary | null {

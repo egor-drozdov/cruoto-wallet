@@ -3,6 +3,37 @@
   "version": "2026-12-01",
   "docs": [
     {
+      "id": "responsibility",
+      "title": "Key points: your responsibility",
+      "intro": "Read this first. It is the short version of what you accept by using Cruoto Wallet.",
+      "sections": [
+        {
+          "h": "You are fully responsible",
+          "p": [
+            "Cruoto is a tool. You alone decide what to do with your wallet, and you alone bear the result. No one at Cruoto can see, access, freeze, recover or reverse anything in your wallet."
+          ],
+          "list": [
+            "We never hold, see or store your recovery phrase, password, PIN or private keys. They exist only on your device, encrypted.",
+            "If you lose your recovery phrase, or someone else learns it, the funds are gone for good. Nobody can help, including us.",
+            "Transactions are final. Check the address, the network and the amount every time. A wrong network or a wrong address means permanent loss.",
+            "You are responsible for keeping your device free of malware and for keeping your backups safe and private.",
+            "Prices, yields and quotes are indicative and can be wrong or late. Nothing in the app is financial, legal or tax advice.",
+            "Crypto assets can lose all their value. Only use money you can afford to lose.",
+            "You are responsible for knowing and obeying the laws and tax rules that apply to you, and for not using the app where it is not allowed.",
+            "Features marked Preview, Simulation or Beta are not guaranteed. Beta features that move real funds are off by default and are used at your own risk.",
+            "The $CRU token is a utility token for fee discounts. It is not an investment and nothing here promises profit or value.",
+            "The software is open source and provided as is, without warranty. To the extent the law allows, we are not liable for losses."
+          ]
+        },
+        {
+          "h": "What we do and do not do",
+          "p": [
+            "We publish open-source software and keep it as safe and honest as we can. We do not run accounts, hold funds, trade for you, give advice or promise results. If you do not accept this, do not use the app."
+          ]
+        }
+      ]
+    },
+    {
       "id": "terms",
       "title": "Terms of Use",
       "intro": "These terms govern your use of Cruoto Wallet, an open-source, self-custodial wallet interface. Please read them before you create or import a wallet.",
@@ -76,6 +107,48 @@
             "You can stop using the Software at any time. Because the Software is open source, anyone may run their own copy.",
             "These terms are governed by the laws of {{country}}, subject to any mandatory consumer rights where you live. Disputes are handled by the competent courts of {{country}}."
           ]
+        },
+        {
+          "h": "11. Prohibited use",
+          "p": [
+            "You must not use the Software for anything illegal, to launder money, to evade sanctions, to defraud others, to attack networks or services, or to harm other people. We may block access to our own hosted pages and bot for abuse, but we cannot block or control your wallet."
+          ]
+        },
+        {
+          "h": "12. No advice and no fiduciary duty",
+          "p": [
+            "Nothing in the Software or in our materials is investment, legal, tax or accounting advice, and we owe you no fiduciary duty. Decisions are yours. Ask a qualified professional about your own situation."
+          ]
+        },
+        {
+          "h": "13. Taxes",
+          "p": [
+            "Using, swapping, sending, staking or receiving crypto assets can create tax obligations in your country. You are solely responsible for them."
+          ]
+        },
+        {
+          "h": "14. Indemnity",
+          "p": [
+            "To the extent the law allows, you agree to hold the publisher and contributors harmless from claims, losses and costs that arise from your use of the Software in breach of these terms or of the law."
+          ]
+        },
+        {
+          "h": "15. Events outside our control",
+          "p": [
+            "We are not responsible for failures caused by events outside our reasonable control, including blockchain forks or halts, network congestion, outages of hosting, DNS, Telegram or third-party services, software supply-chain attacks, and changes in law."
+          ]
+        },
+        {
+          "h": "16. Severability and whole agreement",
+          "p": [
+            "If a part of these terms is found unenforceable, the rest stays in force. These terms and the other documents in the Legal Center are the whole agreement about the Software and replace earlier statements. The English text is the binding version; translations are provided for convenience."
+          ]
+        },
+        {
+          "h": "17. Contact",
+          "p": [
+            "Questions, security reports and legal notices: {{contact}}. For security issues please describe the problem without publishing details that could put users at risk."
+          ]
         }
       ]
     },
@@ -129,11 +202,15 @@
         },
         {
           "h": "6. Children",
-          "p": ["The Software is not intended for people under 18."]
+          "p": [
+            "The Software is not intended for people under 18."
+          ]
         },
         {
           "h": "7. Changes",
-          "p": ["We will update this policy if the way the Software handles data changes. The version date is shown at the top."]
+          "p": [
+            "We will update this policy if the way the Software handles data changes. The version date is shown at the top."
+          ]
         }
       ]
     },
@@ -259,7 +336,9 @@
         },
         {
           "h": "4. Services your device contacts",
-          "p": ["The browser calls these hosts directly. The list is enforced by the app's Content Security Policy."],
+          "p": [
+            "The browser calls these hosts directly. The list is enforced by the app's Content Security Policy."
+          ],
           "list": [
             "TON: tonapi.io, toncenter.com, mainnet.tonhubapi.com",
             "EVM: publicnode.com endpoints, mainnet.base.org, arb1.arbitrum.io, bsc-dataseed.bnbchain.org, polygon-rpc.com, 1rpc.io, eth.llamarpc.com",

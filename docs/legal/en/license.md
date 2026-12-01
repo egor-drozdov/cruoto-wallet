@@ -1,6 +1,6 @@
 # Open-Source License (MIT)
 
-> DRAFT: these texts have not yet been reviewed by a lawyer and some publisher details are placeholders. They are provided for transparency and are not legal advice.
+> Provided for transparency. This is not legal advice; for questions about your own situation ask a qualified professional.
 
 *Version: 2026-12-01*
 

@@ -1,6 +1,6 @@
 # Privacy Policy
 
-> DRAFT: these texts have not yet been reviewed by a lawyer and some publisher details are placeholders. They are provided for transparency and are not legal advice.
+> Provided for transparency. This is not legal advice; for questions about your own situation ask a qualified professional.
 
 *Version: 2026-12-01*
 
@@ -26,7 +26,7 @@ Stored without encryption: settings, language, theme, address book, watch-only l
 To show balances, prices and send transactions, your browser contacts public services directly. These services can see your IP address, your browser type and the public addresses you query. Depending on what you do, this includes:
 
 - Blockchain nodes and APIs: TON (tonapi.io, toncenter.com), Ethereum-compatible networks (publicnode, 1rpc, llamarpc and network endpoints), TRON (trongrid.io), Bitcoin (mempool.space, blockstream.info).
-- Price data: CoinGecko and, as a fallback, the public market-data mirror of Binance.
+- Price data: the public market-data mirror of Binance, with DefiLlama and CoinGecko as fallbacks. Fiat exchange rates: open.er-api.com.
 - Swap quotes: STON.fi. Address risk checks: GoPlus.
 - Hosting: the app is served by GitHub Pages, which sees ordinary web-server data such as your IP address.
 - Telegram: when you open the app inside Telegram, Telegram provides its own web-app interface and may share limited technical data such as your language.
@@ -37,7 +37,7 @@ The Cruoto bot only replies to your commands with a message and a button that op
 
 ## 5. Your rights
 
-Because we do not hold your personal data, there is generally nothing for us to export or delete. You control your data directly in your browser. If you believe we hold personal data about you, contact [CONTACT EMAIL: TO BE COMPLETED].
+Because we do not hold your personal data, there is generally nothing for us to export or delete. You control your data directly in your browser. If you believe we hold personal data about you, contact https://github.com/egor-drozdov/cruoto-wallet/issues.
 
 ## 6. Children
 

@@ -1,6 +1,6 @@
 # $CRU Token Notice
 
-> DRAFT: these texts have not yet been reviewed by a lawyer and some publisher details are placeholders. They are provided for transparency and are not legal advice.
+> Provided for transparency. This is not legal advice; for questions about your own situation ask a qualified professional.
 
 *Version: 2026-12-01*
 
@@ -26,4 +26,4 @@ The current plan is a total supply of 100,000,000 $CRU, with 80% in a fair-launc
 
 ## 5. Availability
 
-Access to $CRU may be restricted where local law requires. Nothing here is an offer or solicitation to buy or sell any security or financial instrument in any jurisdiction. [PUBLISHER NAME: TO BE COMPLETED] should confirm the legal classification of the token with qualified counsel before launch.
+Access to $CRU may be restricted where local law requires. Nothing here is an offer or solicitation to buy or sell any security or financial instrument in any jurisdiction. the Cruoto Wallet project maintainers should confirm the legal classification of the token with qualified counsel before launch.

@@ -1,6 +1,6 @@
 # Terms of Use
 
-> DRAFT: these texts have not yet been reviewed by a lawyer and some publisher details are placeholders. They are provided for transparency and are not legal advice.
+> Provided for transparency. This is not legal advice; for questions about your own situation ask a qualified professional.
 
 *Version: 2026-12-01*
 
@@ -8,7 +8,7 @@ These terms govern your use of Cruoto Wallet, an open-source, self-custodial wal
 
 ## 1. Who we are
 
-Cruoto Wallet (the "Software") is published by [PUBLISHER NAME: TO BE COMPLETED] ("we", "us"). You can contact us at [CONTACT EMAIL: TO BE COMPLETED].
+Cruoto Wallet (the "Software") is published by the Cruoto Wallet project maintainers ("we", "us"). You can contact us at https://github.com/egor-drozdov/cruoto-wallet/issues.
 
 The Software is free, open-source software released under the MIT License. It is a user interface that helps you create and use your own wallet on public blockchains.
 
@@ -64,4 +64,32 @@ We may update the Software and these terms. The version date appears at the top 
 
 You can stop using the Software at any time. Because the Software is open source, anyone may run their own copy.
 
-These terms are governed by the laws of [COUNTRY: TO BE COMPLETED], subject to any mandatory consumer rights where you live. Disputes are handled by the competent courts of [COUNTRY: TO BE COMPLETED].
+These terms are governed by the laws of the country where the publisher resides, subject to any mandatory consumer rights where you live. Disputes are handled by the competent courts of the country where the publisher resides.
+
+## 11. Prohibited use
+
+You must not use the Software for anything illegal, to launder money, to evade sanctions, to defraud others, to attack networks or services, or to harm other people. We may block access to our own hosted pages and bot for abuse, but we cannot block or control your wallet.
+
+## 12. No advice and no fiduciary duty
+
+Nothing in the Software or in our materials is investment, legal, tax or accounting advice, and we owe you no fiduciary duty. Decisions are yours. Ask a qualified professional about your own situation.
+
+## 13. Taxes
+
+Using, swapping, sending, staking or receiving crypto assets can create tax obligations in your country. You are solely responsible for them.
+
+## 14. Indemnity
+
+To the extent the law allows, you agree to hold the publisher and contributors harmless from claims, losses and costs that arise from your use of the Software in breach of these terms or of the law.
+
+## 15. Events outside our control
+
+We are not responsible for failures caused by events outside our reasonable control, including blockchain forks or halts, network congestion, outages of hosting, DNS, Telegram or third-party services, software supply-chain attacks, and changes in law.
+
+## 16. Severability and whole agreement
+
+If a part of these terms is found unenforceable, the rest stays in force. These terms and the other documents in the Legal Center are the whole agreement about the Software and replace earlier statements. The English text is the binding version; translations are provided for convenience.
+
+## 17. Contact
+
+Questions, security reports and legal notices: https://github.com/egor-drozdov/cruoto-wallet/issues. For security issues please describe the problem without publishing details that could put users at risk.

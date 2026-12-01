@@ -2,6 +2,7 @@
 
 > Este es un resumen breve por comodidad. Los documentos completos en inglés (y ruso) son la versión principal y los que tienen validez jurídica.
 
+- **Toda la responsabilidad es tuya.** Cruoto es una herramienta. Solo tú decides qué hacer con tu cartera y solo tú asumes el resultado. No guardamos tus claves y no podemos recuperar ni revertir nada.
 - **Tú controlas las claves.** Tu frase de recuperación se crea y se cifra en tu dispositivo. No podemos acceder a tus fondos ni recuperarlos.
 - **Sin cuentas ni seguimiento.** No hay base de datos, analítica ni cookies. Los servicios públicos con los que se conecta la app ven tu IP y las direcciones públicas.
 - **Transacciones irreversibles.** Un envío no se puede cancelar. Comprueba la dirección, la red y el importe antes de enviar.

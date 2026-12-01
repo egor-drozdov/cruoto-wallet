@@ -406,7 +406,7 @@ export const fr: PartialDict = {
 
   'legal.title': 'Informations légales',
   'legal.intro': 'Conditions, confidentialité, risques, avis sur le jeton $CRU, conception de Cruoto et licence open source. Version {v}.',
-  'legal.draft': 'Brouillon : ces textes n’ont pas encore été relus par un avocat et certaines informations sur l’éditeur sont encore des espaces réservés. Ils sont fournis par souci de transparence et ne constituent pas un conseil juridique.',
+  'legal.notAdvice': "Publié par souci de transparence. Ce n’est pas un conseil juridique ; pour votre situation, adressez-vous à un professionnel qualifié.",
   'legal.otherFormats': 'Lire sous un autre format',
   'legal.webPage': 'Page web',
   'legal.englishBinding': 'Le texte complet est en anglais et constitue la version juridiquement contraignante. Un résumé traduit est affiché sur l’écran précédent.',

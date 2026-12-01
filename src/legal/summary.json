@@ -3,70 +3,210 @@
     "title": "Коротко про умови",
     "note": "Це короткий виклад для зручності. Повні документи англійською (та російською) є основною версією, і саме вони мають юридичну силу.",
     "items": [
-      ["Ви керуєте ключами", "Секретна фраза створюється й шифрується на вашому пристрої. Ми не можемо отримати доступ до ваших коштів або відновити їх."],
-      ["Без акаунтів і стеження", "Немає бази даних, аналітики та cookie. Публічні сервіси, до яких звертається застосунок, бачать вашу IP-адресу та публічні адреси."],
-      ["Транзакції незворотні", "Переказ не можна скасувати. Перевіряйте адресу, мережу та суму перед надсиланням."],
-      ["Ризики", "Криптоактиви можуть втратити всю вартість. Використовуйте лише гроші, які можете втратити. Дохідність не гарантується."],
-      ["Токен $CRU", "Це службовий токен для знижок на комісії та VIP-тем, а не інвестиція. До запуску баланси це пробний кредит, стейкінг не приносить доходу."],
-      ["Preview і Beta", "Функції Preview не рухають реальні кошти. Beta-функції, що рухають кошти, за замовчуванням вимкнені, їх вмикають на власний ризик."],
-      ["Хто може користуватися", "Від 18 років. Не з юрисдикцій під забороною (Північна Корея, Іран, Сирія, Куба) і не під санкціями. Дотримуйтеся місцевих законів і сплачуйте податки."],
-      ["Без гарантій", "Програма надається «як є» з відкритим кодом за ліцензією MIT. Відповідальність обмежена в межах, дозволених законом."]
+      [
+        "Уся відповідальність на вас",
+        "Cruoto це інструмент. Лише ви вирішуєте, що робити з гаманцем, і лише ви відповідаєте за результат. Ми не зберігаємо ключі й не можемо нічого відновити чи скасувати."
+      ],
+      [
+        "Ви керуєте ключами",
+        "Секретна фраза створюється й шифрується на вашому пристрої. Ми не можемо отримати доступ до ваших коштів або відновити їх."
+      ],
+      [
+        "Без акаунтів і стеження",
+        "Немає бази даних, аналітики та cookie. Публічні сервіси, до яких звертається застосунок, бачать вашу IP-адресу та публічні адреси."
+      ],
+      [
+        "Транзакції незворотні",
+        "Переказ не можна скасувати. Перевіряйте адресу, мережу та суму перед надсиланням."
+      ],
+      [
+        "Ризики",
+        "Криптоактиви можуть втратити всю вартість. Використовуйте лише гроші, які можете втратити. Дохідність не гарантується."
+      ],
+      [
+        "Токен $CRU",
+        "Це службовий токен для знижок на комісії та VIP-тем, а не інвестиція. До запуску баланси це пробний кредит, стейкінг не приносить доходу."
+      ],
+      [
+        "Preview і Beta",
+        "Функції Preview не рухають реальні кошти. Beta-функції, що рухають кошти, за замовчуванням вимкнені, їх вмикають на власний ризик."
+      ],
+      [
+        "Хто може користуватися",
+        "Від 18 років. Не з юрисдикцій під забороною (Північна Корея, Іран, Сирія, Куба) і не під санкціями. Дотримуйтеся місцевих законів і сплачуйте податки."
+      ],
+      [
+        "Без гарантій",
+        "Програма надається «як є» з відкритим кодом за ліцензією MIT. Відповідальність обмежена в межах, дозволених законом."
+      ]
     ]
   },
   "es": {
     "title": "Resumen de las condiciones",
     "note": "Este es un resumen breve por comodidad. Los documentos completos en inglés (y ruso) son la versión principal y los que tienen validez jurídica.",
     "items": [
-      ["Tú controlas las claves", "Tu frase de recuperación se crea y se cifra en tu dispositivo. No podemos acceder a tus fondos ni recuperarlos."],
-      ["Sin cuentas ni seguimiento", "No hay base de datos, analítica ni cookies. Los servicios públicos con los que se conecta la app ven tu IP y las direcciones públicas."],
-      ["Transacciones irreversibles", "Un envío no se puede cancelar. Comprueba la dirección, la red y el importe antes de enviar."],
-      ["Riesgos", "Los criptoactivos pueden perder todo su valor. Usa solo dinero que puedas permitirte perder. Los rendimientos no están garantizados."],
-      ["Token $CRU", "Es un token de utilidad para descuentos en comisiones y temas VIP, no una inversión. Antes del lanzamiento los saldos son crédito de prueba y el staking no paga rendimiento."],
-      ["Preview y Beta", "Las funciones Preview no mueven fondos reales. Las funciones Beta que sí los mueven están desactivadas por defecto y se activan bajo tu responsabilidad."],
-      ["Quién puede usarla", "Mayores de 18 años. No desde jurisdicciones prohibidas (Corea del Norte, Irán, Siria, Cuba) ni sujetos a sanciones. Cumple las leyes locales y paga tus impuestos."],
-      ["Sin garantías", "El software se ofrece «tal cual», es de código abierto con licencia MIT y la responsabilidad se limita en la medida que permita la ley."]
+      [
+        "Toda la responsabilidad es tuya",
+        "Cruoto es una herramienta. Solo tú decides qué hacer con tu cartera y solo tú asumes el resultado. No guardamos tus claves y no podemos recuperar ni revertir nada."
+      ],
+      [
+        "Tú controlas las claves",
+        "Tu frase de recuperación se crea y se cifra en tu dispositivo. No podemos acceder a tus fondos ni recuperarlos."
+      ],
+      [
+        "Sin cuentas ni seguimiento",
+        "No hay base de datos, analítica ni cookies. Los servicios públicos con los que se conecta la app ven tu IP y las direcciones públicas."
+      ],
+      [
+        "Transacciones irreversibles",
+        "Un envío no se puede cancelar. Comprueba la dirección, la red y el importe antes de enviar."
+      ],
+      [
+        "Riesgos",
+        "Los criptoactivos pueden perder todo su valor. Usa solo dinero que puedas permitirte perder. Los rendimientos no están garantizados."
+      ],
+      [
+        "Token $CRU",
+        "Es un token de utilidad para descuentos en comisiones y temas VIP, no una inversión. Antes del lanzamiento los saldos son crédito de prueba y el staking no paga rendimiento."
+      ],
+      [
+        "Preview y Beta",
+        "Las funciones Preview no mueven fondos reales. Las funciones Beta que sí los mueven están desactivadas por defecto y se activan bajo tu responsabilidad."
+      ],
+      [
+        "Quién puede usarla",
+        "Mayores de 18 años. No desde jurisdicciones prohibidas (Corea del Norte, Irán, Siria, Cuba) ni sujetos a sanciones. Cumple las leyes locales y paga tus impuestos."
+      ],
+      [
+        "Sin garantías",
+        "El software se ofrece «tal cual», es de código abierto con licencia MIT y la responsabilidad se limita en la medida que permita la ley."
+      ]
     ]
   },
   "de": {
     "title": "Die Bedingungen in Kürze",
     "note": "Dies ist eine kurze Zusammenfassung zur Orientierung. Maßgeblich und rechtlich verbindlich sind die vollständigen Dokumente auf Englisch (und Russisch).",
     "items": [
-      ["Du kontrollierst die Schlüssel", "Deine Wiederherstellungsphrase wird auf deinem Gerät erzeugt und verschlüsselt. Wir können weder auf dein Guthaben zugreifen noch es wiederherstellen."],
-      ["Keine Konten, kein Tracking", "Es gibt keine Datenbank, keine Analyse und keine Cookies. Öffentliche Dienste, die die App abfragt, sehen deine IP-Adresse und öffentliche Adressen."],
-      ["Transaktionen sind endgültig", "Eine Überweisung lässt sich nicht rückgängig machen. Prüfe Adresse, Netzwerk und Betrag vor dem Senden."],
-      ["Risiken", "Krypto-Assets können ihren gesamten Wert verlieren. Nutze nur Geld, dessen Verlust du verkraften kannst. Renditen sind nicht garantiert."],
-      ["$CRU-Token", "Ein Utility-Token für Gebührenrabatte und VIP-Designs, keine Geldanlage. Vor dem Start sind Guthaben Testguthaben, Staking zahlt keine Rendite."],
-      ["Preview und Beta", "Preview-Funktionen bewegen kein echtes Geld. Beta-Funktionen, die es tun, sind standardmäßig aus und werden auf eigenes Risiko eingeschaltet."],
-      ["Wer sie nutzen darf", "Ab 18 Jahren. Nicht aus verbotenen Ländern (Nordkorea, Iran, Syrien, Kuba) und nicht unter Sanktionen. Beachte lokale Gesetze und zahle deine Steuern."],
-      ["Keine Gewähr", "Die Software wird „wie besehen“ bereitgestellt, ist Open Source unter der MIT-Lizenz, und die Haftung ist im gesetzlich zulässigen Umfang begrenzt."]
+      [
+        "Die gesamte Verantwortung liegt bei dir",
+        "Cruoto ist ein Werkzeug. Nur du entscheidest, was du mit deiner Wallet tust, und nur du trägst das Ergebnis. Wir verwahren keine Schlüssel und können nichts wiederherstellen oder rückgängig machen."
+      ],
+      [
+        "Du kontrollierst die Schlüssel",
+        "Deine Wiederherstellungsphrase wird auf deinem Gerät erzeugt und verschlüsselt. Wir können weder auf dein Guthaben zugreifen noch es wiederherstellen."
+      ],
+      [
+        "Keine Konten, kein Tracking",
+        "Es gibt keine Datenbank, keine Analyse und keine Cookies. Öffentliche Dienste, die die App abfragt, sehen deine IP-Adresse und öffentliche Adressen."
+      ],
+      [
+        "Transaktionen sind endgültig",
+        "Eine Überweisung lässt sich nicht rückgängig machen. Prüfe Adresse, Netzwerk und Betrag vor dem Senden."
+      ],
+      [
+        "Risiken",
+        "Krypto-Assets können ihren gesamten Wert verlieren. Nutze nur Geld, dessen Verlust du verkraften kannst. Renditen sind nicht garantiert."
+      ],
+      [
+        "$CRU-Token",
+        "Ein Utility-Token für Gebührenrabatte und VIP-Designs, keine Geldanlage. Vor dem Start sind Guthaben Testguthaben, Staking zahlt keine Rendite."
+      ],
+      [
+        "Preview und Beta",
+        "Preview-Funktionen bewegen kein echtes Geld. Beta-Funktionen, die es tun, sind standardmäßig aus und werden auf eigenes Risiko eingeschaltet."
+      ],
+      [
+        "Wer sie nutzen darf",
+        "Ab 18 Jahren. Nicht aus verbotenen Ländern (Nordkorea, Iran, Syrien, Kuba) und nicht unter Sanktionen. Beachte lokale Gesetze und zahle deine Steuern."
+      ],
+      [
+        "Keine Gewähr",
+        "Die Software wird „wie besehen“ bereitgestellt, ist Open Source unter der MIT-Lizenz, und die Haftung ist im gesetzlich zulässigen Umfang begrenzt."
+      ]
     ]
   },
   "fr": {
     "title": "Les conditions en bref",
     "note": "Ceci est un résumé court, fourni par commodité. Les documents complets en anglais (et en russe) font foi et ont seuls une valeur juridique.",
     "items": [
-      ["Vous contrôlez les clés", "Votre phrase de récupération est créée et chiffrée sur votre appareil. Nous ne pouvons ni accéder à vos fonds ni les récupérer."],
-      ["Pas de compte, pas de suivi", "Aucune base de données, aucune analyse, aucun cookie. Les services publics contactés par l’application voient votre adresse IP et les adresses publiques."],
-      ["Transactions irréversibles", "Un envoi ne peut pas être annulé. Vérifiez l’adresse, le réseau et le montant avant d’envoyer."],
-      ["Risques", "Les crypto-actifs peuvent perdre toute leur valeur. N’utilisez que de l’argent que vous pouvez vous permettre de perdre. Les rendements ne sont pas garantis."],
-      ["Jeton $CRU", "Un jeton utilitaire pour des remises sur les frais et des thèmes VIP, pas un investissement. Avant le lancement, les soldes sont un crédit d’essai et le staking ne verse aucun rendement."],
-      ["Preview et Beta", "Les fonctions Preview ne déplacent aucun fonds réel. Les fonctions Beta qui en déplacent sont désactivées par défaut et activées à vos risques."],
-      ["Qui peut l’utiliser", "À partir de 18 ans. Pas depuis les juridictions interdites (Corée du Nord, Iran, Syrie, Cuba) ni sous sanctions. Respectez les lois locales et payez vos impôts."],
-      ["Aucune garantie", "Le logiciel est fourni « en l’état », open source sous licence MIT, et la responsabilité est limitée dans la mesure permise par la loi."]
+      [
+        "Toute la responsabilité vous incombe",
+        "Cruoto est un outil. Vous seul décidez de ce que vous faites de votre portefeuille et vous seul en assumez le résultat. Nous ne détenons pas vos clés et ne pouvons rien récupérer ni annuler."
+      ],
+      [
+        "Vous contrôlez les clés",
+        "Votre phrase de récupération est créée et chiffrée sur votre appareil. Nous ne pouvons ni accéder à vos fonds ni les récupérer."
+      ],
+      [
+        "Pas de compte, pas de suivi",
+        "Aucune base de données, aucune analyse, aucun cookie. Les services publics contactés par l’application voient votre adresse IP et les adresses publiques."
+      ],
+      [
+        "Transactions irréversibles",
+        "Un envoi ne peut pas être annulé. Vérifiez l’adresse, le réseau et le montant avant d’envoyer."
+      ],
+      [
+        "Risques",
+        "Les crypto-actifs peuvent perdre toute leur valeur. N’utilisez que de l’argent que vous pouvez vous permettre de perdre. Les rendements ne sont pas garantis."
+      ],
+      [
+        "Jeton $CRU",
+        "Un jeton utilitaire pour des remises sur les frais et des thèmes VIP, pas un investissement. Avant le lancement, les soldes sont un crédit d’essai et le staking ne verse aucun rendement."
+      ],
+      [
+        "Preview et Beta",
+        "Les fonctions Preview ne déplacent aucun fonds réel. Les fonctions Beta qui en déplacent sont désactivées par défaut et activées à vos risques."
+      ],
+      [
+        "Qui peut l’utiliser",
+        "À partir de 18 ans. Pas depuis les juridictions interdites (Corée du Nord, Iran, Syrie, Cuba) ni sous sanctions. Respectez les lois locales et payez vos impôts."
+      ],
+      [
+        "Aucune garantie",
+        "Le logiciel est fourni « en l’état », open source sous licence MIT, et la responsabilité est limitée dans la mesure permise par la loi."
+      ]
     ]
   },
   "th": {
     "title": "สรุปเงื่อนไขโดยย่อ",
     "note": "นี่เป็นสรุปสั้นๆ เพื่อความสะดวก เอกสารฉบับเต็มภาษาอังกฤษ (และรัสเซีย) เป็นฉบับหลักและมีผลทางกฎหมาย",
     "items": [
-      ["คุณควบคุมคีย์", "วลีกู้คืนถูกสร้างและเข้ารหัสบนอุปกรณ์ของคุณ เราเข้าถึงหรือกู้คืนเงินของคุณไม่ได้"],
-      ["ไม่มีบัญชี ไม่มีการติดตาม", "ไม่มีฐานข้อมูล การวิเคราะห์ หรือคุกกี้ บริการสาธารณะที่แอปเรียกใช้เห็น IP และที่อยู่สาธารณะของคุณ"],
-      ["ธุรกรรมย้อนกลับไม่ได้", "การโอนยกเลิกไม่ได้ ตรวจสอบที่อยู่ เครือข่าย และจำนวนก่อนส่งทุกครั้ง"],
-      ["ความเสี่ยง", "คริปโทอาจสูญเสียมูลค่าทั้งหมด ใช้เฉพาะเงินที่คุณรับความสูญเสียได้ ผลตอบแทนไม่มีการรับประกัน"],
-      ["โทเคน $CRU", "เป็นโทเคนยูทิลิตี้สำหรับส่วนลดค่าธรรมเนียมและธีม VIP ไม่ใช่การลงทุน ก่อนเปิดตัวยอดเป็นเครดิตทดลอง และการสเตกไม่จ่ายผลตอบแทน"],
-      ["Preview และ Beta", "ฟีเจอร์ Preview ไม่ขยับเงินจริง ฟีเจอร์ Beta ที่ขยับเงินจริงปิดอยู่โดยค่าเริ่มต้น และคุณเปิดใช้เองโดยรับความเสี่ยง"],
-      ["ใครใช้ได้", "อายุ 18 ปีขึ้นไป ไม่ใช่จากเขตที่ห้าม (เกาหลีเหนือ อิหร่าน ซีเรีย คิวบา) และไม่อยู่ภายใต้มาตรการคว่ำบาตร ปฏิบัติตามกฎหมายท้องถิ่นและชำระภาษี"],
-      ["ไม่มีการรับประกัน", "ซอฟต์แวร์ให้ตามสภาพ เป็นโอเพนซอร์สภายใต้สัญญาอนุญาต MIT และความรับผิดจำกัดเท่าที่กฎหมายอนุญาต"]
+      [
+        "ความรับผิดชอบทั้งหมดเป็นของคุณ",
+        "Cruoto เป็นเครื่องมือ คุณเป็นผู้ตัดสินใจเองว่าจะทำอะไรกับกระเป๋า และคุณเป็นผู้รับผลทั้งหมด เราไม่ถือคีย์ของคุณและกู้คืนหรือย้อนกลับอะไรให้ไม่ได้"
+      ],
+      [
+        "คุณควบคุมคีย์",
+        "วลีกู้คืนถูกสร้างและเข้ารหัสบนอุปกรณ์ของคุณ เราเข้าถึงหรือกู้คืนเงินของคุณไม่ได้"
+      ],
+      [
+        "ไม่มีบัญชี ไม่มีการติดตาม",
+        "ไม่มีฐานข้อมูล การวิเคราะห์ หรือคุกกี้ บริการสาธารณะที่แอปเรียกใช้เห็น IP และที่อยู่สาธารณะของคุณ"
+      ],
+      [
+        "ธุรกรรมย้อนกลับไม่ได้",
+        "การโอนยกเลิกไม่ได้ ตรวจสอบที่อยู่ เครือข่าย และจำนวนก่อนส่งทุกครั้ง"
+      ],
+      [
+        "ความเสี่ยง",
+        "คริปโทอาจสูญเสียมูลค่าทั้งหมด ใช้เฉพาะเงินที่คุณรับความสูญเสียได้ ผลตอบแทนไม่มีการรับประกัน"
+      ],
+      [
+        "โทเคน $CRU",
+        "เป็นโทเคนยูทิลิตี้สำหรับส่วนลดค่าธรรมเนียมและธีม VIP ไม่ใช่การลงทุน ก่อนเปิดตัวยอดเป็นเครดิตทดลอง และการสเตกไม่จ่ายผลตอบแทน"
+      ],
+      [
+        "Preview และ Beta",
+        "ฟีเจอร์ Preview ไม่ขยับเงินจริง ฟีเจอร์ Beta ที่ขยับเงินจริงปิดอยู่โดยค่าเริ่มต้น และคุณเปิดใช้เองโดยรับความเสี่ยง"
+      ],
+      [
+        "ใครใช้ได้",
+        "อายุ 18 ปีขึ้นไป ไม่ใช่จากเขตที่ห้าม (เกาหลีเหนือ อิหร่าน ซีเรีย คิวบา) และไม่อยู่ภายใต้มาตรการคว่ำบาตร ปฏิบัติตามกฎหมายท้องถิ่นและชำระภาษี"
+      ],
+      [
+        "ไม่มีการรับประกัน",
+        "ซอฟต์แวร์ให้ตามสภาพ เป็นโอเพนซอร์สภายใต้สัญญาอนุญาต MIT และความรับผิดจำกัดเท่าที่กฎหมายอนุญาต"
+      ]
     ]
   }
 }

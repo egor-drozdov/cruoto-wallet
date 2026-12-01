@@ -18,27 +18,29 @@ const bundles = { en: read('en.json'), ru: read('ru.json') };
 const summary = read('summary.json');
 const reviewed = process.env.LEGAL_REVIEWED === 'true';
 
-const PLACE = {
-  publisher: process.env.LEGAL_PUBLISHER || '[PUBLISHER NAME: TO BE COMPLETED]',
-  contact: process.env.LEGAL_CONTACT || '[CONTACT EMAIL: TO BE COMPLETED]',
-  country: process.env.LEGAL_COUNTRY || '[COUNTRY: TO BE COMPLETED]',
+const REPO = process.env.LEGAL_REPO_URL || 'https://github.com/egor-drozdov/cruoto-wallet';
+const DEFAULTS = {
+  en: { publisher: 'the Cruoto Wallet project maintainers', country: 'the country where the publisher resides' },
+  ru: { publisher: 'разработчики проекта Cruoto Wallet', country: 'страны проживания издателя' },
 };
-const fill = (t) => t.replace(/\{\{(publisher|contact|country)\}\}/g, (_, k) => PLACE[k]);
-const unfilled = !process.env.LEGAL_PUBLISHER || !process.env.LEGAL_CONTACT || !process.env.LEGAL_COUNTRY;
-const draft = !reviewed || unfilled;
+let currentLang = 'en';
+const fill = (t) =>
+  t
+    .replace(/\{\{publisher\}\}/g, process.env.LEGAL_PUBLISHER || DEFAULTS[currentLang].publisher)
+    .replace(/\{\{contact\}\}/g, process.env.LEGAL_CONTACT || `${REPO}/issues`)
+    .replace(/\{\{country\}\}/g, process.env.LEGAL_COUNTRY || DEFAULTS[currentLang].country);
+const draft = true; // always show the short "not legal advice" note
 
 const UI = {
   en: {
     home: 'Cruoto Wallet: legal documents',
-    draft:
-      'DRAFT: these texts have not yet been reviewed by a lawyer and some publisher details are placeholders. They are provided for transparency and are not legal advice.',
+    draft: 'Provided for transparency. This is not legal advice; for questions about your own situation ask a qualified professional.',
     version: 'Version',
     back: 'All documents',
   },
   ru: {
     home: 'Cruoto Wallet: правовые документы',
-    draft:
-      'ЧЕРНОВИК: эти тексты ещё не проверены юристом, а часть данных издателя заменена заглушками. Они опубликованы для прозрачности и не являются юридической консультацией.',
+    draft: 'Опубликовано для прозрачности. Это не юридическая консультация; по своей ситуации обращайтесь к квалифицированному специалисту.',
     version: 'Версия',
     back: 'Все документы',
   },
@@ -65,6 +67,7 @@ const page = (lang, title, body) =>
   `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title><style>${CSS}</style></head><body><main>${body}</main></body></html>`;
 
 for (const lang of ['en', 'ru']) {
+  currentLang = lang;
   const b = bundles[lang];
   const ui = UI[lang];
   const mdDir = path.join(root, 'docs/legal', lang);
@@ -149,4 +152,4 @@ for (const [lang, s] of Object.entries(summary)) {
 }
 
 console.log('Legal documents built: docs/legal, public/legal');
-if (draft) console.log('Note: built as DRAFT (publisher details missing or LEGAL_REVIEWED not true).');
+

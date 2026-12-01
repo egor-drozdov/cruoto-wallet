@@ -428,7 +428,7 @@ export const en = {
   // Legal center
   'legal.title': 'Legal and policies',
   'legal.intro': 'Terms, privacy, risks, the $CRU token notice, how Cruoto is built and the open-source license. Version {v}.',
-  'legal.draft': 'Draft: these texts have not yet been reviewed by a lawyer and some publisher details are still placeholders. They are provided for transparency and are not legal advice.',
+  'legal.notAdvice': "Provided for transparency. This is not legal advice; for questions about your own situation ask a qualified professional.",
   'legal.otherFormats': 'Read it elsewhere',
   'legal.webPage': 'Web page',
   'legal.englishBinding': 'The full text is in English and is the legally binding version. A translated summary is shown on the previous screen.',
