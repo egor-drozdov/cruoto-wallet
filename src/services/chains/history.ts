@@ -4,6 +4,27 @@ import { base58check, hex } from '@scure/base';
 import { BRAND_CONFIG } from '../../config/brand';
 import type { DerivedAccount, TxRecord } from '../../types/wallet';
 import { fetchWithTimeout } from '../rpc/shared';
+import { DEFAULT_TOKENS } from './catalog';
+
+/**
+ * Spam protection, like MetaMask's default: token transfers are shown only for tokens in the wallet's
+ * curated catalogue. Unknown "airdrop" tokens (often scams or address-poisoning bait) are hidden.
+ */
+const KNOWN_EVM = new Set(
+  DEFAULT_TOKENS.filter((t) => /^0x/.test(t.contractAddress)).map((t) => t.contractAddress.toLowerCase())
+);
+const KNOWN_TRON = new Set(DEFAULT_TOKENS.filter((t) => t.chain === 'TRON').map((t) => t.contractAddress));
+const KNOWN_TON = new Set(
+  DEFAULT_TOKENS.filter((t) => t.chain === 'TON' && t.id !== 'ton-native')
+    .map((t) => {
+      try {
+        return Address.parse(t.contractAddress).toRawString();
+      } catch {
+        return '';
+      }
+    })
+    .filter(Boolean)
+);
 
 /**
  * Transaction history read from the networks themselves, so incoming transfers (and transfers made in
@@ -47,7 +68,7 @@ interface TonEvent {
       sender?: { address: string };
       recipient?: { address: string };
       amount: string;
-      jetton: { symbol: string; decimals: number };
+      jetton: { symbol: string; decimals: number; address?: string };
     };
   }[];
 }
@@ -81,6 +102,7 @@ export function parseTonEvents(events: TonEvent[], myAddress: string): ChainTx[]
         );
       } else if (a.type === 'JettonTransfer' && a.JettonTransfer) {
         const t = a.JettonTransfer;
+        if (!t.jetton.address || !KNOWN_TON.has(t.jetton.address)) continue;
         const incoming = t.recipient?.address === me;
         out.push(
           base({
@@ -115,7 +137,7 @@ async function ethereumHistory(address: string): Promise<ChainTx[]> {
     getJson<{ items?: { hash: string; from: { hash: string }; to: { hash: string } | null; value: string; timestamp: string; status: string }[] }>(
       `https://eth.blockscout.com/api/v2/addresses/${address}/transactions`
     ),
-    getJson<{ items?: { transaction_hash?: string; tx_hash?: string; from: { hash: string }; to: { hash: string }; total: { value: string; decimals: string }; token: { symbol: string }; timestamp: string }[] }>(
+    getJson<{ items?: { transaction_hash?: string; tx_hash?: string; from: { hash: string }; to: { hash: string }; total: { value: string; decimals: string }; token: { symbol: string; address?: string; address_hash?: string }; timestamp: string }[] }>(
       `https://eth.blockscout.com/api/v2/addresses/${address}/token-transfers?type=ERC-20`
     ),
   ]);
@@ -138,6 +160,8 @@ async function ethereumHistory(address: string): Promise<ChainTx[]> {
     );
   }
   for (const t of tokens?.items ?? []) {
+    const contract = (t.token.address_hash ?? t.token.address ?? '').toLowerCase();
+    if (!KNOWN_EVM.has(contract)) continue;
     out.push(
       base({
         hash: t.transaction_hash ?? t.tx_hash ?? '',
@@ -166,7 +190,7 @@ function tronHexToBase58(h: string): string {
 async function tronHistory(address: string): Promise<ChainTx[]> {
   const api = BRAND_CONFIG.RPC_POOLS.TRON[0];
   const [trc20, trx] = await Promise.all([
-    getJson<{ data?: { transaction_id: string; from: string; to: string; value: string; token_info: { symbol: string; decimals: number }; block_timestamp: number }[] }>(
+    getJson<{ data?: { transaction_id: string; from: string; to: string; value: string; token_info: { symbol: string; decimals: number; address?: string }; block_timestamp: number }[] }>(
       `${api}/v1/accounts/${address}/transactions/trc20?limit=20`
     ),
     getJson<{ data?: { txID: string; block_timestamp: number; ret?: { contractRet?: string }[]; raw_data: { contract: { type: string; parameter: { value: { amount?: number; owner_address?: string; to_address?: string } } }[] } }[] }>(
@@ -175,6 +199,7 @@ async function tronHistory(address: string): Promise<ChainTx[]> {
   ]);
   const out: ChainTx[] = [];
   for (const t of trc20?.data ?? []) {
+    if (!t.token_info.address || !KNOWN_TRON.has(t.token_info.address)) continue;
     out.push(
       base({
         hash: t.transaction_id,

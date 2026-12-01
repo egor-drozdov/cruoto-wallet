@@ -60,3 +60,4 @@ This document provides complete, up-to-date architectural and product context fo
 - **Chain history:** `src/services/chains/history.ts` merges network history (tonapi, eth.blockscout.com, TronGrid, mempool.space) into Recent Activity.
 - **Price charts** use real Binance klines (`fetchPriceHistory`); never draw synthetic price history.
 - `package.json` overrides `zod` to 4.6.7 to fix GHSA-mrhx-c7xc-m3w5; re-run `RUN_NET_TESTS=1 npx vitest run src/services/chains/stonfi.net.test.ts` after touching TON libraries.
+- **Local test chain:** put `VITE_DEV_EVM_RPC=http://127.0.0.1:8545` in `.env.development.local` (git-ignored) and run ganache with chain id 1 and the test mnemonic to send real transactions without real money. Dev server only; the production build ignores it.

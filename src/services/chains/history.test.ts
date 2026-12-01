@@ -10,12 +10,14 @@ describe('on-chain history parsing', () => {
     const rows = parseTonEvents(
       [
         { event_id: 'e1', timestamp: 100, actions: [{ type: 'TonTransfer', status: 'ok', TonTransfer: { sender: { address: '0:abc' }, recipient: { address: meRaw }, amount: 1_500_000_000 } }] },
-        { event_id: 'e2', timestamp: 200, actions: [{ type: 'JettonTransfer', status: 'failed', JettonTransfer: { sender: { address: meRaw }, recipient: { address: '0:def' }, amount: '2500000', jetton: { symbol: 'USDT', decimals: 6 } } }] },
+        { event_id: 'e2', timestamp: 200, actions: [{ type: 'JettonTransfer', status: 'failed', JettonTransfer: { sender: { address: meRaw }, recipient: { address: '0:def' }, amount: '2500000', jetton: { symbol: 'USDT', decimals: 6, address: Address.parse('EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs').toRawString() } } }] },
+        { event_id: 'spam', timestamp: 300, actions: [{ type: 'JettonTransfer', status: 'ok', JettonTransfer: { sender: { address: '0:bad' }, recipient: { address: meRaw }, amount: '1', jetton: { symbol: 'FREE-AIRDROP', decimals: 0, address: '0:1234' } } }] },
       ],
       me
     );
     expect(rows[0]).toMatchObject({ type: 'receive', symbol: 'TON', amount: 1.5, status: 'confirmed', timestamp: 100_000 });
     expect(rows[1]).toMatchObject({ type: 'send', symbol: 'USDT', amount: 2.5, status: 'failed' });
+    expect(rows.some((r) => r.symbol === 'FREE-AIRDROP')).toBe(false); // unknown token hidden as spam
   });
 
   it('Bitcoin: net amount decides direction', () => {
