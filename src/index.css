@@ -387,3 +387,37 @@ input[type='range'].cru-slider::-webkit-slider-thumb {
 @media (prefers-reduced-motion: reduce) {
   .tier-badge.platinum::after, .bar-grow { animation: none !important; }
 }
+
+/* ===== Intro illustrations (stage 8) ===== */
+.intro-stage {
+  background:
+    radial-gradient(120% 80% at 20% 0%, rgba(200, 240, 60, 0.22), transparent 55%),
+    radial-gradient(90% 70% at 100% 100%, rgba(255, 255, 255, 0.12), transparent 60%),
+    linear-gradient(160deg, #6b4bb0 0%, #5b3f95 45%, #3d2a6b 100%);
+}
+@keyframes artFloat { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+@keyframes artPulse { 0%, 100% { transform: scale(1); opacity: 1; } 50% { transform: scale(1.06); opacity: 0.7; } }
+@keyframes artTwinkle { 0%, 100% { opacity: 0.2; } 50% { opacity: 1; } }
+@keyframes artSpin { to { transform: rotate(360deg); } }
+@keyframes artCounterSpin { to { transform: rotate(-360deg); } }
+@keyframes artSwapA { 0%, 15% { transform: translateX(0); } 45%, 65% { transform: translateX(120px); } 95%, 100% { transform: translateX(0); } }
+@keyframes artSwapB { 0%, 15% { transform: translateX(0); } 45%, 65% { transform: translateX(-120px); } 95%, 100% { transform: translateX(0); } }
+@keyframes artRise { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+@keyframes artStrike { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes chipIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.art-float { animation: artFloat 3.2s ease-in-out infinite; }
+.art-pulse { transform-box: fill-box; transform-origin: center; animation: artPulse 3s ease-in-out infinite; }
+.art-pulse-small { transform-box: fill-box; transform-origin: center; animation: artPulse 1.8s ease-in-out infinite; }
+.art-twinkle { animation: artTwinkle 2.4s ease-in-out infinite; }
+.art-orbit { animation: artSpin 9s linear infinite; }
+.art-spin { animation: artSpin 22s linear infinite; }
+.art-counter-spin { animation: artCounterSpin 22s linear infinite; }
+.art-swap-a { animation: artSwapA 4s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+.art-swap-b { animation: artSwapB 4s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+.art-rise { transform-box: view-box; animation: artRise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.art-strike { stroke-dasharray: 100; animation: artStrike 0.7s 0.3s ease-out both; }
+.chip-in { animation: chipIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .art-float, .art-pulse, .art-pulse-small, .art-twinkle, .art-orbit, .art-spin, .art-counter-spin,
+  .art-swap-a, .art-swap-b, .art-rise, .art-strike, .chip-in { animation: none !important; }
+}

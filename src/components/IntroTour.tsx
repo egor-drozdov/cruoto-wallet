@@ -1,25 +1,24 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { ShieldCheck, ServerOff, Network, Repeat, Coins, ChevronRight } from 'lucide-react';
-import { t, type LocaleCode } from '../i18n';
+import { ChevronRight, Check } from 'lucide-react';
+import { L, t, type LocaleCode } from '../i18n';
+import { INTRO_ART } from './IntroArt';
 import type { TranslationKey } from '../i18n/en';
 
 export const INTRO_STORAGE_KEY = 'cruoto_intro_v1';
 export const OPEN_INTRO_EVENT = 'cruoto-open-intro';
 
 interface Slide {
-  icon: React.FC<{ className?: string }>;
   title: TranslationKey;
   body: TranslationKey;
-  tint: string;
-  fg: string;
+  facts: () => string[];
 }
 
 const SLIDES: Slide[] = [
-  { icon: ShieldCheck, title: 'onb.s1.title', body: 'onb.s1.body', tint: 'var(--t1)', fg: 'var(--ok)' },
-  { icon: ServerOff, title: 'onb.s2.title', body: 'onb.s2.body', tint: 'var(--t2)', fg: '#1aa37a' },
-  { icon: Network, title: 'onb.s3.title', body: 'onb.s3.body', tint: 'var(--t3)', fg: 'var(--ac2)' },
-  { icon: Repeat, title: 'onb.s4.title', body: 'onb.s4.body', tint: 'var(--t1)', fg: 'var(--ok)' },
-  { icon: Coins, title: 'onb.s5.title', body: 'onb.s5.body', tint: 'var(--t3)', fg: 'var(--ac2)' },
+  { title: 'onb.s1.title', body: 'onb.s1.body', facts: () => [L('AES-256 encryption'), L('Keys never leave the phone'), L('Open source')] },
+  { title: 'onb.s2.title', body: 'onb.s2.body', facts: () => [L('No sign-up'), L('No email or passport'), L('Free to use')] },
+  { title: 'onb.s3.title', body: 'onb.s3.body', facts: () => [L('8 networks'), L('One secret phrase'), L('Bitcoin, TON, USDT')] },
+  { title: 'onb.s4.title', body: 'onb.s4.body', facts: () => [L('Swaps inside the app'), L('Live network fees'), L('Transfer status')] },
+  { title: 'onb.s5.title', body: 'onb.s5.body', facts: () => [L('Daily quests'), L('Lower fees'), L('VIP themes')] },
 ];
 
 export function hasSeenIntro(): boolean {
@@ -49,7 +48,7 @@ export const IntroTour: React.FC<IntroTourProps> = ({ locale, onFinish }) => {
   const [dir, setDir] = useState<'next' | 'prev'>('next');
   const last = index === SLIDES.length - 1;
   const slide = SLIDES[index];
-  const Icon = slide.icon;
+  const Art = INTRO_ART[index];
 
   const finish = useCallback(() => {
     markIntroSeen();
@@ -115,30 +114,45 @@ export const IntroTour: React.FC<IntroTourProps> = ({ locale, onFinish }) => {
           </button>
         </div>
 
-        {/* Slide */}
+        {/* Slide: animated stage on top, text and quick facts below */}
         <div
           key={index}
-          className={`flex-1 min-h-0 flex flex-col items-center justify-center px-7 text-center ${
-            dir === 'next' ? 'anim-next' : 'anim-prev'
-          }`}
+          className={`flex-1 min-h-0 flex flex-col px-5 ${dir === 'next' ? 'anim-next' : 'anim-prev'}`}
         >
-          <div className="relative w-[148px] h-[148px] flex items-center justify-center mb-9">
-            <span className="orb-ring absolute inset-0 rounded-full" style={{ backgroundColor: slide.tint }} />
+          <div className="intro-stage relative rounded-[32px] overflow-hidden shrink-0 h-[min(44vh,340px)] flex items-center justify-center shadow-lg">
+            <div className="w-[88%] h-[88%]">
+              <Art />
+            </div>
             <span
-              className="orb-ring delay absolute inset-0 rounded-full"
-              style={{ backgroundColor: slide.tint }}
-            />
-            <div
-              className="orb-float relative w-[112px] h-[112px] rounded-[34px] flex items-center justify-center shadow-lg"
-              style={{ backgroundColor: slide.tint, color: slide.fg }}
+              className="absolute top-4 left-4 px-2.5 h-7 rounded-full text-[12px] font-bold inline-flex items-center"
+              style={{ backgroundColor: 'rgba(255,255,255,0.16)', color: '#fff' }}
             >
-              <Icon className="w-14 h-14 stroke-[1.6]" />
+              {index + 1} / {SLIDES.length}
+            </span>
+          </div>
+          <div className="flex-1 min-h-0 flex flex-col justify-center py-5">
+            <h2 className="text-[28px] leading-[33px] font-extrabold tracking-[-0.02em]">{t(slide.title)}</h2>
+            <p className="mt-2.5 text-[15px] leading-[22px]" style={{ color: 'var(--tx2)' }}>
+              {t(slide.body)}
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2">
+              {slide.facts().map((f, i) => (
+                <span
+                  key={f}
+                  className="chip-in h-8 pl-1.5 pr-3 rounded-full inline-flex items-center gap-1.5 text-[13px] font-semibold"
+                  style={{ backgroundColor: 'var(--surf)', animationDelay: `${0.15 + i * 0.08}s` }}
+                >
+                  <span
+                    className="w-5 h-5 rounded-full inline-flex items-center justify-center"
+                    style={{ backgroundColor: 'var(--ac)', color: 'var(--acfg)' }}
+                  >
+                    <Check className="w-3 h-3 stroke-[3]" />
+                  </span>
+                  {f}
+                </span>
+              ))}
             </div>
           </div>
-          <h2 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em]">{t(slide.title)}</h2>
-          <p className="mt-3 text-[16px] leading-[24px]" style={{ color: 'var(--tx2)' }}>
-            {t(slide.body)}
-          </p>
         </div>
 
         {/* Controls */}
