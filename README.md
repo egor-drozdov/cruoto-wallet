@@ -89,8 +89,8 @@ The repository includes a GitHub Actions workflow in `.github/workflows/` that b
 
 ## Beta features (off by default)
 
-Sending **tokens** (USDT, USDC, jettons, ERC-20/TRC-20) and sending on **TRON** and **Bitcoin** is implemented but switched off until you enable it in Settings, Beta features. It is covered by offline tests but has not been proven with real funds. Swaps are a preview and cross-chain swaps are marked "soon".
+Sending **tokens** (USDT, USDC, jettons, ERC-20/TRC-20) and sending on **TRON** and **Bitcoin** is implemented but switched off until you enable it in Settings, Beta features. It is covered by offline tests but has not been proven with real funds. Real swaps between TON assets (via the STON.fi SDK) are also behind a Beta switch; without it swaps are a preview. Cross-chain swaps are marked "soon" and gasless USDT is not implemented.
 
 ## Legal documents
 
-`src/legal/en.json` and `ru.json` are the single source for the Terms, Privacy Policy, Risk Disclosure, $CRU Token Notice, Security and Architecture, and the MIT license. `npm run legal` generates Markdown (`docs/legal/`), web pages and PDFs (`public/legal/`). They are a draft until reviewed by a lawyer.
+`src/legal/en.json` and `ru.json` are the single source for the Terms, Privacy Policy, Risk Disclosure, $CRU Token Notice, Security and Architecture, and the MIT license. `npm run legal` generates Markdown (`docs/legal/`), web pages and PDFs (`public/legal/`). They are written to state plainly that the user is fully responsible and that Cruoto never holds keys; they are published for transparency and are not legal advice.
