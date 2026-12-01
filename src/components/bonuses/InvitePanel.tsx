@@ -2,6 +2,7 @@ import React, { useMemo, useState } from 'react';
 import { Copy, Send, Image as ImageIcon, Clock } from 'lucide-react';
 import { useWallet } from '../../context/WalletContext';
 import { L } from '../../i18n';
+import { BrandLogo } from '../BrandLogo';
 import {
   buildInviteLink, buildShareUrl, loadRefCode, loadRefName, renderInviteCard, saveRefName,
 } from '../../services/referral';
@@ -70,8 +71,8 @@ export const InvitePanel: React.FC = () => {
         {[[18, 22, 0], [80, 14, 0.6], [88, 60, 1.2], [10, 74, 1.8]].map(([x, y, d]) => (
           <span key={`${x}-${y}`} className="bn-spark" style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${d}s` }} />
         ))}
-        <div className="bn-coin mx-auto w-20 h-20 rounded-full flex items-center justify-center text-[40px] font-extrabold" style={{ background: '#c8f03c', color: '#141600' }}>
-          C
+        <div className="bn-coin mx-auto w-20 h-20 flex items-center justify-center">
+          <BrandLogo size={80} />
         </div>
         <div className="text-[22px] leading-[28px] font-extrabold mt-4 break-words" key={title}>{title}</div>
         <div className="text-[13px] leading-[18px] mt-2 opacity-85">{sub}</div>

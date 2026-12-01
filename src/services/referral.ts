@@ -98,16 +98,27 @@ export async function renderInviteCard(opts: { title: string; sub: string; foot:
   g.beginPath();
   g.arc(120, H - 220, 340, 0, Math.PI * 2);
   g.fill();
-  // coin
+  // brand logo (shield with C, same artwork as src/components/BrandLogo.tsx)
+  g.save();
+  g.translate(W / 2 - 190, 240);
+  g.scale(380 / 512, 380 / 512);
   g.fillStyle = '#c8f03c';
   g.beginPath();
-  g.arc(W / 2, 430, 190, 0, Math.PI * 2);
+  g.roundRect(0, 0, 512, 512, 116);
   g.fill();
-  g.fillStyle = '#141600';
-  g.font = '800 200px system-ui, sans-serif';
+  g.fillStyle = '#5b3f95';
+  g.fill(new Path2D('M256 92 L384 140 V252 C384 336 330 392 256 424 C182 392 128 336 128 252 V140 Z'));
+  g.strokeStyle = '#c8f03c';
+  g.lineWidth = 40;
+  g.lineCap = 'round';
+  g.stroke(new Path2D('M318 206 A72 72 0 1 0 318 306'));
+  g.fillStyle = '#c8f03c';
+  g.beginPath();
+  g.arc(256, 256, 20, 0, Math.PI * 2);
+  g.fill();
+  g.restore();
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.fillText('C', W / 2, 440);
   const wrap = (text: string, y: number, size: number, weight: number, color: string, maxW: number, lh: number) => {
     g.font = `${weight} ${size}px system-ui, sans-serif`;
     g.fillStyle = color;

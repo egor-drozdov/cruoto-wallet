@@ -29,6 +29,7 @@ import { formatHighlightedAddress } from '../services/cryptoCore';
 import { HelpMenu } from './home/HelpMenu';
 import { useHiddenAccounts } from '../hooks/useHiddenAccounts';
 import type { DisplayCurrency, ThemeMode } from '../types/wallet';
+import { BrandLogo } from './BrandLogo';
 
 const CURRENCIES: DisplayCurrency[] = ['USD', 'EUR', 'KZT', 'TRY', 'GBP'];
 const THEMES: { id: ThemeMode; label: string; vip?: boolean }[] = [
@@ -100,12 +101,7 @@ export const Header: React.FC = () => {
           <div className="flex items-center justify-between">
             {!hasVault ? (
               <div className="flex items-center gap-2 text-[18px] font-bold">
-                <span
-                  className="w-8 h-8 rounded-full flex items-center justify-center text-[16px] font-bold"
-                  style={{ backgroundColor: 'var(--ac)', color: 'var(--acfg)' }}
-                >
-                  C
-                </span>
+                <BrandLogo size={32} />
                 <span>{t('header.brand')}</span>
               </div>
             ) : (
@@ -204,12 +200,7 @@ export const Header: React.FC = () => {
 
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <span
-                  className="w-8 h-8 rounded-full flex items-center justify-center text-[15px] font-bold"
-                  style={{ backgroundColor: 'var(--ac)', color: 'var(--acfg)' }}
-                >
-                  C
-                </span>
+                <BrandLogo size={32} />
                 <div>
                   <h2 className="text-[17px] font-bold leading-tight">{L('Accounts & Controls')}</h2>
                   <p className="text-[12px]" style={{ color: 'var(--tx2)' }}>

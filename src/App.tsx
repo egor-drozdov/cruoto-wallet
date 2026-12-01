@@ -23,6 +23,7 @@ import { TelegramGate, isInsideTelegram } from './components/wallet/TelegramGate
 import { InviteWelcome } from './components/wallet/InviteWelcome';
 import { takeInvite } from './components/wallet/inviteParam';
 import type { ActiveTab } from './types/wallet';
+import { BrandLogo } from './components/BrandLogo';
 
 // C13: TrendingUp for Earn, Gift for Bonuses, permanent 11px labels
 const NAV_ITEMS: { id: ActiveTab; labelKey: 'nav.wallet' | 'nav.swap' | 'nav.earn' | 'nav.bonuses' | 'nav.cru'; icon: React.FC<{ className?: string }> }[] = [
@@ -138,12 +139,7 @@ export const App: React.FC = () => {
           style={{ backgroundColor: 'var(--bg)', borderColor: 'var(--bd)' }}
         >
           <div className="flex items-center justify-center gap-2 font-bold text-[15px]">
-            <span
-              className="w-7 h-7 rounded-full flex items-center justify-center text-[13px] font-bold"
-              style={{ backgroundColor: 'var(--ac)', color: 'var(--acfg)' }}
-            >
-              C
-            </span>
+            <BrandLogo size={28} />
             <span>Cruoto Wallet</span>
           </div>
           <p className="text-[12px] leading-[17px]" style={{ color: 'var(--tx2)' }}>

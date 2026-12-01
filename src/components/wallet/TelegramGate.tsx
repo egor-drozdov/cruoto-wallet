@@ -3,6 +3,7 @@ import { ExternalLink } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { BRAND_CONFIG } from '../../config/brand';
 import { L } from '../../i18n';
+import { BrandLogo } from '../BrandLogo';
 
 /** True when the page runs inside Telegram (initData present, or Telegram launch parameters in the URL). */
 export function isInsideTelegram(): boolean {
@@ -25,11 +26,8 @@ export const TelegramGate: React.FC = () => {
     >
       <div className="relative w-24 h-24 flex items-center justify-center anim-pop">
         <span className="orb-ring absolute inset-0 rounded-full" style={{ backgroundColor: 'var(--t2)' }} />
-        <span
-          className="relative w-20 h-20 rounded-[26px] flex items-center justify-center text-[38px] font-extrabold orb-float"
-          style={{ backgroundColor: 'var(--ac)', color: 'var(--acfg)' }}
-        >
-          C
+        <span className="relative orb-float">
+          <BrandLogo size={80} />
         </span>
       </div>
       <h1 className="text-[28px] font-extrabold mt-6 tracking-[-0.02em] chip-in">{L('Open Cruoto in Telegram')}</h1>
