@@ -20,7 +20,7 @@ import {
   importCruotoKeyfile,
   isValidMnemonicPhrase,
 } from '../services/cryptoCore';
-import { t as tr } from '../i18n';
+import { t as tr, L } from '../i18n';
 import { OPEN_LEGAL_EVENT } from './LegalCenter';
 
 /** Reusable Signature Purple Keypad from Reference Design */
@@ -118,7 +118,7 @@ export const LegalShieldModal: React.FC = () => {
         <div className="flex items-center justify-between px-4 pt-3.5 pb-2 shrink-0">
           <button
             onClick={() => setShowLegalGate(false)}
-            aria-label="Back"
+            aria-label={L('Back')}
             className="tap cru-icon-btn"
           >
             <ChevronLeft className="w-5 h-5" />
@@ -327,7 +327,7 @@ export const OnboardingVaultModal: React.FC = () => {
     const res = await unlockWithPin(pinToTry);
     setBusy(false);
     if (!res.ok) {
-      setError(res.error ?? 'Incorrect PIN or password.');
+      setError(res.error ?? L('Incorrect PIN or password.'));
       if (res.lockoutUntil) setLockoutUntil(res.lockoutUntil);
       setUnlockPin('');
     } else {
@@ -346,7 +346,7 @@ export const OnboardingVaultModal: React.FC = () => {
       >
         <div className="w-full max-w-[430px] h-[94vh] sm:h-auto sm:max-h-[90vh] cru-sheet sheetin flex flex-col overflow-hidden">
           <div className="flex items-center justify-between px-4 pt-3.5">
-            <button onClick={closeModal} aria-label="Close" className="tap cru-icon-btn">
+            <button onClick={closeModal} aria-label={L('Close')} className="tap cru-icon-btn">
               <ChevronLeft className="w-5 h-5" />
             </button>
             <button
@@ -354,7 +354,7 @@ export const OnboardingVaultModal: React.FC = () => {
               className="tap text-[12px] font-semibold px-3 py-1.5 rounded-xl"
               style={{ color: 'var(--tx2)', backgroundColor: 'var(--surf)' }}
             >
-              Restore wallet
+              {L('Restore wallet')}
             </button>
           </div>
 
@@ -366,9 +366,9 @@ export const OnboardingVaultModal: React.FC = () => {
               <Lock className="w-7 h-7 stroke-[1.8]" />
             </div>
             <div>
-              <h2 className="text-[26px] font-bold tracking-[-0.02em]">Vault Locked</h2>
+              <h2 className="text-[26px] font-bold tracking-[-0.02em]">{L('Vault Locked')}</h2>
               <p className="text-[14px] mt-0.5" style={{ color: 'var(--tx2)' }}>
-                Enter your PIN or password to unlock
+                {L('Enter your PIN or password to unlock')}
               </p>
             </div>
 
@@ -387,7 +387,7 @@ export const OnboardingVaultModal: React.FC = () => {
                     : { color: 'var(--tx2)' }
                 }
               >
-                PIN Keypad
+                {L('PIN Keypad')}
               </button>
               <button
                 type="button"
@@ -402,7 +402,7 @@ export const OnboardingVaultModal: React.FC = () => {
                     : { color: 'var(--tx2)' }
                 }
               >
-                Password
+                {L('Password')}
               </button>
             </div>
 
@@ -438,7 +438,7 @@ export const OnboardingVaultModal: React.FC = () => {
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && unlockPin.length >= 4) handleUnlockAttempt(unlockPin);
                   }}
-                  placeholder="Enter vault password"
+                  placeholder={L('Enter vault password')}
                   className="w-full cru-input px-4 h-12 text-[15px]"
                 />
                 <button
@@ -531,7 +531,7 @@ export const OnboardingVaultModal: React.FC = () => {
       <div className="w-full max-w-[430px] h-[94vh] sm:h-auto sm:max-h-[90vh] cru-sheet sheetin flex flex-col overflow-hidden">
         {/* Top Bar */}
         <div className="flex items-center justify-between px-4 pt-3.5 pb-2 shrink-0">
-          <button onClick={handleBack} aria-label="Back" className="tap cru-icon-btn">
+          <button onClick={handleBack} aria-label={L('Back')} className="tap cru-icon-btn">
             <ChevronLeft className="w-5 h-5" />
           </button>
           <div className="text-[17px] font-semibold">{headerTitle[mode]}</div>
@@ -543,10 +543,10 @@ export const OnboardingVaultModal: React.FC = () => {
           <div className="flex-1 overflow-y-auto px-4 pt-3 pb-6 space-y-5">
             <div>
               <h2 className="text-[28px] leading-[34px] font-bold tracking-[-0.02em]">
-                Create or import
+                {L('Create or import')}
               </h2>
               <p className="text-[15px] leading-[22px] mt-1.5" style={{ color: 'var(--tx2)' }}>
-                Your keys stay on this device. Always.
+                {L('Your keys stay on this device. Always.')}
               </p>
             </div>
 
@@ -652,11 +652,11 @@ export const OnboardingVaultModal: React.FC = () => {
               <button
                 onClick={() => {
                   navigator.clipboard.writeText(mnemonic);
-                  showToast('Recovery phrase copied — clear clipboard after backup.');
+                  showToast(L('Recovery phrase copied — clear clipboard after backup.'));
                 }}
                 className="tap w-full h-12 cru-btn-outline text-[15px] flex items-center justify-center gap-2"
               >
-                <Copy className="w-4 h-4" /> Copy phrase
+                <Copy className="w-4 h-4" /> {L('Copy phrase')}
               </button>
             </div>
 
@@ -679,7 +679,7 @@ export const OnboardingVaultModal: React.FC = () => {
                 onClick={() => setMode('verify')}
                 className="tap w-full h-[56px] cru-btn-primary text-[16px] disabled:opacity-40"
               >
-                I saved it
+                {L('I saved it')}
               </button>
             </div>
           </>
@@ -691,7 +691,7 @@ export const OnboardingVaultModal: React.FC = () => {
             <div className="flex-1 overflow-y-auto px-4 pt-2 pb-4 space-y-4">
               <div>
                 <h2 className="text-[26px] leading-[32px] font-bold tracking-[-0.02em]">
-                  Confirm 3 random words
+                  {L('Confirm 3 random words')}
                 </h2>
                 <p className="text-[15px] mt-1" style={{ color: 'var(--tx2)' }}>
                   Step 2 of 3
@@ -742,7 +742,7 @@ export const OnboardingVaultModal: React.FC = () => {
                 onClick={() => {
                   const ok = verifyIndices.every((idx) => verifyInputs[idx] === words[idx]);
                   if (!ok) {
-                    setError('One or more words do not match. Check your backup.');
+                    setError(L('One or more words do not match. Check your backup.'));
                     return;
                   }
                   setError('');
@@ -750,7 +750,7 @@ export const OnboardingVaultModal: React.FC = () => {
                 }}
                 className="tap w-full h-[56px] cru-btn-primary text-[16px] disabled:opacity-40"
               >
-                Verify
+                {L('Verify')}
               </button>
             </div>
           </>
@@ -762,10 +762,10 @@ export const OnboardingVaultModal: React.FC = () => {
             <div className="flex-1 overflow-y-auto px-4 pt-2 pb-4 space-y-4">
               <div>
                 <h2 className="text-[26px] leading-[32px] font-bold tracking-[-0.02em]">
-                  Enter recovery phrase
+                  {L('Enter recovery phrase')}
                 </h2>
                 <p className="text-[14px] mt-1" style={{ color: 'var(--tx2)' }}>
-                  Paste your 12 or 24 BIP-39 English words separated by spaces.
+                  {L('Paste your 12 or 24 BIP-39 English words separated by spaces.')}
                 </p>
               </div>
               <textarea
@@ -775,7 +775,7 @@ export const OnboardingVaultModal: React.FC = () => {
                   setImportInput(e.target.value);
                   setError('');
                 }}
-                placeholder="canyon bright orbit velvet..."
+                placeholder={L('canyon bright orbit velvet...')}
                 className="w-full cru-input p-4 text-[14px]"
               />
               {error && (
@@ -789,7 +789,7 @@ export const OnboardingVaultModal: React.FC = () => {
                 onClick={() => {
                   const cleaned = importInput.trim().toLowerCase().replace(/\s+/g, ' ');
                   if (!isValidMnemonicPhrase(cleaned)) {
-                    setError('Invalid BIP-39 recovery phrase. Must be 12 or 24 valid English words.');
+                    setError(L('Invalid BIP-39 recovery phrase. Must be 12 or 24 valid English words.'));
                     return;
                   }
                   setMnemonic(cleaned);
@@ -797,7 +797,7 @@ export const OnboardingVaultModal: React.FC = () => {
                 }}
                 className="tap w-full h-[56px] cru-btn-primary text-[16px]"
               >
-                Validate &amp; Set Security
+                {L('Validate & Set Security')}
               </button>
             </div>
           </>
@@ -809,10 +809,10 @@ export const OnboardingVaultModal: React.FC = () => {
             <div className="flex-1 overflow-y-auto px-4 pt-2 pb-4 space-y-4">
               <div>
                 <h2 className="text-[26px] leading-[32px] font-bold tracking-[-0.02em]">
-                  Import .cruoto backup
+                  {L('Import .cruoto backup')}
                 </h2>
                 <p className="text-[14px] mt-1" style={{ color: 'var(--tx2)' }}>
-                  Select your encrypted AES-256-GCM cold-backup keyfile and enter its password.
+                  {L('Select your encrypted AES-256-GCM cold-backup keyfile and enter its password.')}
                 </p>
               </div>
               <div className="cru-card p-4 space-y-3">
@@ -832,7 +832,7 @@ export const OnboardingVaultModal: React.FC = () => {
                   type="password"
                   value={keyfilePassword}
                   onChange={(e) => setKeyfilePassword(e.target.value)}
-                  placeholder="Keyfile decryption password"
+                  placeholder={L('Keyfile decryption password')}
                   className="w-full cru-input px-3.5 h-12 text-[14px]"
                 />
               </div>
@@ -847,7 +847,7 @@ export const OnboardingVaultModal: React.FC = () => {
                 onClick={async () => {
                   const phrase = await importCruotoKeyfile(keyfileContent, keyfilePassword);
                   if (!phrase) {
-                    setError('Failed to decrypt .cruoto keyfile. Check file and password.');
+                    setError(L('Failed to decrypt .cruoto keyfile. Check file and password.'));
                     return;
                   }
                   setMnemonic(phrase);
@@ -855,7 +855,7 @@ export const OnboardingVaultModal: React.FC = () => {
                 }}
                 className="tap w-full h-[56px] cru-btn-primary text-[16px]"
               >
-                Decrypt &amp; Set Security
+                {L('Decrypt & Set Security')}
               </button>
             </div>
           </>
@@ -899,7 +899,7 @@ export const OnboardingVaultModal: React.FC = () => {
                         : { color: 'var(--tx2)' }
                     }
                   >
-                    Password (Recommended)
+                    {L('Password (Recommended)')}
                   </button>
                   <button
                     type="button"
@@ -917,7 +917,7 @@ export const OnboardingVaultModal: React.FC = () => {
                         : { color: 'var(--tx2)' }
                     }
                   >
-                    PIN (6–12 digits)
+                    {L('PIN (6–12 digits)')}
                   </button>
                 </div>
               </div>
@@ -926,7 +926,7 @@ export const OnboardingVaultModal: React.FC = () => {
                 <div className="space-y-3">
                   <div className="space-y-1.5">
                     <label className="text-[12px] font-semibold" style={{ color: 'var(--tx2)' }}>
-                      Primary Vault Password (min 8 chars)
+                      {L('Primary Vault Password (min 8 chars)')}
                     </label>
                     <input
                       type="password"
@@ -935,13 +935,13 @@ export const OnboardingVaultModal: React.FC = () => {
                         setPrimaryPin(e.target.value);
                         setError('');
                       }}
-                      placeholder="Enter a strong password..."
+                      placeholder={L('Enter a strong password...')}
                       className="w-full cru-input px-3.5 h-12 text-[15px]"
                     />
                   </div>
                   <div className="space-y-1.5">
                     <label className="text-[12px] font-semibold" style={{ color: 'var(--tx2)' }}>
-                      Optional Decoy Password (isolated duress vault)
+                      {L('Optional Decoy Password (isolated duress vault)')}
                     </label>
                     <input
                       type="password"
@@ -950,7 +950,7 @@ export const OnboardingVaultModal: React.FC = () => {
                         setDecoyPin(e.target.value);
                         setError('');
                       }}
-                      placeholder="Leave empty if not needed"
+                      placeholder={L('Leave empty if not needed')}
                       className="w-full cru-input px-3.5 h-11 text-[14px]"
                     />
                   </div>
@@ -999,7 +999,7 @@ export const OnboardingVaultModal: React.FC = () => {
               {primaryPin.length > 0 && (
                 <div className="cru-card p-3 space-y-1.5">
                   <div className="flex items-center justify-between text-[12px]">
-                    <span style={{ color: 'var(--tx2)' }}>Strength</span>
+                    <span style={{ color: 'var(--tx2)' }}>{L('Strength')}</span>
                     <span className="font-bold" style={{ color: strengthColor }}>
                       {strength.label}
                     </span>
@@ -1023,7 +1023,7 @@ export const OnboardingVaultModal: React.FC = () => {
 
               {/* Honest Offline Brute-Force Disclosure (A1) */}
               <div className="text-[11px] leading-[16px] px-1" style={{ color: 'var(--tx2)' }}>
-                Anyone who copies the encrypted vault from this device can attempt offline brute-force. A long password is much safer than a short PIN.
+                {L('Anyone who copies the encrypted vault from this device can attempt offline brute-force. A long password is much safer than a short PIN.')}
               </div>
 
               {error && (
@@ -1040,11 +1040,11 @@ export const OnboardingVaultModal: React.FC = () => {
                   disabled={!canSubmitSecret}
                   onClick={async () => {
                     if (decoyPin && decoyPin.length < 6) {
-                      setError('Decoy password must be at least 6 characters (or leave empty).');
+                      setError(L('Decoy password must be at least 6 characters (or leave empty).'));
                       return;
                     }
                     if (decoyPin && decoyPin === primaryPin) {
-                      setError('Decoy password must differ from Primary password.');
+                      setError(L('Decoy password must differ from Primary password.'));
                       return;
                     }
                     setBusy(true);
@@ -1074,11 +1074,11 @@ export const OnboardingVaultModal: React.FC = () => {
                 ctaDisabled={!canSubmitSecret}
                 onCta={async () => {
                   if (decoyPin && decoyPin.length < 6) {
-                    setError('Decoy PIN must be 6–12 digits (or leave empty).');
+                    setError(L('Decoy PIN must be 6–12 digits (or leave empty).'));
                     return;
                   }
                   if (decoyPin && decoyPin === primaryPin) {
-                    setError('Decoy PIN must be different from Primary PIN.');
+                    setError(L('Decoy PIN must be different from Primary PIN.'));
                     return;
                   }
                   setBusy(true);

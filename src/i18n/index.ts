@@ -5,6 +5,7 @@ import { de } from './de';
 import { fr } from './fr';
 import { uk } from './uk';
 import { es } from './es';
+import { PHRASES } from './phrases';
 
 export type LocaleCode = 'en' | 'ru' | 'th' | 'de' | 'fr' | 'uk' | 'es';
 
@@ -73,4 +74,14 @@ export function t(key: TranslationKey, vars?: Record<string, string | number>): 
   return raw.replace(/\{(\w+)\}/g, (_, name: string) =>
     name in vars ? String(vars[name]) : `{${name}}`
   );
+}
+
+/**
+ * Translates a literal English phrase (used for the many small UI labels that do not need a key).
+ * Missing phrases fall back to the English text. Supports {name} placeholders.
+ */
+export function L(phrase: string, vars?: Record<string, string | number>): string {
+  const raw = (activeLocale !== 'en' ? PHRASES[activeLocale]?.[phrase] : undefined) ?? phrase;
+  if (!vars) return raw;
+  return raw.replace(/\{(\w+)\}/g, (_, name: string) => (name in vars ? String(vars[name]) : `{${name}}`));
 }

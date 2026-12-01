@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, Users } from 'lucide-react';
 import { useWallet } from '../../context/WalletContext';
+import { L } from '../../i18n';
 
 export const SplitBill: React.FC = () => {
   const { closeModal, activeAccount, claimQuest, showToast } = useWallet();
@@ -14,8 +15,8 @@ export const SplitBill: React.FC = () => {
   return (
     <>
       <div className="flex items-center justify-between">
-        <h2 className="text-[20px] font-bold">Split Bill</h2>
-        <button onClick={closeModal} aria-label="Close" className="tap cru-icon-btn">
+        <h2 className="text-[20px] font-bold">{L('Split Bill')}</h2>
+        <button onClick={closeModal} aria-label={L('Close')} className="tap cru-icon-btn">
           <X className="w-5 h-5" />
         </button>
       </div>
@@ -23,14 +24,14 @@ export const SplitBill: React.FC = () => {
       <input
         value={splitTitle}
         onChange={(e) => setSplitTitle(e.target.value)}
-        placeholder="Bill description"
+        placeholder={L('Bill description')}
         className="w-full cru-input px-3.5 h-12 text-[14px]"
       />
 
       <div className="grid grid-cols-2 gap-2.5">
         <div className="cru-card p-3.5">
           <div className="text-[12px]" style={{ color: 'var(--tx2)' }}>
-            Total (USD)
+            {L('Total (USD)')}
           </div>
           <input
             type="number"
@@ -41,7 +42,7 @@ export const SplitBill: React.FC = () => {
         </div>
         <div className="cru-card p-3.5">
           <div className="text-[12px]" style={{ color: 'var(--tx2)' }}>
-            People
+            {L('People')}
           </div>
           <input
             type="number"
@@ -54,7 +55,7 @@ export const SplitBill: React.FC = () => {
 
       <div className="cru-card p-4 flex items-center justify-between">
         <span className="text-[14px]" style={{ color: 'var(--tx2)' }}>
-          Each person pays
+          {L('Each person pays')}
         </span>
         <span className="text-[20px] font-bold tabular-nums" style={{ color: 'var(--ok)' }}>
           ${perPerson.toFixed(2)} USDT
@@ -66,22 +67,22 @@ export const SplitBill: React.FC = () => {
           const url = `${window.location.origin}/#split=${encodeURIComponent(splitTitle)}&share=${perPerson.toFixed(2)}&to=${activeAccount?.tonAddress ?? ''}`;
           setSplitLink(url);
           claimQuest('gift-split');
-          showToast('Split Bill link ready!');
+          showToast(L('Split Bill link ready!'));
         }}
         className="tap w-full h-[54px] cru-btn-primary text-[16px] inline-flex items-center justify-center gap-2"
       >
-        <Users className="w-5 h-5" /> Send requests
+        <Users className="w-5 h-5" /> {L('Send requests')}
       </button>
 
       {splitLink && (
         <button
           onClick={() => {
             navigator.clipboard.writeText(splitLink);
-            showToast('Link copied');
+            showToast(L('Link copied'));
           }}
           className="tap w-full h-11 cru-btn-outline text-[14px]"
         >
-          Copy Shareable Link
+          {L('Copy Shareable Link')}
         </button>
       )}
     </>

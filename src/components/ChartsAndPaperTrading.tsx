@@ -13,6 +13,7 @@ import { formatCurrency, generateAnchoredOhlc } from '../services/blockchainRpc'
 import { downloadPnlShareCard } from '../services/soundAndExport';
 import { formatChangePct } from '../utils/format';
 import type { ChartStyle, ChartTimeframe } from '../types/wallet';
+import { L } from '../i18n';
 
 const TIMEFRAMES: ChartTimeframe[] = ['24H', '1W', '1M', '3M', '6M', '1Y'];
 
@@ -81,7 +82,7 @@ export const TokenDetailAndPaperModal: React.FC = () => {
       >
         {/* Top Bar (matches s-Token-Detail) */}
         <div className="flex items-center justify-between px-4 pt-3.5 pb-2 shrink-0">
-          <button onClick={closeModal} aria-label="Back" className="tap cru-icon-btn">
+          <button onClick={closeModal} aria-label={L('Back')} className="tap cru-icon-btn">
             <ChevronLeft className="w-5 h-5" />
           </button>
           <div className="text-[17px] font-semibold">{selectedToken.name}</div>
@@ -96,8 +97,8 @@ export const TokenDetailAndPaperModal: React.FC = () => {
                 isVipGold: feeTier.vip,
               })
             }
-            aria-label="Share PnL Card"
-            title="Download PnL Share Card"
+            aria-label={L('Share PnL Card')}
+            title={L('Download PnL Share Card')}
             className="tap cru-icon-btn"
           >
             <Share2 className="w-5 h-5" />
@@ -275,7 +276,7 @@ export const TokenDetailAndPaperModal: React.FC = () => {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-[14px] font-semibold">
                 <GraduationCap className="w-4 h-4" style={{ color: 'var(--ac2)' }} />
-                Paper Trading Sandbox
+                {L('Paper Trading Sandbox')}
               </div>
               <span className="text-[12px] font-bold" style={{ color: 'var(--ok)' }}>
                 ${paperVirtualCashUsd.toFixed(0)} virtual
@@ -285,7 +286,7 @@ export const TokenDetailAndPaperModal: React.FC = () => {
               className="text-[11px] px-3 py-2 rounded-[12px]"
               style={{ backgroundColor: 'var(--elev)', color: 'var(--tx2)' }}
             >
-              Local practice sandbox with virtual play credits only (zero real funds).
+              {L('Local practice sandbox with virtual play credits only (zero real funds).')}
             </p>
 
             <div className="grid grid-cols-2 gap-2">
@@ -298,7 +299,7 @@ export const TokenDetailAndPaperModal: React.FC = () => {
                     : { backgroundColor: 'var(--elev)', color: 'var(--tx2)' }
                 }
               >
-                Virtual LONG
+                {L('Virtual LONG')}
               </button>
               <button
                 onClick={() => setPaperSide('SHORT')}
@@ -309,7 +310,7 @@ export const TokenDetailAndPaperModal: React.FC = () => {
                     : { backgroundColor: 'var(--elev)', color: 'var(--tx2)' }
                 }
               >
-                Virtual SHORT
+                {L('Virtual SHORT')}
               </button>
             </div>
 
@@ -318,21 +319,21 @@ export const TokenDetailAndPaperModal: React.FC = () => {
                 type="number"
                 value={paperSize}
                 onChange={(e) => setPaperSize(e.target.value)}
-                placeholder="Size $"
+                placeholder={L('Size $')}
                 className="cru-input px-2.5 h-10 text-[12px]"
               />
               <input
                 type="number"
                 value={paperTp}
                 onChange={(e) => setPaperTp(e.target.value)}
-                placeholder="TP Price"
+                placeholder={L('TP Price')}
                 className="cru-input px-2.5 h-10 text-[12px]"
               />
               <input
                 type="number"
                 value={paperSl}
                 onChange={(e) => setPaperSl(e.target.value)}
-                placeholder="SL Price"
+                placeholder={L('SL Price')}
                 className="cru-input px-2.5 h-10 text-[12px]"
               />
             </div>
@@ -391,7 +392,7 @@ export const TokenDetailAndPaperModal: React.FC = () => {
                           className="tap px-2 py-1 rounded-lg text-[11px] font-semibold"
                           style={{ backgroundColor: 'var(--surf)', color: 'var(--tx)' }}
                         >
-                          Close
+                          {L('Close')}
                         </button>
                       </div>
                     </div>
@@ -414,13 +415,13 @@ export const TokenDetailAndPaperModal: React.FC = () => {
             }}
             className="tap h-12 cru-btn-secondary text-[15px]"
           >
-            Swap
+            {L('Swap')}
           </button>
           <button
             onClick={() => openModal('send', true)}
             className="tap h-12 cru-btn-primary text-[15px]"
           >
-            Send
+            {L('Send')}
           </button>
         </div>
       </div>

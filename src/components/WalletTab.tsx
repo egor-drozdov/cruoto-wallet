@@ -28,7 +28,7 @@ import { useWallet } from '../context/WalletContext';
 import { BRAND_CONFIG } from '../config/brand';
 import { formatCurrency } from '../services/blockchainRpc';
 import { formatChangePct } from '../utils/format';
-import { t as tr } from '../i18n';
+import { t as tr, L } from '../i18n';
 import { CoinIcon } from './CoinIcon';
 import { MarketList } from './MarketList';
 import { WalletStatus } from './WalletStatus';
@@ -470,7 +470,7 @@ export const WalletTab: React.FC = () => {
               style={{ color: 'var(--tx2)' }}
             >
               <span className="flex items-center gap-2">
-                <Plus className="w-4 h-4" /> Import Custom Token (Copycat Siren)
+                <Plus className="w-4 h-4" /> {L('Import Custom Token (Copycat Siren)')}
               </span>
               {showCustomImport ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
             </button>
@@ -479,7 +479,7 @@ export const WalletTab: React.FC = () => {
                 <input
                   value={customContract}
                   onChange={(e) => setCustomContract(e.target.value)}
-                  placeholder="Contract address (0x... or EQ...)"
+                  placeholder={L('Contract address (0x... or EQ...)')}
                   className="flex-1 cru-input px-3 h-10 text-[12px] font-mono"
                 />
                 <button
@@ -500,11 +500,11 @@ export const WalletTab: React.FC = () => {
                       logoColor: '#c43737',
                     });
                     setCustomContract('');
-                    showToast('FAKE COPYCAT TOKEN CONTRACT siren flagged!');
+                    showToast(L('FAKE COPYCAT TOKEN CONTRACT siren flagged!'));
                   }}
                   className="tap cru-btn-primary px-4 h-10 text-[13px]"
                 >
-                  Add
+                  {L('Add')}
                 </button>
               </div>
             )}
@@ -524,7 +524,7 @@ export const WalletTab: React.FC = () => {
             </div>
             <div className="text-[16px] font-semibold">{tr('wallet.noNfts')}</div>
             <div className="text-[13px]" style={{ color: 'var(--tx2)' }}>
-              Gifts you receive in Telegram will appear here.
+              {L('Gifts you receive in Telegram will appear here.')}
             </div>
           </div>
         ) : (
@@ -572,7 +572,7 @@ export const WalletTab: React.FC = () => {
               </div>
               <div className="text-[16px] font-semibold">{tr('wallet.noWhales')}</div>
               <div className="text-[13px]" style={{ color: 'var(--tx2)' }}>
-                Add a wallet address to follow it in watch-only mode.
+                {L('Add a wallet address to follow it in watch-only mode.')}
               </div>
             </div>
           ) : (
@@ -601,18 +601,18 @@ export const WalletTab: React.FC = () => {
           )}
 
           <div className="cru-card p-4 space-y-2.5">
-            <div className="text-[14px] font-semibold">Add address to watch</div>
+            <div className="text-[14px] font-semibold">{L('Add address to watch')}</div>
             <input
               value={whaleLabel}
               onChange={(e) => setWhaleLabel(e.target.value)}
-              placeholder="Label (e.g. TON Whale)"
+              placeholder={L('Label (e.g. TON Whale)')}
               className="w-full cru-input px-3 h-11 text-[13px]"
             />
             <div className="flex gap-2">
               <input
                 value={whaleAddr}
                 onChange={(e) => setWhaleAddr(e.target.value)}
-                placeholder="TON or EVM address"
+                placeholder={L('TON or EVM address')}
                 className="flex-1 cru-input px-3 h-11 text-[13px] font-mono"
               />
               <button
@@ -626,11 +626,11 @@ export const WalletTab: React.FC = () => {
                   });
                   setWhaleLabel('');
                   setWhaleAddr('');
-                  showToast('Added to Watch-Only Whale Watcher.');
+                  showToast(L('Added to Watch-Only Whale Watcher.'));
                 }}
                 className="tap cru-btn-primary px-4 h-11 text-[13px]"
               >
-                Track
+                {L('Track')}
               </button>
             </div>
           </div>

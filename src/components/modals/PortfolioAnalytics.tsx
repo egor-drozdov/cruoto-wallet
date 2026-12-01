@@ -4,6 +4,7 @@ import { useWallet } from '../../context/WalletContext';
 import { formatCurrency } from '../../services/blockchainRpc';
 import { downloadPnlShareCard, exportPortfolioCsv, exportPortfolioPdf } from '../../services/soundAndExport';
 import type { ChartTimeframe } from '../../types/wallet';
+import { L } from '../../i18n';
 
 export const PortfolioAnalytics: React.FC = () => {
   const {
@@ -23,8 +24,8 @@ export const PortfolioAnalytics: React.FC = () => {
   return (
     <>
       <div className="flex items-center justify-between">
-        <h2 className="text-[20px] font-bold">Analytics</h2>
-        <button onClick={closeModal} aria-label="Close" className="tap cru-icon-btn">
+        <h2 className="text-[20px] font-bold">{L('Analytics')}</h2>
+        <button onClick={closeModal} aria-label={L('Close')} className="tap cru-icon-btn">
           <X className="w-5 h-5" />
         </button>
       </div>
@@ -85,7 +86,7 @@ export const PortfolioAnalytics: React.FC = () => {
       <div className="cru-card p-4 flex items-center justify-between">
         <div>
           <div className="text-[12px]" style={{ color: 'var(--tx2)' }}>
-            Fees saved with $CRU
+            {L('Fees saved with $CRU')}
           </div>
           <div className="text-[18px] font-bold mt-0.5 tabular-nums" style={{ color: 'var(--ok)' }}>
             {formatCurrency(feeSavingsUsd, currency)}
@@ -129,7 +130,7 @@ export const PortfolioAnalytics: React.FC = () => {
         }
         className="tap w-full h-[52px] cru-btn-primary text-[15px] inline-flex items-center justify-center gap-2"
       >
-        <Share2 className="w-4 h-4" /> Generate PnL Card
+        <Share2 className="w-4 h-4" /> {L('Generate PnL Card')}
       </button>
     </>
   );

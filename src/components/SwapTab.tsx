@@ -11,7 +11,7 @@ import {
 import { useWallet } from '../context/WalletContext';
 import { fetchRealSwapQuote, formatCurrency, type SwapQuoteResult } from '../services/blockchainRpc';
 import { formatChangePct } from '../utils/format';
-import { t as tr } from '../i18n';
+import { t as tr, L } from '../i18n';
 import { TokenPicker } from './TokenPicker';
 
 type SwapMode = 'instant' | 'bridge' | 'limit' | 'dust';
@@ -109,7 +109,7 @@ export const SwapTab: React.FC = () => {
         interfaceFeeUsd: amountNum * fromToken.priceUsd * (feeTier.swapFeePct / 100),
       });
       claimQuest('first-swap');
-      showToast(`Simulated swap preview (${simId}) — no on-chain funds moved.`);
+      showToast(L('Simulated swap preview ({id}): no on-chain funds moved.', { id: simId }));
     });
   };
 
@@ -224,7 +224,7 @@ export const SwapTab: React.FC = () => {
               setFromId(toId);
               setToId(tmp);
             }}
-            aria-label="Swap pair direction"
+            aria-label={L('Swap pair direction')}
             className="tap w-10 h-10 rounded-full flex items-center justify-center shadow-md"
             style={{
               backgroundColor: 'var(--ac)',
@@ -253,14 +253,14 @@ export const SwapTab: React.FC = () => {
             {/* C16: Shimmer skeleton while loading, explicit message when quote unavailable */}
             <div className="flex-1 min-w-0 text-right flex items-center justify-end">
               {loadingQuote ? (
-                <div className="h-8 w-28 rounded-[10px] sk" aria-label="Loading quote" />
+                <div className="h-8 w-28 rounded-[10px] sk" aria-label={L('Loading quote')} />
               ) : quote ? (
                 <span className="text-[28px] font-bold tracking-[-0.02em] tabular-nums truncate">
                   {quote.amountOut.toFixed(4)}
                 </span>
               ) : (
                 <span className="text-[12px] font-semibold leading-tight" style={{ color: 'var(--tx2)' }}>
-                  Quote unavailable · Indicative rate
+                  {L('Quote unavailable · Indicative rate')}
                 </span>
               )}
             </div>
@@ -305,7 +305,7 @@ export const SwapTab: React.FC = () => {
             }}
           >
             <AlertTriangle className="w-4 h-4 shrink-0" />
-            <span>Demo / Simulation Mode: Insufficient balance (0 real funds moved)</span>
+            <span>{L('Demo / Simulation Mode: Insufficient balance (0 real funds moved)')}</span>
           </div>
         )
       )}
@@ -330,7 +330,7 @@ export const SwapTab: React.FC = () => {
             ))}
           </div>
           <div className="flex items-center justify-between gap-2 text-[13px]">
-            <span style={{ color: 'var(--tx2)' }}>Trigger Price (USD)</span>
+            <span style={{ color: 'var(--tx2)' }}>{L('Trigger Price (USD)')}</span>
             <input
               type="number"
               value={triggerPrice}
@@ -383,7 +383,7 @@ export const SwapTab: React.FC = () => {
       <label className="cru-card px-4 py-3 flex items-center justify-between cursor-pointer text-[13px]">
         <span className="flex items-center gap-2 font-semibold">
           <ShieldCheck className="w-4 h-4" style={{ color: 'var(--ok)' }} />
-          Slippage Guard (0.5%)
+          {L('Slippage Guard (0.5%)')}
         </span>
         <input
           type="checkbox"
@@ -430,7 +430,7 @@ export const SwapTab: React.FC = () => {
       {limitOrders.filter((o) => o.status === 'active').length > 0 && (
         <div className="space-y-2 pt-1">
           <div className="text-[13px] font-semibold px-1" style={{ color: 'var(--tx2)' }}>
-            Active Preview Orders
+            {L('Active Preview Orders')}
           </div>
           {limitOrders
             .filter((o) => o.status === 'active')
@@ -446,7 +446,7 @@ export const SwapTab: React.FC = () => {
                 </div>
                 <button
                   onClick={() => cancelLimitOrder(o.id)}
-                  aria-label="Cancel limit order"
+                  aria-label={L('Cancel limit order')}
                   className="tap p-2 rounded-xl"
                   style={{
                     backgroundColor: 'color-mix(in srgb, var(--bad) 12%, transparent)',

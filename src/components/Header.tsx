@@ -18,7 +18,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { useWallet } from '../context/WalletContext';
-import { t } from '../i18n';
+import { t, L } from '../i18n';
 import { LanguagePicker } from './LanguagePicker';
 import { CURRENCY_RATES } from '../services/blockchainRpc';
 import { formatHighlightedAddress } from '../services/cryptoCore';
@@ -98,7 +98,7 @@ export const Header: React.FC = () => {
             ) : (
               <button
                 onClick={() => setShowDrawer(true)}
-                aria-label="Account menu"
+                aria-label={L('Account menu')}
                 className="tap cru-icon-btn"
               >
                 <AlignLeft className="w-5 h-5 stroke-[1.9]" />
@@ -118,7 +118,7 @@ export const Header: React.FC = () => {
                 </span>
                 <button
                   onClick={() => openModal('settings')}
-                  aria-label="Settings"
+                  aria-label={L('Settings')}
                   className="tap cru-icon-btn"
                 >
                   <Settings className="w-5 h-5 stroke-[1.9]" />
@@ -128,8 +128,8 @@ export const Header: React.FC = () => {
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => openModal('analytics')}
-                  aria-label="Analytics"
-                  title="Portfolio Analytics"
+                  aria-label={L('Analytics')}
+                  title={L('Portfolio Analytics')}
                   className="tap cru-icon-btn"
                 >
                   <TrendingUp className="w-5 h-5 stroke-[1.9]" />
@@ -144,8 +144,8 @@ export const Header: React.FC = () => {
                 </button>
                 <button
                   onClick={() => openModal('settings')}
-                  aria-label="Settings"
-                  title="Settings"
+                  aria-label={L('Settings')}
+                  title={L('Settings')}
                   className="tap cru-icon-btn"
                 >
                   <Settings className="w-5 h-5 stroke-[1.9]" />
@@ -196,7 +196,7 @@ export const Header: React.FC = () => {
                   C
                 </span>
                 <div>
-                  <h2 className="text-[17px] font-bold leading-tight">Accounts & Controls</h2>
+                  <h2 className="text-[17px] font-bold leading-tight">{L('Accounts & Controls')}</h2>
                   <p className="text-[12px]" style={{ color: 'var(--tx2)' }}>
                     {feeTier.label} Tier · {feeTier.swapFeePct.toFixed(2)}% fee
                   </p>
@@ -204,7 +204,7 @@ export const Header: React.FC = () => {
               </div>
               <button
                 onClick={() => setShowDrawer(false)}
-                aria-label="Close menu"
+                aria-label={L('Close menu')}
                 className="tap cru-icon-btn"
               >
                 <X className="w-5 h-5" />
@@ -235,7 +235,7 @@ export const Header: React.FC = () => {
                 <span className="text-[16px] font-bold leading-5" style={{ color: 'var(--ac2)' }}>
                   {CURRENCY_RATES[currency].symbol} {currency}
                 </span>
-                <span style={{ color: 'var(--tx2)' }}>Currency</span>
+                <span style={{ color: 'var(--tx2)' }}>{L('Currency')}</span>
               </button>
 
               <button
@@ -246,7 +246,7 @@ export const Header: React.FC = () => {
                 className="tap cru-card p-3 flex flex-col items-center gap-1.5 text-[12px] font-semibold"
               >
                 <QrCode className="w-5 h-5" style={{ color: 'var(--tx)' }} />
-                <span>dApp Scan</span>
+                <span>{L('dApp Scan')}</span>
               </button>
             </div>
 
@@ -285,7 +285,7 @@ export const Header: React.FC = () => {
             {/* HD Accounts */}
             <div className="space-y-2">
               <div className="text-[12px] font-semibold px-1" style={{ color: 'var(--tx2)' }}>
-                HD Accounts (TON W5 + EVM)
+                {L('HD Accounts (TON W5 + EVM)')}
               </div>
               {accounts.length === 0 ? (
                 <button
@@ -295,7 +295,7 @@ export const Header: React.FC = () => {
                   }}
                   className="tap w-full h-12 cru-btn-primary text-[14px] flex items-center justify-center gap-2"
                 >
-                  <Plus className="w-4 h-4" /> Create or Import Wallet
+                  <Plus className="w-4 h-4" /> {L('Create or Import Wallet')}
                 </button>
               ) : (
                 <div className="space-y-2">
@@ -341,7 +341,7 @@ export const Header: React.FC = () => {
                   <input
                     value={newAccName}
                     onChange={(e) => setNewAccName(e.target.value)}
-                    placeholder="New sub-account name..."
+                    placeholder={L('New sub-account name...')}
                     className="flex-1 cru-input px-3 h-11 text-[13px]"
                   />
                   <button
@@ -352,7 +352,7 @@ export const Header: React.FC = () => {
                     }}
                     className="tap cru-btn-primary px-4 h-11 text-[13px] inline-flex items-center gap-1"
                   >
-                    <Plus className="w-4 h-4" /> Add
+                    <Plus className="w-4 h-4" /> {L('Add')}
                   </button>
                 </div>
               )}
@@ -362,7 +362,7 @@ export const Header: React.FC = () => {
             {watchOnlyAccounts.length > 0 && (
               <div className="space-y-2">
                 <div className="text-[12px] font-semibold px-1 flex items-center gap-1.5" style={{ color: 'var(--tx2)' }}>
-                  <Binoculars className="w-3.5 h-3.5" /> Watch-Only Whales
+                  <Binoculars className="w-3.5 h-3.5" /> {L('Watch-Only Whales')}
                 </div>
                 <div className="space-y-1.5">
                   {watchOnlyAccounts.map((w) => (
@@ -401,7 +401,7 @@ export const Header: React.FC = () => {
                   color: 'var(--bad)',
                 }}
               >
-                <Lock className="w-4 h-4" /> Lock Local Vault
+                <Lock className="w-4 h-4" /> {L('Lock Local Vault')}
               </button>
             )}
           </div>

@@ -25,7 +25,7 @@ import { useWallet } from '../context/WalletContext';
 import { BRAND_CONFIG } from '../config/brand';
 import { CURRENCY_RATES } from '../services/blockchainRpc';
 import { evaluateSecretStrength, exportCruotoKeyfile, PBKDF2_ITERATIONS } from '../services/cryptoCore';
-import { t as tr } from '../i18n';
+import { t as tr, L } from '../i18n';
 import { LanguagePicker } from './LanguagePicker';
 import { OPEN_INTRO_EVENT } from './IntroTour';
 import { OPEN_LEGAL_EVENT } from './LegalCenter';
@@ -106,17 +106,17 @@ export const SettingsModal: React.FC = () => {
     const evm = activeAccount?.evmAddress ?? 'REPLACE_WITH_YOUR_EVM_ADDRESS';
     const snippet = `VITE_FEE_RECIPIENT_TON=${ton}\nVITE_FEE_RECIPIENT_EVM=${evm}`;
     navigator.clipboard.writeText(snippet);
-    showToast('Copied your wallet addresses as .env Fee Config.');
+    showToast(L('Copied your wallet addresses as .env Fee Config.'));
   };
 
   const handleExportKeyfile = async () => {
     const mnemonic = exportMnemonicForBackup();
     if (!mnemonic) {
-      showToast('Unlock your wallet first to export an encrypted .cruoto keyfile.');
+      showToast(L('Unlock your wallet first to export an encrypted .cruoto keyfile.'));
       return;
     }
     if (backupPass.length < 6) {
-      showToast('Use a backup password of at least 6 characters.');
+      showToast(L('Use a backup password of at least 6 characters.'));
       return;
     }
     const json = await exportCruotoKeyfile(mnemonic, backupPass);
@@ -128,13 +128,13 @@ export const SettingsModal: React.FC = () => {
     a.click();
     URL.revokeObjectURL(url);
     setBackupPass('');
-    showToast('Encrypted .cruoto backup downloaded.');
+    showToast(L('Encrypted .cruoto backup downloaded.'));
     claimQuest('backup-keyfile');
   };
 
   const handleUpdateSecret = async () => {
     if (newSecret.length < 8) {
-      showToast('Use at least 8 characters (or 8+ digits).');
+      showToast(L('Use at least 8 characters (or 8+ digits).'));
       return;
     }
     setUpdatingPin(true);
@@ -162,7 +162,7 @@ export const SettingsModal: React.FC = () => {
               Cruoto Wallet v{BRAND_CONFIG.APP_VERSION}
             </div>
           </div>
-          <button onClick={closeModal} aria-label="Close settings" className="tap cru-icon-btn">
+          <button onClick={closeModal} aria-label={L('Close settings')} className="tap cru-icon-btn">
             <X className="w-5 h-5" />
           </button>
         </div>
@@ -257,7 +257,7 @@ export const SettingsModal: React.FC = () => {
           </div>
           <div className="grid grid-cols-2 gap-2 text-[11px]" style={{ color: 'var(--tx2)' }}>
             <div className="px-3 py-2 rounded-[12px]" style={{ backgroundColor: 'var(--elev)' }}>
-              Cipher: <strong style={{ color: 'var(--tx)' }}>AES-256-GCM</strong>
+              {L('Cipher:')} <strong style={{ color: 'var(--tx)' }}>AES-256-GCM</strong>
             </div>
             <div className="px-3 py-2 rounded-[12px]" style={{ backgroundColor: 'var(--elev)' }}>
               KDF: <strong style={{ color: 'var(--tx)' }}>{(PBKDF2_ITERATIONS / 1000).toFixed(0)}k PBKDF2</strong>
@@ -405,7 +405,7 @@ export const SettingsModal: React.FC = () => {
                 type="password"
                 value={newSecret}
                 onChange={(e) => setNewSecret(e.target.value)}
-                placeholder="New password or 8+ digit PIN"
+                placeholder={L('New password or 8+ digit PIN')}
                 className="flex-1 cru-input px-3 h-10 text-[13px]"
               />
               <button
@@ -418,7 +418,7 @@ export const SettingsModal: React.FC = () => {
             </div>
             {newSecret.length > 0 && (
               <div className="text-[11px]" style={{ color: 'var(--tx2)' }}>
-                Strength: <strong>{newSecretStrength.label}</strong> · {newSecretStrength.hint}
+                {L('Strength:')} <strong>{newSecretStrength.label}</strong> · {newSecretStrength.hint}
               </div>
             )}
           </div>
@@ -445,7 +445,7 @@ export const SettingsModal: React.FC = () => {
               className="px-2.5 py-1 rounded-lg text-[11px] font-semibold"
               style={{ backgroundColor: 'var(--t1)', color: 'var(--ok)' }}
             >
-              Online
+              {L('Online')}
             </span>
           </div>
           <p className="text-[12px] leading-[17px]" style={{ color: 'var(--tx2)' }}>
@@ -476,7 +476,7 @@ export const SettingsModal: React.FC = () => {
             <div>
               <div className="text-[15px] font-semibold">{tr('settings.exportBackup')}</div>
               <div className="text-[12px]" style={{ color: 'var(--tx2)' }}>
-                Encrypted keyfile backup
+                {L('Encrypted keyfile backup')}
               </div>
             </div>
           </div>
@@ -488,11 +488,11 @@ export const SettingsModal: React.FC = () => {
               type="password"
               value={backupPass}
               onChange={(e) => setBackupPass(e.target.value)}
-              placeholder="Backup password (6+ chars)"
+              placeholder={L('Backup password (6+ chars)')}
               className="flex-1 cru-input px-3 h-10 text-[13px]"
             />
             <button onClick={handleExportKeyfile} className="tap cru-btn-primary px-4 h-10 text-[13px]">
-              Export
+              {L('Export')}
             </button>
           </div>
         </div>
@@ -589,7 +589,7 @@ export const SettingsModal: React.FC = () => {
         <div className="cru-card p-4 space-y-2.5">
           <div className="flex items-center gap-2 text-[14px] font-semibold">
             <Code2 className="w-4 h-4" style={{ color: 'var(--ac2)' }} />
-            Founder &amp; Local Data
+            {L('Founder & Local Data')}
           </div>
           <div className="text-[12px]" style={{ color: 'var(--tx2)' }}>
             Fee Recipient:{' '}
@@ -603,7 +603,7 @@ export const SettingsModal: React.FC = () => {
               className="tap h-10 rounded-[12px] text-[12px] font-semibold inline-flex items-center justify-center gap-1.5"
               style={{ backgroundColor: 'var(--elev)', color: 'var(--tx)' }}
             >
-              <Copy className="w-3.5 h-3.5" /> Copy .env
+              <Copy className="w-3.5 h-3.5" /> {L('Copy .env')}
             </button>
             <button
               onClick={() => {
@@ -660,7 +660,7 @@ export const SettingsModal: React.FC = () => {
               <input
                 value={deleteConfirmText}
                 onChange={(e) => setDeleteConfirmText(e.target.value)}
-                placeholder="DELETE"
+                placeholder={L('DELETE')}
                 className="w-full cru-input px-3.5 h-12 text-[14px] font-bold"
               />
             </div>
@@ -670,7 +670,7 @@ export const SettingsModal: React.FC = () => {
                 onClick={() => setShowClearConfirm(false)}
                 className="tap h-12 cru-btn-secondary text-[14px]"
               >
-                Cancel
+                {L('Cancel')}
               </button>
               <button
                 disabled={deleteConfirmText.trim() !== 'DELETE'}
@@ -678,7 +678,7 @@ export const SettingsModal: React.FC = () => {
                 className="tap h-12 rounded-[16px] text-[14px] font-bold disabled:opacity-35"
                 style={{ backgroundColor: 'var(--bad)', color: '#ffffff' }}
               >
-                Delete wallet
+                {L('Delete wallet')}
               </button>
             </div>
           </div>

@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, Star, Sparkles, AtSign, Phone } from 'lucide-react';
 import { useWallet } from '../../context/WalletContext';
+import { L } from '../../i18n';
 
 export const FragmentHub: React.FC = () => {
   const { closeModal, activeAccount, feeTier, recordTx, showToast } = useWallet();
@@ -13,12 +14,12 @@ export const FragmentHub: React.FC = () => {
     <>
       <div className="flex items-center justify-between">
         <div>
-          <h2 className="text-[20px] font-bold">Fragment Hub</h2>
+          <h2 className="text-[20px] font-bold">{L('Fragment Hub')}</h2>
           <p className="text-[12px]" style={{ color: 'var(--tx2)' }}>
             Direct to Fragment TON smart contracts · {feeTier.swapFeePct}% fee
           </p>
         </div>
-        <button onClick={closeModal} aria-label="Close" className="tap cru-icon-btn">
+        <button onClick={closeModal} aria-label={L('Close')} className="tap cru-icon-btn">
           <X className="w-5 h-5" />
         </button>
       </div>
@@ -57,7 +58,7 @@ export const FragmentHub: React.FC = () => {
       <input
         value={fragTarget}
         onChange={(e) => setFragTarget(e.target.value)}
-        placeholder="Recipient @username"
+        placeholder={L('Recipient @username')}
         className="w-full cru-input px-3.5 h-12 text-[14px]"
       />
 
@@ -74,8 +75,8 @@ export const FragmentHub: React.FC = () => {
           onChange={(e) => setFragPayAsset(e.target.value as 'TON' | 'USDT')}
           className="cru-input px-3 h-12 text-[13px] font-semibold"
         >
-          <option value="USDT">Pay in USDT</option>
-          <option value="TON">Pay in TON</option>
+          <option value="USDT">{L('Pay in USDT')}</option>
+          <option value="TON">{L('Pay in TON')}</option>
         </select>
       </div>
 
@@ -96,12 +97,12 @@ export const FragmentHub: React.FC = () => {
             networkFeeUsd: 0,
             dexRoute: fragPayAsset === 'USDT' ? 'STON.fi USDT→TON → Fragment' : 'Direct Fragment',
           });
-          showToast(`Simulated Fragment ${fragCategory} payload for ${fragTarget}.`);
+          showToast(L('Simulated Fragment {category} payload for {target}.', { category: fragCategory, target: fragTarget }));
           closeModal();
         }}
         className="tap w-full h-[54px] cru-btn-primary text-[16px]"
       >
-        Preview Fragment Order
+        {L('Preview Fragment Order')}
       </button>
     </>
   );

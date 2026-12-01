@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { useWallet } from '../context/WalletContext';
 import { EARN_PROTOCOLS, formatCurrency, formatTvl } from '../services/blockchainRpc';
-import { t as tr } from '../i18n';
+import { t as tr, L } from '../i18n';
 import { ProtocolIcon } from './ProtocolIcon';
 
 export const EarnTab: React.FC = () => {
@@ -82,7 +82,7 @@ export const EarnTab: React.FC = () => {
               <input
                 value={goalName}
                 onChange={(e) => setGoalName(e.target.value)}
-                placeholder="Goal name (e.g. New laptop)"
+                placeholder={L('Goal name (e.g. New laptop)')}
                 className="flex-1 cru-input px-3 h-11 text-[13px]"
               />
             </div>
@@ -91,7 +91,7 @@ export const EarnTab: React.FC = () => {
                 type="number"
                 value={goalTarget}
                 onChange={(e) => setGoalTarget(e.target.value)}
-                placeholder="Target USD"
+                placeholder={L('Target USD')}
                 className="cru-input px-3 h-11 text-[13px]"
               />
               <select
@@ -126,7 +126,7 @@ export const EarnTab: React.FC = () => {
               }
               className="tap w-full h-11 cru-btn-primary text-[13px]"
             >
-              Create Savings Goal (+200 $CRU Quest)
+              {L('Create Savings Goal (+200 $CRU Quest)')}
             </button>
           </div>
         )}
@@ -140,7 +140,7 @@ export const EarnTab: React.FC = () => {
               <PiggyBank className="w-5 h-5" />
             </div>
             <div className="text-[13px]" style={{ color: 'var(--tx2)' }}>
-              No savings goals yet. Create a goal linked to Tonstakers, Aave v3, Ethena, or Sky.
+              {L('No savings goals yet. Create a goal linked to Tonstakers, Aave v3, Ethena, or Sky.')}
             </div>
           </div>
         ) : (
@@ -186,7 +186,7 @@ export const EarnTab: React.FC = () => {
                     <button
                       onClick={() => {
                         depositToGoal(g.id, 50);
-                        showToast(`Routed $50 deposit preview to ${g.protocolName}.`);
+                        showToast(L('Routed $50 deposit preview to {protocol}.', { protocol: g.protocolName }));
                       }}
                       className="tap px-3 h-8 rounded-[10px] text-[12px] font-semibold"
                       style={{ backgroundColor: 'var(--elev)', color: 'var(--tx)' }}
@@ -250,7 +250,7 @@ export const EarnTab: React.FC = () => {
                     {p.historicalApy}%
                   </div>
                   <div className="text-[11px]" style={{ color: 'var(--tx2)' }}>
-                    historical APY
+                    {L('historical APY')}
                   </div>
                 </div>
               </div>
@@ -260,7 +260,7 @@ export const EarnTab: React.FC = () => {
               </div>
 
               <div className="text-[11px]" style={{ color: 'var(--tx2)' }}>
-                Source: Static estimate · Updated: Reference metrics
+                {L('Source: Static estimate · Updated: Reference metrics')}
               </div>
 
               <div className="flex items-center gap-2">
@@ -269,7 +269,7 @@ export const EarnTab: React.FC = () => {
                   className="tap w-full h-10 rounded-[12px] text-[13px] font-semibold inline-flex items-center justify-center gap-1.5"
                   style={{ backgroundColor: 'var(--ac)', color: 'var(--acfg)' }}
                 >
-                  Open protocol <ExternalLink className="w-3.5 h-3.5" />
+                  {L('Open protocol')} <ExternalLink className="w-3.5 h-3.5" />
                 </button>
               </div>
             </div>
@@ -291,16 +291,16 @@ export const EarnTab: React.FC = () => {
             <div className="w-10 h-1 rounded-full mx-auto -mt-1" style={{ backgroundColor: 'var(--bd2)' }} />
             <div className="flex items-center justify-between">
               <h3 className="text-[18px] font-bold">{confirmProtocol.name}</h3>
-              <button onClick={() => setConfirmProtocol(null)} aria-label="Close" className="tap cru-icon-btn">
+              <button onClick={() => setConfirmProtocol(null)} aria-label={L('Close')} className="tap cru-icon-btn">
                 <X className="w-5 h-5" />
               </button>
             </div>
             <p className="text-[13px] leading-[19px]" style={{ color: 'var(--tx2)' }}>
-              Third-party protocol. Cruoto does not manage or audit it.
+              {L('Third-party protocol. Cruoto does not manage or audit it.')}
             </p>
             <div className="cru-card p-3.5 text-[12px] space-y-1" style={{ color: 'var(--tx2)' }}>
               <div>URL: <strong style={{ color: 'var(--tx)' }}>{confirmProtocol.contractUrl}</strong></div>
-              <div>Chain: <strong style={{ color: 'var(--tx)' }}>{confirmProtocol.chain}</strong></div>
+              <div>{L('Chain:')} <strong style={{ color: 'var(--tx)' }}>{confirmProtocol.chain}</strong></div>
               <div>{confirmProtocol.riskNote}</div>
             </div>
             <div className="grid grid-cols-2 gap-2">
@@ -308,7 +308,7 @@ export const EarnTab: React.FC = () => {
                 onClick={() => setConfirmProtocol(null)}
                 className="tap h-12 cru-btn-secondary text-[14px]"
               >
-                Cancel
+                {L('Cancel')}
               </button>
               <a
                 href={confirmProtocol.contractUrl}
@@ -320,7 +320,7 @@ export const EarnTab: React.FC = () => {
                 }}
                 className="tap h-12 cru-btn-primary text-[14px] inline-flex items-center justify-center gap-1.5"
               >
-                Continue <ExternalLink className="w-4 h-4" />
+                {L('Continue')} <ExternalLink className="w-4 h-4" />
               </a>
             </div>
           </div>
@@ -340,7 +340,7 @@ export const EarnTab: React.FC = () => {
           >
             <div className="w-10 h-1 rounded-full mx-auto -mt-1" style={{ backgroundColor: 'var(--bd2)' }} />
             <div className="flex items-center justify-between">
-              <h3 className="text-[17px] font-bold">Compare All 11 Protocols</h3>
+              <h3 className="text-[17px] font-bold">{L('Compare All 11 Protocols')}</h3>
               <button onClick={() => setShowMatrix(false)} className="tap cru-icon-btn">
                 <X className="w-5 h-5" />
               </button>
@@ -355,7 +355,7 @@ export const EarnTab: React.FC = () => {
                     : { backgroundColor: 'var(--surf)', color: 'var(--tx2)' }
                 }
               >
-                <ArrowUpDown className="w-3.5 h-3.5" /> Sort by APY
+                <ArrowUpDown className="w-3.5 h-3.5" /> {L('Sort by APY')}
               </button>
               <button
                 onClick={() => setSortBy('tvl')}
@@ -366,18 +366,18 @@ export const EarnTab: React.FC = () => {
                     : { backgroundColor: 'var(--surf)', color: 'var(--tx2)' }
                 }
               >
-                <ArrowUpDown className="w-3.5 h-3.5" /> Sort by TVL
+                <ArrowUpDown className="w-3.5 h-3.5" /> {L('Sort by TVL')}
               </button>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left text-[12px] border-collapse">
                 <thead>
                   <tr className="border-b" style={{ borderColor: 'var(--bd)', color: 'var(--tx2)' }}>
-                    <th className="py-2.5 pr-2 font-semibold">Protocol</th>
-                    <th className="py-2.5 px-2 font-semibold">Chain</th>
+                    <th className="py-2.5 pr-2 font-semibold">{L('Protocol')}</th>
+                    <th className="py-2.5 px-2 font-semibold">{L('Chain')}</th>
                     <th className="py-2.5 px-2 font-semibold">APY</th>
                     <th className="py-2.5 px-2 font-semibold">TVL</th>
-                    <th className="py-2.5 pl-2 font-semibold">Exit</th>
+                    <th className="py-2.5 pl-2 font-semibold">{L('Exit')}</th>
                   </tr>
                 </thead>
                 <tbody>

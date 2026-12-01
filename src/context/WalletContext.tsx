@@ -26,7 +26,7 @@ import { usePersistedState } from '../hooks/usePersistedState';
 import { useVault } from '../hooks/useVault';
 import { usePortfolio } from '../hooks/usePortfolio';
 import { useTransactions } from '../hooks/useTransactions';
-import { setLocale as applyI18nLocale, detectInitialLocale, isLocaleCode, t as tr, type LocaleCode } from '../i18n';
+import { setLocale as applyI18nLocale, detectInitialLocale, isLocaleCode, t as tr, L, type LocaleCode } from '../i18n';
 
 interface PersistedSettings {
   theme: ThemeMode;
@@ -188,7 +188,7 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     setToastCenter(Boolean(opts?.center));
     setTimeout(() => setToast((prev) => (prev === msg ? null : prev)), opts?.ms ?? 3200);
   }, []);
-  const handleQuotaError = useCallback(() => showToast('Storage is full'), [showToast]);
+  const handleQuotaError = useCallback(() => showToast(L('Storage is full')), [showToast]);
 
   const [referredBy] = useState<string | null>(() => {
     try {
@@ -529,7 +529,7 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const addSavingsGoal = useCallback(
     (g: Omit<SavingsGoal, 'id' | 'createdAt'>) => {
       setSavingsGoals((prev) => [...prev, { ...g, id: `goal-${Date.now()}`, createdAt: Date.now() }]);
-      showToast(`Smart Savings Goal "${g.name}" created!`);
+      showToast(L('Smart savings goal "{name}" created!', { name: g.name }));
     },
     [setSavingsGoals, showToast]
   );
@@ -546,12 +546,12 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const openPaperPosition = useCallback(
     (p: Omit<PaperPosition, 'id' | 'openedAt' | 'status'>) => {
       if (p.sizeUsd > settings.paperVirtualCashUsd) {
-        showToast('Insufficient virtual play credits in Paper Trading Sandbox.');
+        showToast(L('Insufficient virtual play credits in the paper trading sandbox.'));
         return;
       }
       setSettings((s) => ({ ...s, paperVirtualCashUsd: s.paperVirtualCashUsd - p.sizeUsd }));
       setPaperPositions((prev) => [{ ...p, id: `pp-${Date.now()}`, openedAt: Date.now(), status: 'open' }, ...prev]);
-      showToast(`Opened Virtual ${p.side} ${p.symbol} position ($${p.sizeUsd} play credits).`);
+      showToast(L('Opened virtual {side} {symbol} position ({size} play credits).', { side: p.side, symbol: p.symbol, size: '$' + p.sizeUsd }));
     },
     [settings.paperVirtualCashUsd, setSettings, setPaperPositions, showToast]
   );
@@ -567,7 +567,7 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         prev.map((p) => (p.id === id ? { ...p, status: 'closed', closedPnlUsd: pnl } : p))
       );
       setSettings((s) => ({ ...s, paperVirtualCashUsd: Math.max(0, s.paperVirtualCashUsd + pos.sizeUsd + pnl) }));
-      showToast(`Closed virtual ${pos.symbol} position: ${pnl >= 0 ? '+' : ''}$${pnl.toFixed(2)} play credits.`);
+      showToast(L('Closed virtual {symbol} position: {pnl} play credits.', { symbol: pos.symbol, pnl: (pnl >= 0 ? '+$' : '-$') + Math.abs(pnl).toFixed(2) }));
     },
     [paperPositions, setPaperPositions, setSettings, showToast]
   );
@@ -575,7 +575,7 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const addLimitOrder = useCallback(
     (o: Omit<LimitOrder, 'id' | 'createdAt' | 'status'>) => {
       setLimitOrders((prev) => [{ ...o, id: `lo-${Date.now()}`, createdAt: Date.now(), status: 'active' }, ...prev]);
-      showToast(`Created local preview ${o.orderKind} order (${o.protocol}).`);
+      showToast(L('Created local preview {kind} order ({protocol}).', { kind: o.orderKind, protocol: o.protocol }));
     },
     [setLimitOrders, showToast]
   );

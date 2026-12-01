@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { X, Globe, AlertTriangle } from 'lucide-react';
 import { useWallet } from '../../context/WalletContext';
 import { checkPhishingDomain } from '../../services/cryptoCore';
+import { L } from '../../i18n';
 
 export const DappScanner: React.FC = () => {
   const { closeModal } = useWallet();
@@ -11,19 +12,19 @@ export const DappScanner: React.FC = () => {
     <>
       <div className="flex items-center justify-between">
         <h2 className="text-[20px] font-bold flex items-center gap-2">
-          <Globe className="w-5 h-5" style={{ color: 'var(--ac2)' }} /> dApp Firewall
+          <Globe className="w-5 h-5" style={{ color: 'var(--ac2)' }} /> {L('dApp Firewall')}
         </h2>
-        <button onClick={closeModal} aria-label="Close" className="tap cru-icon-btn">
+        <button onClick={closeModal} aria-label={L('Close')} className="tap cru-icon-btn">
           <X className="w-5 h-5" />
         </button>
       </div>
       <p className="text-[13px]" style={{ color: 'var(--tx2)' }}>
-        Paste a TON Connect 2.0 / WalletConnect v2 URI or dApp domain to inspect before connecting:
+        {L('Paste a TON Connect 2.0 / WalletConnect v2 URI or dApp domain to inspect before connecting:')}
       </p>
       <input
         value={dappUrl}
         onChange={(e) => setDappUrl(e.target.value)}
-        placeholder="e.g. app.ston.fi or ton-airdrop-claim.xyz"
+        placeholder={L('e.g. app.ston.fi or ton-airdrop-claim.xyz')}
         className="w-full cru-input px-3.5 h-12 text-[14px]"
       />
       {dappUrl.trim() && (() => {
@@ -36,7 +37,7 @@ export const DappScanner: React.FC = () => {
               color: 'var(--bad)',
             }}
           >
-            <div className="font-bold">PHISHING DOMAIN DETECTED</div>
+            <div className="font-bold">{L('PHISHING DOMAIN DETECTED')}</div>
             <div>{res.reason}</div>
           </div>
         ) : (
@@ -49,7 +50,7 @@ export const DappScanner: React.FC = () => {
           >
             <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>
-              Not on local phishing blocklist. Always verify the exact domain before signing.
+              {L('Not on local phishing blocklist. Always verify the exact domain before signing.')}
             </span>
           </div>
         );

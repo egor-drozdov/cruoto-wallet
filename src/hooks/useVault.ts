@@ -6,6 +6,7 @@ import {
   unlockVaultWithPin,
 } from '../services/cryptoCore';
 import { playVipCoinSound } from '../services/soundAndExport';
+import { L } from '../i18n';
 import { readPersistedJson } from './usePersistedState';
 
 const AUTO_LOCK_MS = 5 * 60 * 1000;
@@ -79,7 +80,7 @@ export function useVault(params: {
     let timer = setTimeout(() => {
       setSessionMnemonic(null);
       setIsDecoySession(false);
-      showToast('Auto-locked vault after 5 minutes of inactivity.');
+      showToast(L('Auto-locked vault after 5 minutes of inactivity.'));
     }, AUTO_LOCK_MS);
 
     const resetTimer = () => {
@@ -87,8 +88,8 @@ export function useVault(params: {
       timer = setTimeout(() => {
         setSessionMnemonic(null);
         setIsDecoySession(false);
-        showToast('Auto-locked vault after 5 minutes of inactivity.');
-      }, AUTO_LOCK_MS);
+        showToast(L('Auto-locked vault after 5 minutes of inactivity.'));
+}, AUTO_LOCK_MS);
     };
 
     window.addEventListener('pointerdown', resetTimer, { passive: true });
@@ -108,7 +109,7 @@ export function useVault(params: {
       try {
         localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(blob));
       } catch {
-        showToast('Storage is full — could not save encrypted vault.');
+        showToast(L('Storage is full: could not save the encrypted vault.'));
         return;
       }
       savePinGuard({ failedAttempts: 0, lockoutLevel: 0, lockoutUntil: 0 });
@@ -120,7 +121,7 @@ export function useVault(params: {
       setActiveAccountIndex(0);
       playVipCoinSound(soundEnabled);
       onVaultCreated?.();
-      showToast('Self-custodial W5 + EVM vault created locally.');
+      showToast(L('Self-custodial vault created on this device.'));
     },
     [soundEnabled, showToast, onVaultCreated]
   );
@@ -132,13 +133,13 @@ export function useVault(params: {
       try {
         localStorage.setItem(VAULT_STORAGE_KEY, JSON.stringify(blob));
       } catch {
-        showToast('Storage is full — could not update vault PIN.');
+        showToast(L('Storage is full: could not update the vault PIN.'));
         return false;
       }
       savePinGuard({ failedAttempts: 0, lockoutLevel: 0, lockoutUntil: 0 });
       setVaultBlob(blob);
       setWeakPinWarning(newPin.length < 8);
-      showToast('Vault encryption updated with stronger credentials.');
+      showToast(L('Vault encryption updated with stronger credentials.'));
       return true;
     },
     [sessionMnemonic, isDecoySession, showToast]
@@ -219,7 +220,7 @@ export function useVault(params: {
     setSessionMnemonic(null);
     setIsDecoySession(false);
     setWeakPinWarning(false);
-    showToast('Vault locked in local AES-256-GCM storage.');
+    showToast(L('Vault locked and encrypted on this device.'));
   }, [showToast]);
 
   const dismissWeakPinWarning = useCallback(() => setWeakPinWarning(false), []);
@@ -236,7 +237,7 @@ export function useVault(params: {
       );
       setAccounts((prev) => [...prev, acc]);
       setActiveAccountIndex(nextIdx);
-      showToast(`Created standard HD sub-account: ${acc.name}`);
+      showToast(L('Created sub-account: {name}', { name: acc.name }));
     },
     [sessionMnemonic, accounts.length, isDecoySession, showToast]
   );

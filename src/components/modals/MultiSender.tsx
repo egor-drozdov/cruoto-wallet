@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, Layers } from 'lucide-react';
 import { useWallet } from '../../context/WalletContext';
+import { L } from '../../i18n';
 
 export const MultiSender: React.FC = () => {
   const { closeModal, activeAccount, feeTier, recordTx, showToast } = useWallet();
@@ -18,8 +19,8 @@ export const MultiSender: React.FC = () => {
   return (
     <>
       <div className="flex items-center justify-between">
-        <h2 className="text-[20px] font-bold">Multi-Send</h2>
-        <button onClick={closeModal} aria-label="Close" className="tap cru-icon-btn">
+        <h2 className="text-[20px] font-bold">{L('Multi-Send')}</h2>
+        <button onClick={closeModal} aria-label={L('Close')} className="tap cru-icon-btn">
           <X className="w-5 h-5" />
         </button>
       </div>
@@ -35,7 +36,7 @@ export const MultiSender: React.FC = () => {
         rows={5}
         value={multiCsv}
         onChange={(e) => setMultiCsv(e.target.value)}
-        placeholder="address, amount (one per line, up to 100)"
+        placeholder={L('address, amount (one per line, up to 100)')}
         className="w-full cru-input p-3.5 text-[12px] tabular-nums"
       />
 
@@ -63,12 +64,12 @@ export const MultiSender: React.FC = () => {
             networkFeeUsd: 0,
             interfaceFeeUsd: total * (feeTier.multiSenderFeePct / 100),
           });
-          showToast(`Simulated batch preview for ${rows.length} addresses.`);
+          showToast(L('Simulated batch preview for {n} addresses.', { n: rows.length }));
           closeModal();
         }}
         className="tap w-full h-[54px] cru-btn-primary text-[16px] inline-flex items-center justify-center gap-2"
       >
-        <Layers className="w-5 h-5" /> Review Batch
+        <Layers className="w-5 h-5" /> {L('Review Batch')}
       </button>
     </>
   );

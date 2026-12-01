@@ -1,6 +1,7 @@
 import React from 'react';
 import { X, Zap, ExternalLink } from 'lucide-react';
 import { useWallet } from '../../context/WalletContext';
+import { L } from '../../i18n';
 
 export const MiniExplorer: React.FC = () => {
   const { closeModal, selectedTx, updateTxStatus, showToast } = useWallet();
@@ -9,8 +10,8 @@ export const MiniExplorer: React.FC = () => {
   return (
     <>
       <div className="flex items-center justify-between">
-        <h2 className="text-[20px] font-bold">Transaction</h2>
-        <button onClick={closeModal} aria-label="Close" className="tap cru-icon-btn">
+        <h2 className="text-[20px] font-bold">{L('Transaction')}</h2>
+        <button onClick={closeModal} aria-label={L('Close')} className="tap cru-icon-btn">
           <X className="w-5 h-5" />
         </button>
       </div>
@@ -32,22 +33,22 @@ export const MiniExplorer: React.FC = () => {
 
       <div className="cru-card p-4 space-y-2.5 text-[13px]">
         <div className="flex justify-between">
-          <span style={{ color: 'var(--tx2)' }}>Chain</span>
+          <span style={{ color: 'var(--tx2)' }}>{L('Chain')}</span>
           <span className="font-semibold">{selectedTx.chain}</span>
         </div>
         <div className="flex justify-between">
-          <span style={{ color: 'var(--tx2)' }}>Hash</span>
+          <span style={{ color: 'var(--tx2)' }}>{L('Hash')}</span>
           <span className="tabular-nums text-[12px]">{selectedTx.hash.slice(0, 14)}…</span>
         </div>
         <div className="flex justify-between">
-          <span style={{ color: 'var(--tx2)' }}>Network fee</span>
+          <span style={{ color: 'var(--tx2)' }}>{L('Network fee')}</span>
           <span className="font-semibold tabular-nums">
             {selectedTx.networkFeeNative} {selectedTx.networkFeeSymbol}
           </span>
         </div>
         {selectedTx.dexRoute && (
           <div className="flex justify-between">
-            <span style={{ color: 'var(--tx2)' }}>Route</span>
+            <span style={{ color: 'var(--tx2)' }}>{L('Route')}</span>
             <span className="font-semibold">{selectedTx.dexRoute}</span>
           </div>
         )}
@@ -56,7 +57,7 @@ export const MiniExplorer: React.FC = () => {
             className="p-2.5 rounded-[12px] text-[12px] font-medium"
             style={{ backgroundColor: 'var(--t1)', color: 'var(--ok)' }}
           >
-            Excess TON gas (0xd53276db) is automatically refunded.
+            {L('Excess TON gas (0xd53276db) is automatically refunded.')}
           </div>
         )}
       </div>
@@ -66,17 +67,17 @@ export const MiniExplorer: React.FC = () => {
           <button
             onClick={() => {
               updateTxStatus(selectedTx.id, 'confirmed');
-              showToast('Speed-Up tx broadcast (+15% gas, same nonce).');
+              showToast(L('Speed-Up tx broadcast (+15% gas, same nonce).'));
               closeModal();
             }}
             className="tap h-11 cru-btn-primary text-[13px] inline-flex items-center justify-center gap-1"
           >
-            <Zap className="w-4 h-4" /> Speed Up
+            <Zap className="w-4 h-4" /> {L('Speed Up')}
           </button>
           <button
             onClick={() => {
               updateTxStatus(selectedTx.id, 'failed');
-              showToast('Cancel replacement tx sent (same nonce).');
+              showToast(L('Cancel replacement tx sent (same nonce).'));
               closeModal();
             }}
             className="tap h-11 rounded-[14px] text-[13px] font-semibold"
@@ -85,7 +86,7 @@ export const MiniExplorer: React.FC = () => {
               color: 'var(--bad)',
             }}
           >
-            Cancel
+            {L('Cancel')}
           </button>
         </div>
       )}
@@ -104,7 +105,7 @@ export const MiniExplorer: React.FC = () => {
         rel="noreferrer"
         className="tap w-full h-12 cru-btn-outline text-[14px] inline-flex items-center justify-center gap-1.5"
       >
-        Open External Explorer <ExternalLink className="w-4 h-4" />
+        {L('Open External Explorer')} <ExternalLink className="w-4 h-4" />
       </a>
     </>
   );

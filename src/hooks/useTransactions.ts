@@ -4,6 +4,7 @@ import { broadcastTransfer, planSend } from '../services/txEngine';
 import type { BetaFlags } from '../config/brand';
 import { NETWORKS } from '../services/chains/networks';
 import { usePersistedState } from './usePersistedState';
+import { L } from '../i18n';
 
 export function useTransactions(params: {
   sessionMnemonic: string | null;
@@ -89,7 +90,7 @@ export function useTransactions(params: {
         networkFeeUsd: 0,
         memo: memo || undefined,
       });
-      showToast(`Local simulation recorded (${simId}) — no on-chain funds were moved.`);
+      showToast(L('Local simulation recorded ({id}): no on-chain funds were moved.', { id: simId }));
       return { mode: 'simulated' as const, hash: simId };
     },
     [sessionMnemonic, activeAccount, beta, recordTx, showToast]

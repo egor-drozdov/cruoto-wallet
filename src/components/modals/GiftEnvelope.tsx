@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { X, AlertTriangle, Gift } from 'lucide-react';
 import { useWallet } from '../../context/WalletContext';
+import { L } from '../../i18n';
 
 export const GiftEnvelope: React.FC = () => {
   const { closeModal, claimQuest, showToast } = useWallet();
@@ -11,8 +12,8 @@ export const GiftEnvelope: React.FC = () => {
   return (
     <>
       <div className="flex items-center justify-between">
-        <h2 className="text-[20px] font-bold">Gift Check</h2>
-        <button onClick={closeModal} aria-label="Close" className="tap cru-icon-btn">
+        <h2 className="text-[20px] font-bold">{L('Gift Check')}</h2>
+        <button onClick={closeModal} aria-label={L('Close')} className="tap cru-icon-btn">
           <X className="w-5 h-5" />
         </button>
       </div>
@@ -20,7 +21,7 @@ export const GiftEnvelope: React.FC = () => {
       <div className="cru-card p-4 space-y-3">
         <div className="space-y-1">
           <label className="text-[12px] font-semibold" style={{ color: 'var(--tx2)' }}>
-            Amount (USDT)
+            {L('Amount (USDT)')}
           </label>
           <input
             type="number"
@@ -32,7 +33,7 @@ export const GiftEnvelope: React.FC = () => {
         <input
           value={giftNote}
           onChange={(e) => setGiftNote(e.target.value)}
-          placeholder="Gift note"
+          placeholder={L('Gift note')}
           className="w-full cru-input px-3.5 h-11 text-[13px]"
         />
       </div>
@@ -46,9 +47,9 @@ export const GiftEnvelope: React.FC = () => {
       >
         <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
         <div>
-          <div className="font-bold">Expires in 72 hours</div>
+          <div className="font-bold">{L('Expires in 72 hours')}</div>
           <div className="mt-0.5">
-            Claim key stays strictly in the URL #hash. Unclaimed funds return to your wallet after 72h.
+            {L('Claim key stays strictly in the URL #hash. Unclaimed funds return to your wallet after 72h.')}
           </div>
         </div>
       </div>
@@ -61,11 +62,11 @@ export const GiftEnvelope: React.FC = () => {
           const link = `${window.location.origin}/#gift=${hashKey}&amt=${giftAmount}&exp=72h`;
           setGeneratedGiftLink(link);
           claimQuest('gift-split');
-          showToast('Non-custodial #hash Gift Envelope created!');
+          showToast(L('Non-custodial #hash Gift Envelope created!'));
         }}
         className="tap w-full h-[54px] cru-btn-primary text-[16px] inline-flex items-center justify-center gap-2"
       >
-        <Gift className="w-5 h-5" /> Create Gift Envelope
+        <Gift className="w-5 h-5" /> {L('Create Gift Envelope')}
       </button>
 
       {generatedGiftLink && (
@@ -74,11 +75,11 @@ export const GiftEnvelope: React.FC = () => {
           <button
             onClick={() => {
               navigator.clipboard.writeText(generatedGiftLink);
-              showToast('Link copied');
+              showToast(L('Link copied'));
             }}
             className="tap w-full h-10 cru-btn-secondary text-[13px]"
           >
-            Copy Telegram Gift Link
+            {L('Copy Telegram Gift Link')}
           </button>
         </div>
       )}
