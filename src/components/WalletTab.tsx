@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowUpRight,
   ArrowDownLeft,
@@ -33,6 +33,9 @@ import { CoinIcon } from './CoinIcon';
 import { MarketList } from './MarketList';
 import { WalletStatus } from './WalletStatus';
 import { PINNED_TOKEN_IDS } from '../services/chains/catalog';
+import { fetchChainHistory } from '../services/chains/history';
+import { networkLabel } from '../services/chains/networks';
+import type { TxRecord } from '../types/wallet';
 
 function getTokenTileStyle(symbol: string, verified: boolean): { bg: string; fg: string; glyph: string } {
   if (!verified) return { bg: 'color-mix(in srgb, var(--bad) 16%, transparent)', fg: 'var(--bad)', glyph: '?' };
@@ -48,6 +51,7 @@ export const WalletTab: React.FC = () => {
   const {
     hasVault,
     isUnlocked,
+    activeAccount,
     activeWatchOnly,
     watchOnlyAccounts,
     addWatchOnly,
@@ -77,6 +81,30 @@ export const WalletTab: React.FC = () => {
   } = useWallet();
 
   const [view, setView] = useState<'tokens' | 'nfts' | 'whales'>('tokens');
+  const [chainTxs, setChainTxs] = useState<TxRecord[]>([]);
+  const [showAllActivity, setShowAllActivity] = useState(false);
+  useEffect(() => {
+    if (!activeAccount || !isUnlocked) {
+      setChainTxs([]);
+      return;
+    }
+    let stopped = false;
+    const load = async () => {
+      const rows = await fetchChainHistory(activeAccount);
+      if (!stopped) setChainTxs(rows.map((r) => ({ ...r, id: `chain-${r.chain}-${r.hash}-${r.symbol}` })));
+    };
+    load();
+    const timer = window.setInterval(load, 60_000);
+    return () => {
+      stopped = true;
+      window.clearInterval(timer);
+    };
+  }, [activeAccount, isUnlocked]);
+  const activity = useMemo(() => {
+    const local = new Set(txs.map((t) => t.hash));
+    return [...txs, ...chainTxs.filter((c) => !local.has(c.hash))].sort((x, y) => y.timestamp - x.timestamp);
+  }, [txs, chainTxs]);
+
   const [showMoreTools, setShowMoreTools] = useState(false);
   const [showCustomImport, setShowCustomImport] = useState(false);
   const [whaleLabel, setWhaleLabel] = useState('');
@@ -637,18 +665,18 @@ export const WalletTab: React.FC = () => {
         </div>
       )}
 
-      {/* === RECENT ACTIVITY === */}
+      {/* === RECENT ACTIVITY: this app's transfers plus history read from the networks === */}
       <div className="space-y-2.5 pt-1">
         <div className="flex items-center justify-between px-1">
           <span className="text-[14px] font-semibold">{tr('wallet.recentActivity')}</span>
-          {txs.length > 0 && (
+          {activity.length > 0 && (
             <span className="text-[12px] font-medium" style={{ color: 'var(--tx2)' }}>
-              {txs.length} tx
+              {tr('act.count', { n: activity.length })}
             </span>
           )}
         </div>
 
-        {txs.length === 0 ? (
+        {activity.length === 0 ? (
           <div className="cru-card p-5 flex items-center gap-3.5">
             <div
               className="w-11 h-11 rounded-[14px] flex items-center justify-center shrink-0"
@@ -664,36 +692,58 @@ export const WalletTab: React.FC = () => {
             </div>
           </div>
         ) : (
-          txs.slice(0, 6).map((tx) => (
-            <button
-              key={tx.id}
-              onClick={() => {
-                setSelectedTx(tx);
-                openModal('explorer', false);
-              }}
-              className="tap w-full cru-card p-3.5 flex items-center justify-between text-left"
-            >
-              <div>
-                <div className="text-[14px] font-semibold uppercase">
-                  {tx.type} · {tx.symbol}
-                </div>
-                <div className="text-[12px] mt-0.5" style={{ color: 'var(--tx2)' }}>
-                  {tx.chain} · {new Date(tx.timestamp).toLocaleTimeString()}
-                </div>
-              </div>
-              <div className="text-right">
-                <div className="text-[14px] font-semibold">
-                  {tx.amount} {tx.symbol}
-                </div>
+          activity.slice(0, showAllActivity ? 30 : 6).map((tx) => {
+            const incoming = tx.type === 'receive';
+            const label =
+              tx.type === 'receive' ? tr('act.received') : tx.type === 'send' ? tr('act.sent') : tx.type === 'swap' ? tr('act.swap') : tr('act.other');
+            const statusLabel =
+              tx.status === 'confirmed' ? tr('act.confirmed') : tx.status === 'pending' ? tr('act.pending') : tx.status === 'failed' ? tr('act.failed') : tr('act.simulated');
+            const statusColor =
+              tx.status === 'confirmed' ? 'var(--ok)' : tx.status === 'failed' ? 'var(--bad)' : 'var(--warn)';
+            return (
+              <button
+                key={tx.id}
+                onClick={() => {
+                  setSelectedTx(tx);
+                  openModal('explorer', false);
+                }}
+                className="tap w-full cru-card p-3.5 flex items-center gap-3 text-left"
+              >
                 <div
-                  className="text-[11px] font-semibold uppercase mt-0.5"
-                  style={{ color: tx.status === 'confirmed' ? 'var(--ok)' : 'var(--warn)' }}
+                  className="w-10 h-10 rounded-full flex items-center justify-center shrink-0"
+                  style={{ backgroundColor: incoming ? 'var(--t1)' : 'var(--elev)', color: incoming ? 'var(--ok)' : 'var(--tx)' }}
                 >
-                  {tx.status}
+                  {incoming ? <ArrowDownLeft className="w-5 h-5" /> : tx.type === 'swap' ? <ArrowLeftRight className="w-5 h-5" /> : <ArrowUpRight className="w-5 h-5" />}
                 </div>
-              </div>
-            </button>
-          ))
+                <div className="flex-1 min-w-0">
+                  <div className="text-[14px] font-semibold truncate">
+                    {label} · {tx.symbol}
+                  </div>
+                  <div className="text-[12px] mt-0.5 truncate" style={{ color: 'var(--tx2)' }}>
+                    {networkLabel(tx.chain)} · {new Date(tx.timestamp).toLocaleString([], { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' })}
+                  </div>
+                </div>
+                <div className="text-right shrink-0">
+                  <div className="text-[14px] font-semibold tabular-nums" style={{ color: incoming ? 'var(--ok)' : undefined }}>
+                    {incoming ? '+' : tx.type === 'send' ? '−' : ''}
+                    {Number(tx.amount.toFixed(6))} {tx.symbol.includes('→') ? '' : tx.symbol}
+                  </div>
+                  <div className="text-[11px] font-semibold mt-0.5" style={{ color: statusColor }}>
+                    {statusLabel}
+                  </div>
+                </div>
+              </button>
+            );
+          })
+        )}
+        {activity.length > 6 && (
+          <button
+            onClick={() => setShowAllActivity((v) => !v)}
+            className="tap w-full h-10 rounded-[12px] text-[13px] font-semibold"
+            style={{ backgroundColor: 'var(--surf)', color: 'var(--tx2)' }}
+          >
+            {showAllActivity ? tr('wallet.showFewer') : tr('act.showAll')}
+          </button>
         )}
       </div>
     </div>

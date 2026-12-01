@@ -34,7 +34,7 @@ The browser calls these hosts directly. The list is enforced by the app's Conten
 - EVM: publicnode.com endpoints, mainnet.base.org, arb1.arbitrum.io, bsc-dataseed.bnbchain.org, polygon-rpc.com, 1rpc.io, eth.llamarpc.com
 - TRON: api.trongrid.io. Bitcoin: mempool.space, blockstream.info
 - Prices: data-api.binance.vision, coins.llama.fi, api.coingecko.com. Fiat rates: open.er-api.com
-- Swap quotes: api.ston.fi. Address risk: api.gopluslabs.io
+- Swap quotes: api.ston.fi. Address risk: api.gopluslabs.io. Ethereum history: eth.blockscout.com
 - Telegram web-app SDK: telegram.org, loaded only inside Telegram
 
 ## 5. Open source and verification

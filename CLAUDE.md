@@ -56,3 +56,7 @@ This document provides complete, up-to-date architectural and product context fo
 - **Legal:** `src/legal/*.json` is the single source. Run `npm run legal` after editing. Publisher details come from `VITE_LEGAL_*`. Never mark documents reviewed (`VITE_LEGAL_REVIEWED`) on the user's behalf.
 - **Never show fabricated data** (for example fake leaderboards). Show "after launch" instead.
 - **Bot:** `bot/worker.ts` answers /start and /help in 7 languages, stores nothing.
+- **TON derivation:** `src/services/chains/tonKeys.ts`. New vaults use the documented BIP-39 + SLIP-0010 Ed25519 path m/44'/607'/{i}' (subwallet 0); vaults created before Dec 2026 keep the legacy scheme (stored in `cruoto_ton_derivation_v1`, inferred as legacy when a vault exists without it). Never change the scheme of an existing vault silently: users would lose sight of their TON.
+- **Chain history:** `src/services/chains/history.ts` merges network history (tonapi, eth.blockscout.com, TronGrid, mempool.space) into Recent Activity.
+- **Price charts** use real Binance klines (`fetchPriceHistory`); never draw synthetic price history.
+- `package.json` overrides `zod` to 4.6.7 to fix GHSA-mrhx-c7xc-m3w5; re-run `RUN_NET_TESTS=1 npx vitest run src/services/chains/stonfi.net.test.ts` after touching TON libraries.

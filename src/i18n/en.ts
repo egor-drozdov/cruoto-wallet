@@ -501,6 +501,16 @@ export const en = {
   "send.feeLive": "Estimated by the network for this exact transfer, with a 20% margin.",
   "send.feeTypical": "Typical fee for this network.",
   "send.notEnoughFee": "Not enough {symbol} to pay the network fee. Add a little {symbol} first.",
+  "act.received": "Received",
+  "act.sent": "Sent",
+  "act.swap": "Swap",
+  "act.other": "Transaction",
+  "act.confirmed": "Confirmed",
+  "act.pending": "Pending",
+  "act.failed": "Failed",
+  "act.simulated": "Simulation",
+  "act.count": "{n} transactions",
+  "act.showAll": "Show all",
 } as const;
 
 export type TranslationKey = keyof typeof en;

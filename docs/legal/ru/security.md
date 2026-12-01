@@ -34,7 +34,7 @@
 - EVM: точки publicnode.com, mainnet.base.org, arb1.arbitrum.io, bsc-dataseed.bnbchain.org, polygon-rpc.com, 1rpc.io, eth.llamarpc.com
 - TRON: api.trongrid.io. Bitcoin: mempool.space, blockstream.info
 - Цены: data-api.binance.vision, coins.llama.fi, api.coingecko.com. Фиатные курсы: open.er-api.com
-- Котировки обмена: api.ston.fi. Риск адреса: api.gopluslabs.io
+- Котировки обмена: api.ston.fi. Риск адреса: api.gopluslabs.io. История Ethereum: eth.blockscout.com
 - SDK мини-приложений Telegram: telegram.org, загружается только внутри Telegram
 
 ## 5. Открытый код и проверка
