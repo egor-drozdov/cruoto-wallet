@@ -7,6 +7,7 @@ import { countdownParts } from '../../services/questSchedule';
 import { L } from '../../i18n';
 import { useCountUp } from './useCountUp';
 import { useQuests } from './useQuests';
+import { useRewardsServer } from '../../services/rewardsSync';
 
 export function countdownLabel(ms: number): string {
   const { n, unit } = countdownParts(ms);
@@ -22,6 +23,7 @@ interface Props {
 export const OverviewPanel: React.FC<Props> = ({ goTo }) => {
   const { totalCruBalance, effectiveCru } = useWallet();
   const { rows, streak, now } = useQuests();
+  const server = useRewardsServer();
   const shown = useCountUp(totalCruBalance, 900, true);
   const tier = tierFor(effectiveCru);
   const next = nextTier(tier);
@@ -54,6 +56,21 @@ export const OverviewPanel: React.FC<Props> = ({ goTo }) => {
           </div>
         </div>
       </div>
+
+      {server.connected && server.me && (
+        <div className="cru-card p-3.5 flex items-start gap-3 anim-pop">
+          <ShieldCheck className="w-5 h-5 shrink-0 mt-0.5" style={{ color: 'var(--ac2)' }} />
+          <div className="min-w-0">
+            <div className="text-[14px] font-bold">
+              {L('On the server: {n} CRU points', { n: server.me.points.toLocaleString('en-US') })}
+            </div>
+            <div className="text-[12px] leading-[17px] mt-0.5" style={{ color: 'var(--tx2)' }}>
+              {server.me.verified ? L('Phone confirmed.') : L('Phone not confirmed: open the bot and tap Rewards.')}{' '}
+              {L('Server points come from the phone, invitations and the daily check-in. App quests are counted on this device for now.')}
+            </div>
+          </div>
+        </div>
+      )}
 
       <div className="grid grid-cols-2 gap-2.5">
         <div className="cru-card p-3.5 anim-pop" style={{ animationDelay: '60ms' }}>

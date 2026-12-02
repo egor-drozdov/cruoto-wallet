@@ -17,7 +17,7 @@ mkdir -p node/dist
 
 echo "Загрузка на $HOST..."
 "${SSH[@]}" 'mkdir -p /opt/cruoto-bot && chmod 700 /opt/cruoto-bot'
-scp -i "$KEY" -q node/dist/server.mjs schema.sql vps/docker-compose.yml vps/remote-setup.sh vps/avatar.jpg vps/guide.pdf "root@$HOST:/opt/cruoto-bot/"
+scp -i "$KEY" -q node/dist/server.mjs schema.sql vps/docker-compose.yml vps/remote-setup.sh vps/avatar.jpg vps/guide.pdf vps/backup.sh "root@$HOST:/opt/cruoto-bot/"
 
 "${SSH[@]}" -t "bash /opt/cruoto-bot/remote-setup.sh '$PUBLIC_HOST' '${ADMIN_ID:-}'"
 

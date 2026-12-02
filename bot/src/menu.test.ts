@@ -38,6 +38,14 @@ describe('bot menu', () => {
     expect(findMenuAction('hello')).toBeNull();
   });
 
+  it('accepts invite codes from the bot and from the app link (with a name)', async () => {
+    const { parseRefPayload } = await import('./core');
+    expect(parseRefPayload('ref_abcd2345')).toBe('abcd2345');
+    expect(parseRefPayload('ref_abcd2345_QW5uYQ')).toBe('abcd2345');
+    expect(parseRefPayload('ref_abc')).toBeNull();
+    expect(parseRefPayload('ref_abcd2345_bad name')).toBeNull();
+  });
+
   it('/start sends the welcome, then the button menu', async () => {
     const { d, sent } = deps();
     await handleUpdate(msg(1, '/start'), d);
@@ -71,6 +79,8 @@ describe('bot menu', () => {
     await handleUpdate(msg(1, MENU.ru.buttons.rewards), d);
     expect(sent[0].text).toContain('Баллы CRU: 0');
     expect(JSON.stringify(sent[0].extra)).toContain('request_contact');
+    // the main menu stays available next to the phone button
+    expect(JSON.stringify(sent[0].extra)).toContain(MENU.ru.buttons.help);
   });
 
   it('support: question goes to the manager, the reply comes back in the user language', async () => {

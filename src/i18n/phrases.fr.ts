@@ -690,4 +690,9 @@ export const frPhrases: Record<string, string> = {
   "Copied. Paste it into Saved Messages.": "Copié. Collez-le dans Messages enregistrés.",
   "Could not copy. Select the text and copy it by hand.": "Copie impossible. Sélectionnez le texte et copiez-le à la main.",
   "Copy": "Copier",
+  "Invited: {invited}. Confirmed their phone: {verified}. An invitation counts when your friend confirms their phone in the bot.": "Invités : {invited}. Téléphone confirmé : {verified}. L’invitation compte quand votre ami confirme son téléphone dans le bot.",
+  "On the server: {n} CRU points": "Sur le serveur : {n} points CRU",
+  "Phone confirmed.": "Téléphone confirmé.",
+  "Phone not confirmed: open the bot and tap Rewards.": "Téléphone non confirmé : ouvrez le bot et touchez Récompenses.",
+  "Server points come from the phone, invitations and the daily check-in. App quests are counted on this device for now.": "Les points du serveur viennent du téléphone, des invitations et du pointage quotidien. Les quêtes de l’app sont pour l’instant comptées sur cet appareil.",
 };

@@ -6,6 +6,7 @@ import { BrandLogo } from '../BrandLogo';
 import {
   buildInviteLink, buildShareUrl, loadRefCode, loadRefName, renderInviteCard, saveRefName,
 } from '../../services/referral';
+import { useRewardsServer } from '../../services/rewardsSync';
 
 function openTelegramShare(url: string) {
   const tg = (window as unknown as { Telegram?: { WebApp?: { openTelegramLink?: (u: string) => void } } }).Telegram?.WebApp;
@@ -16,7 +17,10 @@ function openTelegramShare(url: string) {
 export const InvitePanel: React.FC = () => {
   const { showToast } = useWallet();
   const [name, setName] = useState(loadRefName);
-  const code = useMemo(loadRefCode, []);
+  const localCode = useMemo(loadRefCode, []);
+  const server = useRewardsServer();
+  // The server's code makes invitations count; the local code is only a fallback outside Telegram.
+  const code = server.me?.refCode ?? localCode;
   const link = buildInviteLink(code, name);
   const clean = name.trim();
   const title = clean ? L('{name} invites you to Cruoto', { name: clean }) : L('Join Cruoto');
@@ -100,7 +104,12 @@ export const InvitePanel: React.FC = () => {
       <div className="cru-card p-3.5 flex items-start gap-3">
         <Clock className="w-5 h-5 shrink-0 mt-0.5" style={{ color: 'var(--ac2)' }} />
         <div className="text-[12px] leading-[17px]" style={{ color: 'var(--tx2)' }}>
-          {L('Referral rewards start after the bot launch. Invites made now are remembered by your code, nothing is credited yet.')}
+          {server.connected && server.referrals
+            ? L('Invited: {invited}. Confirmed their phone: {verified}. An invitation counts when your friend confirms their phone in the bot.', {
+                invited: server.referrals.invited,
+                verified: server.referrals.verified,
+              })
+            : L('Referral rewards start after the bot launch. Invites made now are remembered by your code, nothing is credited yet.')}
         </div>
       </div>
     </div>

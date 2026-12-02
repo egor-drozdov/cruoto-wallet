@@ -690,4 +690,9 @@ export const ukPhrases: Record<string, string> = {
   "Copied. Paste it into Saved Messages.": "Скопійовано. Вставте в «Збережене».",
   "Could not copy. Select the text and copy it by hand.": "Не вдалося скопіювати. Виділіть текст і скопіюйте вручну.",
   "Copy": "Копіювати",
+  "Invited: {invited}. Confirmed their phone: {verified}. An invitation counts when your friend confirms their phone in the bot.": "Запрошено: {invited}. Підтвердили телефон: {verified}. Запрошення зараховується, коли друг підтвердить телефон у боті.",
+  "On the server: {n} CRU points": "На сервері: {n} балів CRU",
+  "Phone confirmed.": "Телефон підтверджено.",
+  "Phone not confirmed: open the bot and tap Rewards.": "Телефон не підтверджено: відкрийте бота й натисніть «Нагороди».",
+  "Server points come from the phone, invitations and the daily check-in. App quests are counted on this device for now.": "Бали на сервері — за телефон, запрошення й щоденну відмітку. Завдання в застосунку поки рахуються лише на цьому пристрої.",
 };

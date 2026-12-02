@@ -22,6 +22,7 @@ import { SuperAppModals } from './components/modals';
 import { TelegramGate, isInsideTelegram } from './components/wallet/TelegramGate';
 import { InviteWelcome } from './components/wallet/InviteWelcome';
 import { takeInvite } from './components/wallet/inviteParam';
+import { refreshRewards, syncWalletAddress } from './services/rewardsSync';
 import type { ActiveTab } from './types/wallet';
 import { BrandLogo } from './components/BrandLogo';
 
@@ -35,7 +36,7 @@ const NAV_ITEMS: { id: ActiveTab; labelKey: 'nav.wallet' | 'nav.swap' | 'nav.ear
 ];
 
 export const App: React.FC = () => {
-  const { activeTab, setActiveTab, toast, toastCenter, locale, hasVault, openModal, activeModal } = useWallet();
+  const { activeTab, setActiveTab, toast, toastCenter, locale, hasVault, openModal, activeModal, accounts, isUnlocked } = useWallet();
   const [introOpen, setIntroOpen] = useState<boolean>(() => !hasSeenIntro());
   const [invite, setInvite] = useState<{ code: string; name: string } | null>(() => takeInvite());
   const [swWaiting, setSwWaiting] = useState<ServiceWorker | null>(null);
@@ -48,6 +49,15 @@ export const App: React.FC = () => {
     window.addEventListener('cruoto-sw-update', onSwUpdate);
     return () => window.removeEventListener('cruoto-sw-update', onSwUpdate);
   }, []);
+
+  // Bot server link: register the Telegram user, then remember the public TON address (never a decoy).
+  useEffect(() => {
+    if (isInsideTelegram()) void refreshRewards();
+  }, []);
+  const firstAccount = accounts[0];
+  useEffect(() => {
+    if (isUnlocked && isInsideTelegram()) void syncWalletAddress(firstAccount);
+  }, [isUnlocked, firstAccount]);
 
   useEffect(() => {
     const open = () => setIntroOpen(true);

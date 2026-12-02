@@ -690,4 +690,9 @@ export const thPhrases: Record<string, string> = {
   "Copied. Paste it into Saved Messages.": "คัดลอกแล้ว วางในข้อความที่บันทึกไว้",
   "Could not copy. Select the text and copy it by hand.": "คัดลอกไม่ได้ เลือกข้อความและคัดลอกเอง",
   "Copy": "คัดลอก",
+  "Invited: {invited}. Confirmed their phone: {verified}. An invitation counts when your friend confirms their phone in the bot.": "ชวนแล้ว: {invited} ยืนยันเบอร์โทรแล้ว: {verified} คำเชิญจะนับเมื่อเพื่อนยืนยันเบอร์โทรในบอท",
+  "On the server: {n} CRU points": "บนเซิร์ฟเวอร์: {n} คะแนน CRU",
+  "Phone confirmed.": "ยืนยันเบอร์โทรแล้ว",
+  "Phone not confirmed: open the bot and tap Rewards.": "ยังไม่ยืนยันเบอร์โทร: เปิดบอทแล้วกดรางวัล",
+  "Server points come from the phone, invitations and the daily check-in. App quests are counted on this device for now.": "คะแนนบนเซิร์ฟเวอร์มาจากเบอร์โทร การชวนเพื่อน และการเช็กอินรายวัน ภารกิจในแอปตอนนี้นับเฉพาะในอุปกรณ์นี้",
 };

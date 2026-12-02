@@ -690,4 +690,9 @@ export const dePhrases: Record<string, string> = {
   "Copied. Paste it into Saved Messages.": "Kopiert. Füge es in „Gespeicherte Nachrichten“ ein.",
   "Could not copy. Select the text and copy it by hand.": "Kopieren fehlgeschlagen. Markiere den Text und kopiere ihn von Hand.",
   "Copy": "Kopieren",
+  "Invited: {invited}. Confirmed their phone: {verified}. An invitation counts when your friend confirms their phone in the bot.": "Eingeladen: {invited}. Telefon bestätigt: {verified}. Eine Einladung zählt, sobald dein Freund sein Telefon im Bot bestätigt.",
+  "On the server: {n} CRU points": "Auf dem Server: {n} CRU-Punkte",
+  "Phone confirmed.": "Telefon bestätigt.",
+  "Phone not confirmed: open the bot and tap Rewards.": "Telefon nicht bestätigt: Öffne den Bot und tippe auf Prämien.",
+  "Server points come from the phone, invitations and the daily check-in. App quests are counted on this device for now.": "Serverpunkte gibt es für das Telefon, Einladungen und den täglichen Check-in. App-Aufgaben werden vorerst nur auf diesem Gerät gezählt.",
 };

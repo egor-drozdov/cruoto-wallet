@@ -690,4 +690,9 @@ export const ruPhrases: Record<string, string> = {
   "Copied. Paste it into Saved Messages.": "Скопировано. Вставьте в «Избранное».",
   "Could not copy. Select the text and copy it by hand.": "Не удалось скопировать. Выделите текст и скопируйте вручную.",
   "Copy": "Копировать",
+  "Invited: {invited}. Confirmed their phone: {verified}. An invitation counts when your friend confirms their phone in the bot.": "Приглашено: {invited}. Подтвердили телефон: {verified}. Приглашение засчитывается, когда друг подтвердит телефон в боте.",
+  "On the server: {n} CRU points": "На сервере: {n} баллов CRU",
+  "Phone confirmed.": "Телефон подтверждён.",
+  "Phone not confirmed: open the bot and tap Rewards.": "Телефон не подтверждён: откройте бота и нажмите «Награды».",
+  "Server points come from the phone, invitations and the daily check-in. App quests are counted on this device for now.": "Баллы на сервере — за телефон, приглашения и ежедневную отметку. Задания в приложении пока считаются только на этом устройстве.",
 };

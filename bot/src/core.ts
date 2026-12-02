@@ -121,7 +121,8 @@ export const isRefCode = (s: string): boolean => /^[a-z2-9]{8}$/.test(s);
 
 /** Extracts the ref code from "ref_<code>" (/start payload or startapp param). */
 export function parseRefPayload(payload: string | undefined | null): string | null {
-  const m = /^ref_([a-z2-9]{8})$/.exec(payload ?? '');
+  // ref_<code> from the bot, or ref_<code>_<name> from the app's invite link (the name is only for display)
+  const m = /^ref_([a-z2-9]{8})(?:_[A-Za-z0-9_-]{1,200})?$/.exec(payload ?? '');
   return m ? m[1] : null;
 }
 

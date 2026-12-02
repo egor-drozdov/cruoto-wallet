@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useMemo, useState, useCall
 import { BRAND_CONFIG, type FeeTierId, type BetaFlags } from '../config/brand';
 import { QUEST_CATALOG, QUEST_BY_ID } from '../config/quests';
 import { getFirstLaunch, getStreak, questStateAt, recordQuestClaim } from '../services/questSchedule';
+import { claimDailyOnServer } from '../services/rewardsSync';
 import { LEGAL_VERSION } from '../legal';
 import { effectiveCruFor, tierFor, type Stake } from '../services/tiers';
 import type {
@@ -513,6 +514,7 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
             : [...prev, { ...target, completed: true, lastClaimedAt: now }]
         );
         setSettings((s) => ({ ...s, questCruBalance: s.questCruBalance + target.rewardCru }));
+        if (questId === 'daily-checkin') void claimDailyOnServer();
         playVipCoinSound(settings.soundEnabled);
         showToast(tr('quest.credited', { n: target.rewardCru.toLocaleString('en-US') }));
       });

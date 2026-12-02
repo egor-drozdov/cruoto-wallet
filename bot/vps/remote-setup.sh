@@ -80,6 +80,11 @@ if printf '%s' "$SETUP" | grep -q '"ok":false'; then
 fi
 echo "Готово."
 
+# Daily database copy at 03:15, 14 days kept
+install -m 700 /opt/cruoto-bot/backup.sh /usr/local/sbin/cruoto-bot-backup
+printf '15 3 * * * root /usr/local/sbin/cruoto-bot-backup >/dev/null 2>&1\n' > /etc/cron.d/cruoto-bot-backup
+chmod 644 /etc/cron.d/cruoto-bot-backup
+
 say "5/5  Итог"
 echo "VITE_REWARDS_API=https://$PUBLIC_HOST"
 echo "Сохраните PHONE_SALT из /opt/cruoto-bot/.env в менеджер паролей."

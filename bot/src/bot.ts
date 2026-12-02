@@ -143,7 +143,7 @@ export async function handleUpdate(raw: unknown, d: BotDeps): Promise<void> {
     const body = [`<b>${escapeHtml(mt.rewardsTitle)}</b>`, escapeHtml(mt.rewardsPoints.replace('{points}', String(points))),
       escapeHtml(mt.cruNote), escapeHtml(user.verified ? mt.rewardsVerified : mt.rewardsNotVerified), escapeHtml(mt.rewardsQuests)].join('\n\n');
     await send(body, user.verified ? menu : {
-      reply_markup: { keyboard: [[{ text: bs.verifyButton, request_contact: true }], [{ text: mt.buttons.cancel }]], resize_keyboard: true },
+      reply_markup: { keyboard: [[{ text: bs.verifyButton, request_contact: true }], ...menu.reply_markup.keyboard], resize_keyboard: true, is_persistent: true },
     });
   } else if (action === 'support') {
     awaitingSupport.set(from.id, Date.now() + SUPPORT_WINDOW_MS);
@@ -154,7 +154,7 @@ export async function handleUpdate(raw: unknown, d: BotDeps): Promise<void> {
     const u = await d.ctx.store.getUser(from.id);
     if (u?.verified) { await send(escapeHtml(bs.alreadyVerified)); return; }
     await send(escapeHtml(bs.verifyPrompt), {
-      reply_markup: { keyboard: [[{ text: bs.verifyButton, request_contact: true }], [{ text: mt.buttons.cancel }]], resize_keyboard: true },
+      reply_markup: { keyboard: [[{ text: bs.verifyButton, request_contact: true }], ...menu.reply_markup.keyboard], resize_keyboard: true, is_persistent: true },
     });
   } else if (d.admins.has(from.id) && (command === '/review' || command === '/approve' || command === '/reject')) {
     await adminCommand(command, args, from.id, chatId, d);
