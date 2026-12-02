@@ -201,3 +201,19 @@ export function pickLang(code: string | undefined): Lang {
   const short = (code ?? 'en').toLowerCase().split('-')[0];
   return (short in TEXTS ? short : 'en') as Lang;
 }
+
+/** Command menu in every bot language (set once by POST /setup). */
+const cmd = (start: string, verify: string, help: string) => [
+  { command: 'start', description: start },
+  { command: 'verify', description: verify },
+  { command: 'help', description: help },
+];
+export const BOT_COMMANDS: Record<Lang, { command: string; description: string }[]> = {
+  en: cmd('Open the wallet', 'Confirm phone for rewards', 'How it works and safety tips'),
+  ru: cmd('Открыть кошелёк', 'Подтвердить телефон для наград', 'Как это работает и советы по безопасности'),
+  uk: cmd('Відкрити гаманець', 'Підтвердити телефон для нагород', 'Як це працює та поради з безпеки'),
+  es: cmd('Abrir la cartera', 'Confirmar teléfono para recompensas', 'Cómo funciona y consejos de seguridad'),
+  de: cmd('Wallet öffnen', 'Telefon für Prämien bestätigen', 'So funktioniert es, Sicherheitstipps'),
+  fr: cmd('Ouvrir le portefeuille', 'Confirmer le téléphone pour les récompenses', 'Fonctionnement et conseils de sécurité'),
+  th: cmd('เปิดกระเป๋าเงิน', 'ยืนยันเบอร์โทรเพื่อรับรางวัล', 'วิธีใช้งานและเคล็ดลับความปลอดภัย'),
+};

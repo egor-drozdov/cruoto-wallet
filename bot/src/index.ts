@@ -13,7 +13,7 @@ import { D1Store, type D1Like } from './store';
 import { TgApi } from './tg';
 import { handleUpdate } from './bot';
 import { BACKUP_CAPTION, backupFileName, validateBackup } from './backup';
-import { pickLang } from './texts';
+import { BOT_COMMANDS, pickLang } from './texts';
 
 export interface Env {
   DB: D1Like;
@@ -148,12 +148,13 @@ async function setup(env: Env, origin: string): Promise<Response> {
   const tg = new TgApi(env.BOT_TOKEN);
   const out = {
     webhook: await tg.call('setWebhook', { url: `${origin}/webhook`, secret_token: env.WEBHOOK_SECRET, allowed_updates: ['message'] }),
-    commands: await tg.call('setMyCommands', { commands: [
-      { command: 'start', description: 'Open the wallet' },
-      { command: 'verify', description: 'Confirm phone for rewards' },
-      { command: 'help', description: 'How it works and safety tips' },
-    ] }),
-    menu: await tg.call('setChatMenuButton', { menu_button: { type: 'web_app', text: 'Cruoto', web_app: { url: env.MINI_APP_URL } } }),
+    // Default list (English) plus one per language, so users see commands in their Telegram language.
+    commands: await Promise.all([
+      tg.call('setMyCommands', { commands: BOT_COMMANDS.en }),
+      ...Object.entries(BOT_COMMANDS).filter(([l]) => l !== 'en').map(([language_code, commands]) =>
+        tg.call('setMyCommands', { commands, language_code })),
+    ]),
+    menu: await tg.call('setChatMenuButton', { menu_button: { type: 'web_app', text: 'Кошелёк', web_app: { url: env.MINI_APP_URL } } }),
   };
   return new Response(JSON.stringify(out), { headers: { 'Content-Type': 'application/json' } });
 }
