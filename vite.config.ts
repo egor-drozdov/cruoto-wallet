@@ -31,9 +31,30 @@ function devChainCspPlugin(devRpc: string | undefined) {
   };
 }
 
+/**
+ * The rewards server address goes into the Content Security Policy exactly, instead of any *.workers.dev.
+ * Without VITE_REWARDS_API the wildcard is removed too: the app then makes no calls to a rewards server.
+ */
+function rewardsCspPlugin(api: string | undefined) {
+  return {
+    name: 'cruoto-rewards-csp',
+    apply: 'build' as const,
+    transformIndexHtml(html: string) {
+      const origin = api ? new URL(api).origin : '';
+      // Used twice: connect-src (API) and img-src (gift stickers).
+      return html.replaceAll(' https://*.workers.dev', origin ? ` ${origin}` : '');
+    },
+  };
+}
+
 export default defineConfig(({ mode }) => ({
   base: './',
-  plugins: [react(), swVersionPlugin(), devChainCspPlugin(loadEnv(mode, process.cwd(), '').VITE_DEV_EVM_RPC)],
+  plugins: [
+    react(),
+    swVersionPlugin(),
+    devChainCspPlugin(loadEnv(mode, process.cwd(), '').VITE_DEV_EVM_RPC),
+    rewardsCspPlugin(loadEnv(mode, process.cwd(), '').VITE_REWARDS_API),
+  ],
   server: {
     allowedHosts: true,
   },

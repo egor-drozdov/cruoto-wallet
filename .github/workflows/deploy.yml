@@ -35,6 +35,9 @@ jobs:
 
       - name: Build production bundle
         run: npm run build
+        env:
+          # Rewards bot server address (set by bot/deploy.sh with `gh variable set`). Empty = rewards off.
+          VITE_REWARDS_API: ${{ vars.VITE_REWARDS_API }}
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3

@@ -273,6 +273,9 @@ export const OnboardingVaultModal: React.FC = () => {
   const [unlockMode, setUnlockMode] = useState<'pin' | 'password'>('pin');
   const [primaryPin, setPrimaryPin] = useState('');
   const [decoyPin, setDecoyPin] = useState('');
+  // The secret is typed twice: one typo would otherwise lock the user out until they re-import the phrase.
+  const [repeatPin, setRepeatPin] = useState('');
+  const [confirmingPin, setConfirmingPin] = useState(false);
   const [enteringDecoy, setEnteringDecoy] = useState(false);
   const [unlockPin, setUnlockPin] = useState('');
   const [lockoutUntil, setLockoutUntil] = useState<number>(0);
@@ -298,6 +301,8 @@ export const OnboardingVaultModal: React.FC = () => {
     if (activeModal === 'onboarding') {
       setMode('menu');
       setPrimaryPin('');
+      setRepeatPin('');
+      setConfirmingPin(false);
       setDecoyPin('');
       setEnteringDecoy(false);
       setUnlockPin('');
@@ -329,6 +334,9 @@ export const OnboardingVaultModal: React.FC = () => {
         if (isUnlockPinMode) {
           setUnlockPin((p) => (p.length < 12 ? p + e.key : p));
           setError('');
+        } else if (confirmingPin) {
+          setRepeatPin((p) => (p.length < 12 ? p + e.key : p));
+          setError('');
         } else if (enteringDecoy) {
           setDecoyPin((p) => (p.length < 12 ? p + e.key : p));
           setError('');
@@ -338,13 +346,14 @@ export const OnboardingVaultModal: React.FC = () => {
         }
       } else if (e.key === 'Backspace') {
         if (isUnlockPinMode) setUnlockPin((p) => p.slice(0, -1));
+        else if (confirmingPin) setRepeatPin((p) => p.slice(0, -1));
         else if (enteringDecoy) setDecoyPin((p) => p.slice(0, -1));
         else setPrimaryPin((p) => p.slice(0, -1));
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [activeModal, hasVault, isUnlocked, mode, enteringDecoy, unlockMode, secretMode]);
+  }, [activeModal, hasVault, isUnlocked, mode, enteringDecoy, confirmingPin, unlockMode, secretMode]);
 
   if (activeModal !== 'onboarding') return null;
 
@@ -527,7 +536,11 @@ export const OnboardingVaultModal: React.FC = () => {
     if (mode === 'menu') closeModal();
     else if (mode === 'create' || mode === 'import' || mode === 'keyfile') setMode('menu');
     else if (mode === 'verify') setMode('create');
-    else if (mode === 'pin') setMode(verifyInputs[verifyIndices[0]] ? 'verify' : 'menu');
+    else if (mode === 'pin' && confirmingPin) {
+      // Back from "Repeat your PIN" returns to choosing it.
+      setConfirmingPin(false);
+      setRepeatPin('');
+    } else if (mode === 'pin') setMode(verifyInputs[verifyIndices[0]] ? 'verify' : 'menu');
   };
 
   const headerTitle: Record<typeof mode, string> = {
@@ -539,11 +552,16 @@ export const OnboardingVaultModal: React.FC = () => {
     keyfile: L('Import keyfile'),
   };
 
-  const activeSecret = enteringDecoy ? decoyPin : primaryPin;
+  const activeSecret = confirmingPin ? repeatPin : enteringDecoy ? decoyPin : primaryPin;
   const strength = evaluateSecretStrength(primaryPin, secretMode);
   const minRequired = secretMode === 'password' ? 8 : 6;
   // A Weak secret (123456, password, a birthday...) cannot protect the vault, so it is refused.
-  const canSubmitSecret = !busy && primaryPin.length >= minRequired && strength.score > 0;
+  const secretOk = !busy && primaryPin.length >= minRequired && strength.score > 0;
+  const canSubmitSecret =
+    secretMode === 'password'
+      ? secretOk && repeatPin === primaryPin
+      : secretOk && (!confirmingPin || repeatPin.length === primaryPin.length);
+  const passwordMismatch = secretMode === 'password' && repeatPin.length > 0 && !primaryPin.startsWith(repeatPin);
 
   const strengthColor =
     strength.score === 0
@@ -886,6 +904,18 @@ export const OnboardingVaultModal: React.FC = () => {
                   }}
                   className="w-full text-[13px]"
                 />
+                <textarea
+                  value={keyfileContent}
+                  onChange={(e) => {
+                    setKeyfileContent(e.target.value);
+                    setError('');
+                  }}
+                  spellCheck={false}
+                  autoCapitalize="off"
+                  autoCorrect="off"
+                  placeholder={L('…or paste the backup text here')}
+                  className="w-full cru-input px-3.5 py-2.5 text-[12px] font-mono h-24 resize-none"
+                />
                 <input
                   type="password"
                   value={keyfilePassword}
@@ -930,7 +960,9 @@ export const OnboardingVaultModal: React.FC = () => {
             <div className="px-4 pt-2 pb-3 space-y-3">
               <div className="text-center">
                 <h2 className="text-[24px] font-bold tracking-[-0.02em]">
-                  {enteringDecoy
+                  {confirmingPin
+                    ? L('Repeat your PIN')
+                    : enteringDecoy
                     ? L('Choose a decoy secret')
                     : secretMode === 'password'
                     ? L('Set a vault password')
@@ -951,6 +983,8 @@ export const OnboardingVaultModal: React.FC = () => {
                     onClick={() => {
                       setSecretMode('password');
                       setPrimaryPin('');
+      setRepeatPin('');
+      setConfirmingPin(false);
                       setDecoyPin('');
                       setEnteringDecoy(false);
                       setError('');
@@ -969,6 +1003,8 @@ export const OnboardingVaultModal: React.FC = () => {
                     onClick={() => {
                       setSecretMode('pin');
                       setPrimaryPin('');
+      setRepeatPin('');
+      setConfirmingPin(false);
                       setDecoyPin('');
                       setEnteringDecoy(false);
                       setError('');
@@ -1004,6 +1040,27 @@ export const OnboardingVaultModal: React.FC = () => {
                   </div>
                   <div className="space-y-1.5">
                     <label className="text-[12px] font-semibold" style={{ color: 'var(--tx2)' }}>
+                      {L('Repeat the password')}
+                    </label>
+                    <input
+                      type="password"
+                      value={repeatPin}
+                      onChange={(e) => {
+                        setRepeatPin(e.target.value);
+                        setError('');
+                      }}
+                      placeholder={L('Type it once more')}
+                      className="w-full cru-input px-3.5 h-12 text-[15px]"
+                      style={passwordMismatch ? { boxShadow: 'inset 0 0 0 2px var(--bad)' } : undefined}
+                    />
+                    {passwordMismatch && (
+                      <div className="text-[12px] font-semibold" style={{ color: 'var(--bad)' }}>
+                        {L('The passwords do not match.')}
+                      </div>
+                    )}
+                  </div>
+                  <div className="space-y-1.5">
+                    <label className="text-[12px] font-semibold" style={{ color: 'var(--tx2)' }}>
                       {L('Optional Decoy Password (isolated duress vault)')}
                     </label>
                     <input
@@ -1036,6 +1093,11 @@ export const OnboardingVaultModal: React.FC = () => {
                       );
                     })}
                   </div>
+                  {confirmingPin ? (
+                    <p className="text-[13px]" style={{ color: 'var(--tx2)' }}>
+                      {L('Enter the same {n} digits again.', { n: primaryPin.length })}
+                    </p>
+                  ) : (
                   <button
                     type="button"
                     onClick={() => {
@@ -1055,6 +1117,7 @@ export const OnboardingVaultModal: React.FC = () => {
                       ? L('Decoy PIN set ({n} digits)', { n: decoyPin.length })
                       : L('Add Decoy PIN (optional)')}
                   </button>
+                  )}
                 </div>
               )}
 
@@ -1110,6 +1173,10 @@ export const OnboardingVaultModal: React.FC = () => {
                       setError(L('Decoy password must differ from Primary password.'));
                       return;
                     }
+                    if (repeatPin !== primaryPin) {
+                      setError(L('The passwords do not match.'));
+                      return;
+                    }
                     setBusy(true);
                     await setupNewVault(mnemonic, primaryPin, decoyPin || undefined);
                     setBusy(false);
@@ -1123,14 +1190,17 @@ export const OnboardingVaultModal: React.FC = () => {
               <PurpleKeypad
                 onDigit={(d) => {
                   setError('');
-                  if (enteringDecoy) {
+                  if (confirmingPin) {
+                    setRepeatPin((p) => (p.length < 12 ? p + d : p));
+                  } else if (enteringDecoy) {
                     setDecoyPin((p) => (p.length < 12 ? p + d : p));
                   } else {
                     setPrimaryPin((p) => (p.length < 12 ? p + d : p));
                   }
                 }}
                 onBackspace={() => {
-                  if (enteringDecoy) setDecoyPin((p) => p.slice(0, -1));
+                  if (confirmingPin) setRepeatPin((p) => p.slice(0, -1));
+                  else if (enteringDecoy) setDecoyPin((p) => p.slice(0, -1));
                   else setPrimaryPin((p) => p.slice(0, -1));
                 }}
                 ctaLabel={busy ? L('Encrypting AES-256 Vault...') : L('Continue')}
@@ -1142,6 +1212,17 @@ export const OnboardingVaultModal: React.FC = () => {
                   }
                   if (decoyPin && decoyPin === primaryPin) {
                     setError(L('Decoy PIN must be different from Primary PIN.'));
+                    return;
+                  }
+                  if (!confirmingPin) {
+                    setEnteringDecoy(false);
+                    setRepeatPin('');
+                    setConfirmingPin(true);
+                    return;
+                  }
+                  if (repeatPin !== primaryPin) {
+                    setError(L('The PINs do not match. Enter it again.'));
+                    setRepeatPin('');
                     return;
                   }
                   setBusy(true);

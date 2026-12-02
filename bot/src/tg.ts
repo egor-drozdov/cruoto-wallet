@@ -24,5 +24,14 @@ export class TgApi {
     const r = await this.call<{ file_path?: string }>('getFile', { file_id: fileId });
     return r.ok ? r.result?.file_path ?? null : null;
   }
+  /** Sends a small text file to a chat (multipart upload, no storage on our side). */
+  async sendDocument(chatId: number, fileName: string, content: string, caption: string) {
+    const form = new FormData();
+    form.set('chat_id', String(chatId));
+    form.set('caption', caption);
+    form.set('document', new Blob([content], { type: 'application/octet-stream' }), fileName);
+    const r = await fetch(`https://api.telegram.org/bot${this.token}/sendDocument`, { method: 'POST', body: form });
+    return (await r.json().catch(() => ({ ok: false }))) as { ok: boolean; description?: string; error_code?: number };
+  }
   fileUrl(path: string) { return `https://api.telegram.org/file/bot${this.token}/${path}`; }
 }

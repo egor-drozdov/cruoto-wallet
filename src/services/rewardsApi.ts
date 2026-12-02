@@ -98,3 +98,16 @@ export async function fetchTelegramGifts(): Promise<ApiResult<{ gifts: GiftItem[
     data: { gifts: (r.data.gifts ?? []).map((g) => ({ ...g, imageUrl: g.imageUrl ? base + g.imageUrl : undefined })) },
   };
 }
+
+/** Sends the already encrypted .cruoto file to the user's own chat with the bot. The server does not store it. */
+export const sendBackupToChat = (content: string) => request<Record<string, never>>('POST', '/api/backup', { content });
+
+/** True inside the Telegram app, where a browser download usually does nothing. */
+export function isInsideTelegram(): boolean {
+  try {
+    const w = window as unknown as { Telegram?: { WebApp?: { initData?: string } } };
+    return Boolean(w.Telegram?.WebApp?.initData);
+  } catch {
+    return false;
+  }
+}

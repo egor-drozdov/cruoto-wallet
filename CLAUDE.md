@@ -69,3 +69,5 @@ This document provides complete, up-to-date architectural and product context fo
 - **Quests:** `src/config/quests.ts` + schedule in `src/services/questSchedule.ts` (unlock over time). Promo quests are reviewed manually in the bot.
 - **Translations:** new strings use `L('English')`; add translations with `node scripts/merge-phrases.mjs <json>` (format `{ "English": { ru, uk, es, de, fr, th } }`).
 - Report: `docs/STAGE8_REPORT_RU.md`.
+- **Bot launch:** `bash bot/deploy.sh` (guide `docs/BOT_LAUNCH_RU.md`). `POST /api/backup` relays the encrypted .cruoto to the user's own bot chat (validated, 8 KB, 5/hour, never stored). Production build gets `VITE_REWARDS_API` from the GitHub repo variable; `vite.config.ts` swaps `*.workers.dev` in the CSP for that exact origin.
+- Vault creation asks for the password/PIN twice.

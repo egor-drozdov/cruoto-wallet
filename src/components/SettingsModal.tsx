@@ -25,6 +25,7 @@ import { useWallet } from '../context/WalletContext';
 import { BRAND_CONFIG } from '../config/brand';
 import { CURRENCY_RATES } from '../services/blockchainRpc';
 import { evaluateSecretStrength, exportCruotoKeyfile, PBKDF2_ITERATIONS } from '../services/cryptoCore';
+import { isInsideTelegram, sendBackupToChat } from '../services/rewardsApi';
 import { t as tr, L } from '../i18n';
 import { themeLabel, strengthLabel } from '../utils/labels';
 import { LanguagePicker } from './LanguagePicker';
@@ -81,6 +82,9 @@ export const SettingsModal: React.FC = () => {
   } = useWallet();
 
   const [backupPass, setBackupPass] = useState('');
+  // Encrypted file text shown for copying when a download is impossible (inside Telegram without the bot server).
+  const [backupText, setBackupText] = useState('');
+  const [sendingBackup, setSendingBackup] = useState(false);
   const [pendingBeta, setPendingBeta] = useState<keyof BetaFlags | null>(null);
   const [betaUnderstood, setBetaUnderstood] = useState(false);
   const [showLicense, setShowLicense] = useState(false);
@@ -123,6 +127,26 @@ export const SettingsModal: React.FC = () => {
       return;
     }
     const json = await exportCruotoKeyfile(mnemonic, backupPass);
+    setBackupPass('');
+
+    // Inside Telegram a browser download usually does nothing on phones, so never claim "downloaded" there.
+    if (isInsideTelegram()) {
+      setSendingBackup(true);
+      const r = await sendBackupToChat(json);
+      setSendingBackup(false);
+      if (r.available && r.ok) {
+        showToast(L('Backup sent to your chat with the Cruoto bot. Forward it to Saved Messages.'));
+        claimQuest('backup-keyfile');
+        return;
+      }
+      if (r.available && !r.ok && r.error === 'start_bot') {
+        showToast(L('Open the Cruoto bot, press Start, then try again.'));
+        return;
+      }
+      setBackupText(json);
+      return;
+    }
+
     const blob = new Blob([json], { type: 'application/json' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -131,7 +155,6 @@ export const SettingsModal: React.FC = () => {
     a.click();
     // Revoking right away cancels the download in Safari and some WebViews.
     window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
-    setBackupPass('');
     showToast(L('Encrypted .cruoto backup downloaded.'));
     claimQuest('backup-keyfile');
   };
@@ -496,10 +519,47 @@ export const SettingsModal: React.FC = () => {
               placeholder={L('Backup password (10+ chars)')}
               className="flex-1 cru-input px-3 h-10 text-[13px]"
             />
-            <button onClick={handleExportKeyfile} className="tap cru-btn-primary px-4 h-10 text-[13px]">
-              {L('Export')}
+            <button
+              onClick={handleExportKeyfile}
+              disabled={sendingBackup}
+              className="tap cru-btn-primary px-4 h-10 text-[13px] disabled:opacity-50"
+            >
+              {sendingBackup ? L('Sending...') : L('Export')}
             </button>
           </div>
+          {backupText && (
+            <div className="space-y-2">
+              <p className="text-[12px] leading-[17px]" style={{ color: 'var(--tx2)' }}>
+                {L('Copy this encrypted text and keep it in Saved Messages or Notes. It opens only with your backup password. To restore, paste it on the Import .cruoto backup screen.')}
+              </p>
+              <textarea
+                readOnly
+                value={backupText}
+                spellCheck={false}
+                className="w-full cru-input px-3 py-2 text-[11px] font-mono h-28 resize-none"
+                onFocus={(e) => e.currentTarget.select()}
+              />
+              <div className="flex gap-2">
+                <button
+                  onClick={async () => {
+                    try {
+                      await navigator.clipboard.writeText(backupText);
+                      showToast(L('Copied. Paste it into Saved Messages.'));
+                      claimQuest('backup-keyfile');
+                    } catch {
+                      showToast(L('Could not copy. Select the text and copy it by hand.'));
+                    }
+                  }}
+                  className="tap flex-1 cru-btn-primary h-10 text-[13px]"
+                >
+                  {L('Copy')}
+                </button>
+                <button onClick={() => setBackupText('')} className="tap flex-1 cru-btn-secondary h-10 text-[13px]">
+                  {L('Done')}
+                </button>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* External Links */}

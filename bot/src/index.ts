@@ -2,6 +2,7 @@
  * CRUOTO REWARDS SERVER (Cloudflare Worker + D1)
  * - POST /webhook            Telegram bot webhook (header X-Telegram-Bot-Api-Secret-Token must equal WEBHOOK_SECRET)
  * - /api/*                   JSON API for the Mini App (Authorization: tma <initData>)
+ * - POST /api/backup        sends the user's encrypted .cruoto file to their own chat with the bot (not stored)
  * - POST /setup              one-time: sets webhook, commands and menu button (header X-Setup-Key = WEBHOOK_SECRET)
  * The wallet works without this server. It only powers the optional rewards program. It never receives keys.
  */
@@ -11,6 +12,8 @@ import * as svc from './service';
 import { D1Store, type D1Like } from './store';
 import { TgApi } from './tg';
 import { handleUpdate } from './bot';
+import { BACKUP_CAPTION, backupFileName, validateBackup } from './backup';
+import { pickLang } from './texts';
 
 export interface Env {
   DB: D1Like;
@@ -42,6 +45,7 @@ export function configFrom(env: Env): svc.Config {
 // per-isolate state: rate limits and short caches (a restart only resets them)
 const perUser = new RateLimiter(60, 60_000);
 const perIp = new RateLimiter(120, 60_000);
+const backupLimit = new RateLimiter(5, 3_600_000); // backups to chat: 5 per hour per user
 const memberCache = new Map<string, { v: boolean | null; exp: number }>();
 const giftCache = new Map<number, { exp: number; items: GiftItem[] }>();
 const GIFT_TTL_SEC = 600;
@@ -105,6 +109,18 @@ async function handleApi(request: Request, env: Env, url: URL, cors: Record<stri
   if (!v.ok) return json({ ok: false, error: 'unauthorized', reason: v.reason }, 401, cors);
   const tgId = v.data.user.id;
   if (!perUser.allow(`tg:${tgId}`, Date.now())) return json({ ok: false, error: 'rate_limited' }, 429, cors);
+
+  // Encrypted backup to the user's own chat with the bot. Passed through, never stored or logged.
+  if (request.method === 'POST' && url.pathname === '/api/backup') {
+    if (!backupLimit.allow(`bk:${tgId}`, Date.now())) return json({ ok: false, error: 'rate_limited' }, 429, cors);
+    const b = (await request.json().catch(() => ({}))) as { content?: unknown };
+    const checked = validateBackup(b.content);
+    if (!checked.ok) return json({ ok: false, error: checked.error }, 400, cors);
+    const sent = await tg.sendDocument(tgId, backupFileName(nowSec), checked.text, BACKUP_CAPTION[pickLang(v.data.user.language_code)]);
+    // 403 from Telegram = the user never started the bot or blocked it.
+    if (!sent.ok) return json({ ok: false, error: sent.error_code === 403 ? 'start_bot' : 'telegram_error' }, 502, cors);
+    return json({ ok: true }, 200, cors);
+  }
 
   const ctx: svc.Ctx = { store: new D1Store(env.DB), cfg: configFrom(env), members: tg, nowSec, cache: memberCache };
   const body = request.method === 'POST' ? ((await request.json().catch(() => ({}))) as Record<string, unknown>) : {};
