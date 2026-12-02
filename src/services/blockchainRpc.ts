@@ -16,8 +16,6 @@ export {
   formatCurrency,
   DEFAULT_TOKENS,
   fetchLiveMarketPrices,
-  EARN_PROTOCOLS,
-  VERIFIED_ECOSYSTEM_DAPPS,
   formatTvl,
 } from './rpc/prices';
 

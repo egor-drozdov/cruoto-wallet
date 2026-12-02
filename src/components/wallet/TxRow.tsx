@@ -63,7 +63,7 @@ export const TxRow: React.FC<Props> = ({ tx, onOpen, withExplorer, timeOnly, ind
         </div>
         <div className="text-right shrink-0">
           <div className="text-[14px] font-semibold tabular-nums" style={{ color: incoming ? 'var(--ok)' : undefined }}>
-            {incoming ? '+' : tx.type === 'send' ? '−' : ''}
+            {tx.amount === 0 ? '' : incoming ? '+' : tx.type === 'send' ? '−' : ''}
             {formatAmount(tx.amount)} {tx.symbol.includes('→') ? '' : tx.symbol}
           </div>
           <div className="text-[11px] font-semibold mt-0.5" style={{ color: statusColor }}>

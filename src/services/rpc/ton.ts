@@ -1,6 +1,7 @@
 import { BRAND_CONFIG } from '../../config/brand';
 import type { TokenAsset } from '../../types/wallet';
 import { fetchWithTimeout, RPC_TIMEOUT_MS, rpcState } from './shared';
+import { L } from '../../i18n';
 
 export async function fetchTonBalanceWithFailover(tonAddress: string): Promise<number> {
   const endpoints = BRAND_CONFIG.RPC_POOLS.TON;
@@ -97,7 +98,7 @@ export async function fetchRealSwapQuote(
           const rawOut = Number(data.ask_units) / 10 ** toToken.decimals;
           const netOut = rawOut * (1 - interfaceFeePct / 100);
           return {
-            dex: 'STON.fi (Live API Quote)',
+            dex: 'STON.fi',
             amountOut: netOut,
             usdOut: netOut * toToken.priceUsd,
             priceImpactPct: Number((Number(data.price_impact ?? 0) * 100).toFixed(2)),
@@ -116,16 +117,16 @@ export async function fetchRealSwapQuote(
   const grossUsd = amountIn * fromToken.priceUsd;
   const netUsd = grossUsd * (1 - interfaceFeePct / 100);
   const amountOut = netUsd / toToken.priceUsd;
-  const isCrossChain = fromToken.chain !== toToken.chain;
 
   return {
-    dex: isCrossChain ? 'LI.FI / Cross-Chain Reference Rate' : isTonPair ? 'STON.fi Reference Rate' : '1inch / 0x Reference Rate',
+    // No exchange is asked here: the rate is computed from market prices, so no exchange is named.
+    dex: L('Estimate from market prices'),
     amountOut,
     usdOut: netUsd,
     priceImpactPct: 0,
     isLiveQuote: false,
     feeRecipientParam: fromToken.chain === 'TON' ? BRAND_CONFIG.FEE_RECIPIENT_TON : BRAND_CONFIG.FEE_RECIPIENT_EVM,
-    note: 'Indicative CoinGecko spot rate (connect live DEX router API key for executable orderbook quote)',
+    note: 'Indicative rate from market prices, not an exchange quote',
   };
 }
 
@@ -138,11 +139,9 @@ export function computeMultiDexQuotes(
   if (!amountIn || amountIn <= 0 || !fromToken.priceUsd || !toToken.priceUsd) return [];
   const grossUsd = amountIn * fromToken.priceUsd;
   const netUsd = Math.max(0, grossUsd * (1 - interfaceFeePct / 100));
-  const isTonPair = fromToken.chain === 'TON' && toToken.chain === 'TON';
-  const isCrossChain = fromToken.chain !== toToken.chain;
   return [
     {
-      dex: isCrossChain ? 'LI.FI Bridge Reference' : isTonPair ? 'STON.fi Reference' : '1inch / 0x Reference',
+      dex: L('Estimate from market prices'),
       amountOut: netUsd / toToken.priceUsd,
       usdOut: netUsd,
       priceImpactPct: 0,

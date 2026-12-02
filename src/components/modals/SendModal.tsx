@@ -11,6 +11,8 @@ import { TokenPicker } from '../TokenPicker';
 import { CoinIcon } from '../CoinIcon';
 import { t as tr, L } from '../../i18n';
 import { accountLabel } from '../../utils/labels';
+import { findLookalike } from '../../services/addressPoisoning';
+import { pastRecipients } from '../../services/chains/history';
 import type { TokenAsset } from '../../types/wallet';
 
 export const SendModal: React.FC = () => {
@@ -30,6 +32,7 @@ export const SendModal: React.FC = () => {
     claimQuest,
     setSelectedTx,
     activeAccount,
+    txs,
   } = useWallet();
 
   const sendable = useMemo(() => tokens.filter((t) => t.chain !== 'OTHER'), [tokens]);
@@ -47,7 +50,21 @@ export const SendModal: React.FC = () => {
   const sendToken: TokenAsset = sendable.find((t) => t.id === sendTokenId) ?? sendable[0];
   const variants = sendable.filter((t) => t.symbol === sendToken.symbol);
   const cexDetected = detectCexDepositAddress(recipient);
+  // Address poisoning: the pasted address imitates one the user already knows.
+  const lookalike = useMemo(() => {
+    const known = new Set<string>();
+    for (const a of accounts) [a.tonAddress, a.evmAddress, a.tronAddress, a.btcAddress].forEach((x) => x && known.add(x));
+    for (const c of contacts) known.add(c.address);
+    for (const t of txs) if (t.type === 'send' && t.to) known.add(t.to);
+    for (const r of pastRecipients()) known.add(r);
+    return findLookalike(recipient, known);
+  }, [recipient, accounts, contacts, txs]);
+  const [poisonAck, setPoisonAck] = useState(false);
+  useEffect(() => setPoisonAck(false), [recipient]);
   const family = classifyAddress(recipient);
+  const isDomain = /\.(ton|eth)$/i.test(recipient.trim());
+  // Neither a known address format nor a resolved .ton / .eth name: nothing can be sent there.
+  const invalidAddress = Boolean(recipient.trim()) && !family && !(isDomain && resolvedDns);
   const mismatch = addressMismatch(recipient, sendToken.chain);
   const expectedFamily = chainFamily(sendToken.chain);
   const chainRpcDown =
@@ -109,6 +126,10 @@ export const SendModal: React.FC = () => {
         if (res) target = res;
       } else {
         setResolvedDns(null);
+        if (!classifyAddress(target)) {
+          if (!cancelled) setRiskResult(null);
+          return;
+        }
       }
       const risk = await scanAddressRiskGoPlus(target, sendToken.chain);
       if (!cancelled) setRiskResult(risk);
@@ -265,6 +286,10 @@ export const SendModal: React.FC = () => {
           value={recipient}
           onChange={(e) => setRecipient(e.target.value)}
           placeholder={placeholder}
+                spellCheck={false}
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="none"
           className="w-full cru-input px-3.5 h-12 text-[13px] tabular-nums"
         />
         {family && !mismatch && (
@@ -313,6 +338,16 @@ export const SendModal: React.FC = () => {
           </div>
         )}
       </div>
+
+      {invalidAddress && recipient.trim().length > 3 && (
+        <div
+          className="p-3 rounded-[14px] text-[12px] font-medium flex items-center gap-2"
+          style={{ backgroundColor: 'color-mix(in srgb, var(--bad) 12%, var(--surf))', color: 'var(--bad)' }}
+        >
+          <AlertTriangle className="w-4 h-4 shrink-0" />
+          {isDomain ? L('This name was not found.') : L('This is not a valid address. Check it or paste it again.')}
+        </div>
+      )}
 
       {mismatch && (
         <div
@@ -365,6 +400,27 @@ export const SendModal: React.FC = () => {
           <span>
             {riskResult.source}: {riskResult.flags.join(' · ')}
           </span>
+        </div>
+      )}
+
+      {lookalike && (
+        <div
+          role="alert"
+          className="p-3.5 rounded-[16px] text-[12px] space-y-2"
+          style={{ backgroundColor: 'color-mix(in srgb, var(--bad) 14%, var(--surf))', color: 'var(--bad)' }}
+        >
+          <div className="font-bold flex items-center gap-1.5">
+            <ShieldAlert className="w-4 h-4 shrink-0" /> {L('Possible address poisoning')}
+          </div>
+          <p>{L('This address starts and ends like one you know, but the middle is different. Scammers create such addresses and send small transfers so they appear in your history.')}</p>
+          <div className="font-mono break-all text-[11px] leading-[15px]" style={{ color: 'var(--tx)' }}>
+            <div>{L('You entered:')} {recipient.trim()}</div>
+            <div>{L('Known address:')} {lookalike}</div>
+          </div>
+          <label className="flex items-center gap-2 font-semibold cursor-pointer">
+            <input type="checkbox" checked={poisonAck} onChange={(e) => setPoisonAck(e.target.checked)} />
+            {L('I checked every character of the address')}
+          </label>
         </div>
       )}
 
@@ -524,6 +580,8 @@ export const SendModal: React.FC = () => {
           chainRpcDown ||
           Boolean(mismatch) ||
           (riskResult && !riskResult.safe) ||
+          (Boolean(lookalike) && !poisonAck) ||
+          invalidAddress ||
           !recipient.trim() ||
           !(tokenAmt > 0) ||
           (Boolean(cexDetected) && !memo.trim())

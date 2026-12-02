@@ -4,7 +4,7 @@ import { X, Copy, Share2, AlertTriangle, ExternalLink } from 'lucide-react';
 import { useWallet } from '../../context/WalletContext';
 import { NETWORKS, NETWORK_ORDER } from '../../services/chains/networks';
 import { CoinIcon } from '../CoinIcon';
-import { t as tr } from '../../i18n';
+import { t as tr, L } from '../../i18n';
 import type { ChainId } from '../../types/wallet';
 import type { TranslationKey } from '../../i18n/en';
 
@@ -19,19 +19,24 @@ const NOTE_KEY: Record<ChainId, TranslationKey> = {
   BITCOIN: 'recv.note.btc',
 };
 
+const USDT_TON_MASTER = 'EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs';
+
 export const ReceiveModal: React.FC = () => {
   const { closeModal, activeAccount, showToast } = useWallet();
   const [network, setNetwork] = useState<ChainId>('TON');
   const [merchantMode, setMerchantMode] = useState(false);
   const [invoiceUsd, setInvoiceUsd] = useState('25');
-  const [invoiceNote, setInvoiceNote] = useState('Order #1042');
+  const [invoiceNote, setInvoiceNote] = useState('');
 
   const net = NETWORKS[network];
   const addr = activeAccount ? net.addressOf(activeAccount) : null;
   const displayAddr = addr ?? tr('recv.noAddress');
+  // Invoice in USDT on TON: the link names the USDT jetton, so the payer's wallet sends USDT (6 decimals),
+  // not TON. Without `jetton` the amount would be read as nanoTON (25 USDT would become 0.025 TON).
+  const invoiceAmount = Math.max(0, Number(invoiceUsd) || 0);
   const qrPayload =
     merchantMode && network === 'TON' && addr
-      ? `ton://transfer/${addr}?amount=${Math.round((Number(invoiceUsd) || 1) * 1e6)}&text=${encodeURIComponent(invoiceNote)}`
+      ? `ton://transfer/${addr}?jetton=${USDT_TON_MASTER}&amount=${Math.round(invoiceAmount * 1e6)}&text=${encodeURIComponent(invoiceNote.slice(0, 120))}`
       : addr ?? '';
 
   return (
@@ -98,13 +103,17 @@ export const ReceiveModal: React.FC = () => {
             type="number"
             value={invoiceUsd}
             onChange={(e) => setInvoiceUsd(e.target.value)}
-            placeholder="Invoice USD"
+            min="0"
+            step="0.01"
+            inputMode="decimal"
+            placeholder="USDT"
             className="cru-input px-3 h-11 text-[14px] font-semibold tabular-nums"
           />
           <input
             value={invoiceNote}
             onChange={(e) => setInvoiceNote(e.target.value)}
-            placeholder="Order #1042"
+            placeholder={L('Order note')}
+            maxLength={120}
             className="cru-input px-3 h-11 text-[14px]"
           />
         </div>
@@ -124,7 +133,10 @@ export const ReceiveModal: React.FC = () => {
           <div className="text-center">
             <div className="text-[20px] font-bold tabular-nums">{invoiceUsd || '0'} USDT</div>
             <div className="text-[13px]" style={{ color: 'var(--tx2)' }}>
-              {invoiceNote} · Waiting for payment…
+              {invoiceNote}
+            </div>
+            <div className="text-[11px] mt-1" style={{ color: 'var(--tx2)' }}>
+              {L('The payment will appear in Recent activity once the network confirms it.')}
             </div>
           </div>
         )}

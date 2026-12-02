@@ -283,5 +283,17 @@ export async function fetchChainHistory(account: DerivedAccount): Promise<ChainT
   if (account.btcAddress) jobs.push(bitcoinHistory(account.btcAddress));
   const results = await Promise.allSettled(jobs);
   const all = results.flatMap((r) => (r.status === 'fulfilled' ? r.value : []));
-  return all.filter((t) => t.hash && Number.isFinite(t.timestamp)).sort((a, b) => b.timestamp - a.timestamp);
+  const rows = all.filter((t) => t.hash && Number.isFinite(t.timestamp)).sort((a, b) => b.timestamp - a.timestamp);
+  if (account.index >= 0) {
+    // Remember who the user's own wallet really sent to, for the address-poisoning check in Send.
+    // Only outgoing transfers count: incoming dust from a lookalike address is exactly the bait.
+    for (const t of rows) if (t.type === 'send' && t.to) knownRecipients.add(t.to);
+  }
+  return rows;
+}
+
+const knownRecipients = new Set<string>();
+/** Addresses this wallet has sent to, as seen in network history during this session. */
+export function pastRecipients(): string[] {
+  return [...knownRecipients];
 }

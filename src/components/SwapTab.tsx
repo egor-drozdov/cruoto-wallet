@@ -20,6 +20,9 @@ import { CoinIcon } from './CoinIcon';
 
 type SwapMode = 'instant' | 'bridge' | 'limit' | 'dust';
 
+const limitLabel = (k: 'LIMIT' | 'TAKE_PROFIT' | 'STOP_LOSS') =>
+  k === 'LIMIT' ? L('Limit') : k === 'TAKE_PROFIT' ? L('Take profit') : L('Stop loss');
+
 export const SwapTab: React.FC = () => {
   const {
     hasVault,
@@ -175,7 +178,7 @@ export const SwapTab: React.FC = () => {
         networkFeeNative: 0,
         networkFeeSymbol: fromToken.chain === 'TON' ? 'TON' : 'ETH',
         networkFeeUsd: 0,
-        dexRoute: `${quote.dex} (${quote.isLiveQuote ? 'Live Quote' : 'Reference Rate'})`,
+        dexRoute: quote.isLiveQuote ? `${quote.dex} (${L('live quote')})` : quote.dex,
         interfaceFeeUsd: amountNum * fromToken.priceUsd * (feeTier.swapFeePct / 100),
       });
       claimQuest('first-swap');
@@ -511,10 +514,13 @@ export const SwapTab: React.FC = () => {
                     : { backgroundColor: 'var(--elev)', color: 'var(--tx2)' }
                 }
               >
-                {k.replace('_', ' ')}
+                {limitLabel(k)}
               </button>
             ))}
           </div>
+          <p className="text-[12px] leading-[17px] font-medium" style={{ color: 'var(--warn)' }}>
+            {L('Preview only: Cruoto does not watch the price and will not buy or sell anything by itself. The order is saved on this device as a reminder.')}
+          </p>
           <div className="flex items-center justify-between gap-2 text-[13px]">
             <span style={{ color: 'var(--tx2)' }}>{L('Trigger Price (USD)')}</span>
             <input
@@ -545,7 +551,7 @@ export const SwapTab: React.FC = () => {
           }
           className="tap w-full h-[56px] cru-btn-primary text-[16px]"
         >
-          {L('Create order')}: {limitKind.replace('_', ' ')}
+          {L('Create order')}: {limitLabel(limitKind)}
         </button>
       ) : (
         <button
@@ -578,10 +584,10 @@ export const SwapTab: React.FC = () => {
               <div key={o.id} className="cru-card p-3.5 flex items-center justify-between text-[13px]">
                 <div>
                   <div className="font-semibold">
-                    {o.orderKind} · {o.amountIn} {o.fromSymbol} → {o.toSymbol}
+                    {limitLabel(o.orderKind)} · {o.amountIn} {o.fromSymbol} → {o.toSymbol}
                   </div>
                   <div className="text-[12px] mt-0.5" style={{ color: 'var(--tx2)' }}>
-                    Trigger ${o.triggerPriceUsd} · {o.protocol}
+                    {L('Trigger')} ${o.triggerPriceUsd} · {L('reminder, not executed')}
                   </div>
                 </div>
                 <button
