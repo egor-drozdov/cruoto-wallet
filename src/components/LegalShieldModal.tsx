@@ -138,7 +138,7 @@ export const LegalShieldModal: React.FC = () => {
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4"
       style={{ backgroundColor: 'var(--scrim)' }}
     >
-      <div className="w-full max-w-[430px] h-[94vh] sm:h-auto sm:max-h-[90vh] cru-sheet sheetin flex flex-col overflow-hidden">
+      <div className="w-full max-w-[430px] h-sheet sm:h-auto sm:max-h-sheet cru-sheet sheetin flex flex-col overflow-hidden">
         {/* Top Bar */}
         <div className="flex items-center justify-between px-4 pt-3.5 pb-2 shrink-0">
           <button
@@ -380,7 +380,7 @@ export const OnboardingVaultModal: React.FC = () => {
         className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4"
         style={{ backgroundColor: 'var(--scrim)' }}
       >
-        <div className="w-full max-w-[430px] h-[94vh] sm:h-auto sm:max-h-[90vh] cru-sheet sheetin flex flex-col overflow-hidden">
+        <div className="w-full max-w-[430px] h-sheet sm:h-auto sm:max-h-sheet cru-sheet sheetin flex flex-col overflow-hidden">
           <div className="flex items-center justify-between px-4 pt-3.5">
             <button onClick={closeModal} aria-label={L('Close')} className="tap cru-icon-btn">
               <ChevronLeft className="w-5 h-5" />
@@ -575,7 +575,7 @@ export const OnboardingVaultModal: React.FC = () => {
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4"
       style={{ backgroundColor: 'var(--scrim)' }}
     >
-      <div className="w-full max-w-[430px] h-[94vh] sm:h-auto sm:max-h-[90vh] cru-sheet sheetin flex flex-col overflow-hidden">
+      <div className="w-full max-w-[430px] h-sheet sm:h-auto sm:max-h-sheet cru-sheet sheetin flex flex-col overflow-hidden">
         {/* Top Bar */}
         <div className="flex items-center justify-between px-4 pt-3.5 pb-2 shrink-0">
           <button onClick={handleBack} aria-label={L('Back')} className="tap cru-icon-btn">

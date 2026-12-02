@@ -124,3 +124,19 @@ describe('POST /api/backup (whole route, Telegram mocked)', () => {
     expect(res.status).toBe(401);
   });
 });
+
+describe('bot profile texts', () => {
+  it('fit Telegram limits in every language and the welcome lists the features', async () => {
+    const { PROFILE } = await import('./profile');
+    const { welcomeMessage } = await import('./bot');
+    for (const [lang, p] of Object.entries(PROFILE)) {
+      expect(p.description.length, lang).toBeLessThanOrEqual(512);
+      expect(p.short.length, lang).toBeLessThanOrEqual(120);
+      expect(p.features.length).toBe(6);
+      const w = welcomeMessage(lang as keyof typeof PROFILE);
+      expect(w.length, lang).toBeLessThanOrEqual(4096);
+      for (const f of p.features) expect(w).toContain(f.replace(/&/g, '&amp;'));
+    }
+    expect(Object.keys(PROFILE).sort()).toEqual(Object.keys(TEXTS).sort());
+  });
+});

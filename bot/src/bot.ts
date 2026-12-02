@@ -2,7 +2,8 @@
 import { escapeHtml } from './html';
 import { parseRefPayload } from './core';
 import * as svc from './service';
-import { BOT_STRINGS, pickLang, TEXTS } from './texts';
+import { BOT_STRINGS, pickLang, TEXTS, type Lang } from './texts';
+import { PROFILE } from './profile';
 import type { TgApi } from './tg';
 
 export interface BotDeps { ctx: svc.Ctx; tg: Pick<TgApi, 'sendMessage'>; miniAppUrl: string; admins: Set<number> }
@@ -14,6 +15,19 @@ interface Update {
     from?: { id: number; language_code?: string };
     contact?: { phone_number: string; user_id?: number };
   };
+}
+
+/** Full welcome after /start: what Cruoto is, what it can do, how to open it, the honest disclaimer. */
+export function welcomeMessage(lang: Lang): string {
+  const tx = TEXTS[lang];
+  const p = PROFILE[lang];
+  return [
+    `<b>${escapeHtml(tx.welcomeTitle)}</b>`,
+    escapeHtml(tx.welcomeBody),
+    `<b>${escapeHtml(p.featuresTitle)}</b>\n${p.features.map((f) => `• ${escapeHtml(f)}`).join('\n')}`,
+    escapeHtml(p.howTo),
+    `<i>${escapeHtml(tx.disclaimer)}</i>`,
+  ].join('\n\n');
 }
 
 const openKeyboard = (url: string, text: string) => ({ reply_markup: { inline_keyboard: [[{ text, web_app: { url } }]] } });
@@ -46,7 +60,7 @@ export async function handleUpdate(raw: unknown, d: BotDeps): Promise<void> {
     const { user } = await svc.ensureUser(d.ctx, from.id, payload);
     await d.tg.sendMessage(
       chatId,
-      `<b>${escapeHtml(tx.welcomeTitle)}</b>\n\n${escapeHtml(tx.welcomeBody)}\n\n<i>${escapeHtml(tx.disclaimer)}</i>`,
+      welcomeMessage(lang),
       openKeyboard(d.miniAppUrl, tx.open)
     );
     if (ref && user.referredBy && (!before || !before.referredBy)) await d.tg.sendMessage(chatId, escapeHtml(bs.referralNoted));

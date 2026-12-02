@@ -421,3 +421,10 @@ input[type='range'].cru-slider::-webkit-slider-thumb {
   .art-float, .art-pulse, .art-pulse-small, .art-twinkle, .art-orbit, .art-spin, .art-counter-spin,
   .art-swap-a, .art-swap-b, .art-rise, .art-strike, .chip-in { animation: none !important; }
 }
+
+/* Sheet heights that follow the visible screen on phones (dvh), with vh for older WebViews. */
+@layer utilities {
+  .h-sheet { height: 94vh; height: 94dvh; }
+  .max-h-sheet { max-height: 90vh; max-height: 90dvh; }
+  .max-h-sheet-92 { max-height: 92vh; max-height: 92dvh; }
+}

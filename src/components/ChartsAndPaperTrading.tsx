@@ -103,7 +103,7 @@ export const TokenDetailAndPaperModal: React.FC = () => {
       onClick={closeModal}
     >
       <div
-        className="w-full max-w-[430px] h-[94vh] sm:h-auto sm:max-h-[90vh] cru-sheet sheetin flex flex-col overflow-hidden"
+        className="w-full max-w-[430px] h-sheet sm:h-auto sm:max-h-sheet cru-sheet sheetin flex flex-col overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Top Bar (matches s-Token-Detail) */}

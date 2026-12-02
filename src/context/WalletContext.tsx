@@ -28,6 +28,7 @@ import { useVault } from '../hooks/useVault';
 import { usePortfolio } from '../hooks/usePortfolio';
 import { useTransactions } from '../hooks/useTransactions';
 import { setLocale as applyI18nLocale, detectInitialLocale, isLocaleCode, t as tr, L, type LocaleCode } from '../i18n';
+import { paintTelegramChrome, setupTelegramApp, telegramColorScheme, tgWebApp, TELEGRAM_READY_EVENT } from '../services/telegramApp';
 
 interface PersistedSettings {
   theme: ThemeMode;
@@ -349,11 +350,26 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     [setSettings]
   );
 
-  // Theme application
+  // Theme application. Re-run when Telegram becomes ready or changes its theme.
+  const [tgThemeTick, setTgThemeTick] = useState(0);
+  useEffect(() => {
+    const bump = () => setTgThemeTick((n) => n + 1);
+    const onReady = () => {
+      setupTelegramApp(bump);
+      bump();
+    };
+    window.addEventListener(TELEGRAM_READY_EVENT, onReady);
+    if (tgWebApp()) onReady();
+    return () => window.removeEventListener(TELEGRAM_READY_EVENT, onReady);
+  }, []);
   useEffect(() => {
     let resolved: string = settings.theme;
     if (settings.theme === 'auto') {
-      const prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+      // Inside Telegram "auto" follows Telegram's own light/dark choice, elsewhere the system's.
+      const tgScheme = telegramColorScheme();
+      const prefersLight = tgScheme
+        ? tgScheme === 'light'
+        : window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
       resolved = prefersLight ? 'light' : 'dark';
     }
     document.documentElement.setAttribute('data-theme', resolved);
@@ -370,7 +386,12 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     };
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', themeColorMap[resolved] ?? '#ffffff');
-  }, [settings.theme]);
+    const css = getComputedStyle(document.documentElement);
+    paintTelegramChrome(
+      css.getPropertyValue('--bg').trim() || themeColorMap[resolved] || '#ffffff',
+      css.getPropertyValue('--navbg').trim() || themeColorMap[resolved] || '#ffffff'
+    );
+  }, [settings.theme, tgThemeTick]);
 
   const setTheme = useCallback(
     (next: ThemeMode) => {

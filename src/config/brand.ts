@@ -62,7 +62,7 @@ export const BRAND_CONFIG = {
   LEGAL,
 
   GITHUB_REPO_URL: env.VITE_GITHUB_REPO_URL || 'https://github.com/egor-drozdov/cruoto-wallet',
-  TELEGRAM_BOT_USERNAME: env.VITE_TELEGRAM_BOT_USERNAME || 'CruotoWalletBot',
+  TELEGRAM_BOT_USERNAME: env.VITE_TELEGRAM_BOT_USERNAME || 'cruotwalletbot',
   // When true the app only runs inside Telegram; a browser sees an "Open in Telegram" page instead.
   TELEGRAM_ONLY: env.VITE_TELEGRAM_ONLY === 'true',
 

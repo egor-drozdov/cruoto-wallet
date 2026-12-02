@@ -177,14 +177,14 @@ export const WalletTab: React.FC = () => {
           className="tap w-full p-4 rounded-[18px] flex items-center justify-between gap-3 text-left"
           style={{ backgroundColor: 'var(--ac)', color: 'var(--acfg)' }}
         >
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 min-w-0">
             <div
               className="w-10 h-10 rounded-[12px] flex items-center justify-center shrink-0"
               style={{ backgroundColor: 'rgba(0,0,0,0.12)' }}
             >
               <Lock className="w-5 h-5" />
             </div>
-            <div>
+            <div className="min-w-0">
               <div className="text-[14px] font-bold">{tr('ui.vaultLocked')}</div>
               <div className="text-[12px] opacity-80">{tr('ui.tapUnlock')}</div>
             </div>

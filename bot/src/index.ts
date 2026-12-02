@@ -14,6 +14,7 @@ import { TgApi } from './tg';
 import { handleUpdate } from './bot';
 import { BACKUP_CAPTION, backupFileName, validateBackup } from './backup';
 import { BOT_COMMANDS, pickLang } from './texts';
+import { PROFILE } from './profile';
 
 export interface Env {
   DB: D1Like;
@@ -154,6 +155,16 @@ async function setup(env: Env, origin: string): Promise<Response> {
       ...Object.entries(BOT_COMMANDS).filter(([l]) => l !== 'en').map(([language_code, commands]) =>
         tg.call('setMyCommands', { commands, language_code })),
     ]),
+    // Profile texts: before Start (description) and the About line (short description), per language.
+    profile: await Promise.all(
+      Object.entries(PROFILE).flatMap(([lang, p]) => {
+        const language_code = lang === 'en' ? undefined : lang;
+        return [
+          tg.call('setMyDescription', { description: p.description, ...(language_code ? { language_code } : {}) }),
+          tg.call('setMyShortDescription', { short_description: p.short, ...(language_code ? { language_code } : {}) }),
+        ];
+      })
+    ),
     menu: await tg.call('setChatMenuButton', { menu_button: { type: 'web_app', text: 'Кошелёк', web_app: { url: env.MINI_APP_URL } } }),
   };
   return new Response(JSON.stringify(out), { headers: { 'Content-Type': 'application/json' } });

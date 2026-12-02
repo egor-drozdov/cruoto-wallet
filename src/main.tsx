@@ -4,6 +4,7 @@ import ReactDOM from 'react-dom/client';
 import App from './App';
 import { WalletProvider } from './context/WalletContext';
 import './index.css';
+import { TELEGRAM_READY_EVENT } from './services/telegramApp';
 
 // Register Offline PWA Service Worker with user-controlled update prompt (A2)
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
@@ -58,6 +59,8 @@ function initTelegramIfPresent() {
     try {
       win.Telegram?.WebApp?.ready();
       win.Telegram?.WebApp?.expand();
+      // Lets the app paint Telegram's bars and follow its theme once the SDK is in place.
+      window.dispatchEvent(new Event(TELEGRAM_READY_EVENT));
     } catch {
       // Ignore outside Telegram
     }

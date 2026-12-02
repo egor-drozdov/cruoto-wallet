@@ -177,7 +177,7 @@ export const SettingsModal: React.FC = () => {
       onClick={closeModal}
     >
       <div
-        className="w-full max-w-[430px] cru-sheet sheetin p-5 max-h-[90vh] overflow-y-auto space-y-3.5"
+        className="w-full max-w-[430px] cru-sheet sheetin p-5 max-h-sheet overflow-y-auto space-y-3.5"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="w-10 h-1 rounded-full mx-auto -mt-1" style={{ backgroundColor: 'var(--bd2)' }} />

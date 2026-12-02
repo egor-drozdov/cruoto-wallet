@@ -57,20 +57,25 @@ export const App: React.FC = () => {
 
   const tgBotUrl = `https://t.me/${BRAND_CONFIG.TELEGRAM_BOT_USERNAME}`;
 
-  if (BRAND_CONFIG.TELEGRAM_ONLY && !isInsideTelegram()) return <TelegramGate />;
+  const inTelegram = isInsideTelegram();
+  if (BRAND_CONFIG.TELEGRAM_ONLY && !inTelegram) return <TelegramGate />;
+  // Inside Telegram (desktop, tablet) the wallet fills the Telegram window: no phone frame, no "open in Telegram" panel.
+  const framed = !inTelegram;
 
   return (
     <div
-      className="min-h-screen w-full md:py-6 md:px-4 flex justify-center items-start"
+      className={`min-h-screen w-full flex justify-center items-start ${framed ? 'md:py-6 md:px-4' : ''}`}
       style={{
-        backgroundColor: 'var(--desktop-bg)',
+        backgroundColor: framed ? 'var(--desktop-bg)' : 'var(--bg)',
         color: 'var(--tx)',
         fontFamily: 'var(--ff)',
       }}
     >
       {/* C22: Centered 430px phone column on desktop (>768px) with rounded border & shadow */}
       <div
-        className="w-full max-w-[430px] min-h-screen md:min-h-[844px] flex flex-col relative md:rounded-[32px] md:shadow-2xl md:border overflow-x-clip"
+        className={`w-full max-w-[430px] min-h-screen flex flex-col relative overflow-x-clip ${
+          framed ? 'md:min-h-[844px] md:rounded-[32px] md:shadow-2xl md:border' : ''
+        }`}
         style={{
           backgroundColor: 'var(--bg)',
           borderColor: 'var(--bd)',
@@ -93,7 +98,7 @@ export const App: React.FC = () => {
 
         {/* C13: Clean Bottom Navigation Bar with permanent 11px labels */}
         <nav
-          className="fixed md:sticky bottom-0 inset-x-0 z-30 border-t md:rounded-b-[32px]"
+          className={`fixed bottom-0 inset-x-0 z-30 border-t ${framed ? 'md:sticky md:rounded-b-[32px]' : ''}`}
           style={{
             backgroundColor: 'var(--navbg)',
             borderColor: 'var(--bd)',
@@ -133,6 +138,7 @@ export const App: React.FC = () => {
       </div>
 
       {/* C22: Desktop (>1100px) right-side Telegram Mini App hint & local QR (zero external trackers) */}
+      {framed && (
       <aside className="hidden min-[1100px]:flex flex-col gap-3 w-[230px] ml-8 sticky top-8">
         <div
           className="p-5 rounded-[24px] border shadow-sm space-y-3 text-center"
@@ -158,6 +164,7 @@ export const App: React.FC = () => {
           </a>
         </div>
       </aside>
+      )}
 
       {introOpen && (
         <IntroTour

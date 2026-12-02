@@ -64,7 +64,7 @@ export const LegalCenter: React.FC = () => {
       <div
         role="dialog"
         aria-modal="true"
-        className="w-full max-w-[430px] cru-sheet sheetin flex flex-col max-h-[92vh]"
+        className="w-full max-w-[430px] cru-sheet sheetin flex flex-col max-h-sheet-92"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="flex items-center justify-between gap-3 px-5 pt-5 pb-3 shrink-0">
