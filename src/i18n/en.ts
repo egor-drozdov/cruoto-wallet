@@ -85,7 +85,7 @@ export const en = {
   'settings.title': 'Settings',
   'settings.themeDisplay': 'Theme & Display',
   'settings.clientSideTitle': 'Client-Side Architecture',
-  'settings.clientSideSub': 'Zero backend. Keys never leave this device.',
+  'settings.clientSideSub': 'No wallet server. Keys never leave this device.',
   'settings.offlineBruteForceNote':
     'Security note: anyone who extracts the encrypted vault from localStorage can attempt offline brute-force. A long password (8+ characters) is significantly safer than a short numeric PIN.',
   'settings.strengthenTitle': 'Strengthen Vault PIN / Password',

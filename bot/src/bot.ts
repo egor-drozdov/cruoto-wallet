@@ -14,7 +14,14 @@ export interface BotDeps {
   admins: Set<number>;
   /** without @, for referral links */
   botUsername?: string;
+  /** English PDF: about the app, how to use it, terms and privacy */
+  guideUrl?: string;
 }
+
+/** Users who pressed "Contact manager" and have not written yet (memory only, 15 minutes). */
+const awaitingSupport = new Map<number, number>();
+const SUPPORT_WINDOW_MS = 15 * 60_000;
+export function _resetSupportState() { awaitingSupport.clear(); }
 
 interface Message {
   chat?: { id: number; type?: string };
@@ -73,8 +80,19 @@ export async function handleUpdate(raw: unknown, d: BotDeps): Promise<void> {
     }
   }
 
-  // User question in reply to the support prompt: relay to the managers (nothing is stored).
-  if (reply?.from?.is_bot && isSupportPrompt(reply.text) && text) {
+  const action = findMenuAction(text);
+  const waiting = (awaitingSupport.get(from.id) ?? 0) > Date.now();
+
+  if (action === 'cancel' || action === 'back') {
+    awaitingSupport.delete(from.id);
+    await send(escapeHtml(action === 'cancel' ? mt.cancelled : mt.hint));
+    return;
+  }
+
+  // The user's question after "Contact manager" (or in reply to the prompt): relay to the managers, store nothing.
+  const asReply = reply?.from?.is_bot && isSupportPrompt(reply.text);
+  if ((waiting || asReply) && text && !action && !text.startsWith('/')) {
+    awaitingSupport.delete(from.id);
     if (!d.admins.size) { await send(escapeHtml(mt.supportOff)); return; }
     const who = [from.first_name, from.username ? `@${from.username}` : ''].filter(Boolean).join(' ');
     for (const admin of d.admins) {
@@ -83,10 +101,10 @@ export async function handleUpdate(raw: unknown, d: BotDeps): Promise<void> {
     await send(escapeHtml(mt.supportSent));
     return;
   }
+  if (waiting && action) awaitingSupport.delete(from.id);
 
   const [cmdRaw, ...args] = text.trim().split(/\s+/);
   const command = (cmdRaw ?? '').split('@')[0];
-  const action = findMenuAction(text);
 
   if (command === '/start') {
     const payload = args[0];
@@ -97,7 +115,9 @@ export async function handleUpdate(raw: unknown, d: BotDeps): Promise<void> {
     if (ref && user.referredBy && (!before || !before.referredBy)) await send(escapeHtml(bs.referralNoted));
     await send(escapeHtml(mt.hint));
   } else if (command === '/help' || action === 'help') {
-    await send(`<b>${escapeHtml(tx.helpTitle)}</b>\n\n${tx.help.map((l) => `• ${escapeHtml(l)}`).join('\n')}`, openKeyboard(d.miniAppUrl, tx.open));
+    const rows: unknown[][] = [[{ text: tx.open, web_app: { url: d.miniAppUrl } }]];
+    if (d.guideUrl) rows.push([{ text: mt.guideButton, url: d.guideUrl }]);
+    await send(`<b>${escapeHtml(tx.helpTitle)}</b>\n\n${tx.help.map((l) => `• ${escapeHtml(l)}`).join('\n')}`, { reply_markup: { inline_keyboard: rows } });
   } else if (action === 'wallet') {
     await send(escapeHtml(PROFILE[lang].howTo), openKeyboard(d.miniAppUrl, tx.open));
   } else if (action === 'invite') {
@@ -121,19 +141,20 @@ export async function handleUpdate(raw: unknown, d: BotDeps): Promise<void> {
     const { user } = await svc.ensureUser(d.ctx, from.id, undefined);
     const points = await d.ctx.store.balance(from.id);
     const body = [`<b>${escapeHtml(mt.rewardsTitle)}</b>`, escapeHtml(mt.rewardsPoints.replace('{points}', String(points))),
-      escapeHtml(user.verified ? mt.rewardsVerified : mt.rewardsNotVerified), escapeHtml(mt.rewardsQuests)].join('\n\n');
+      escapeHtml(mt.cruNote), escapeHtml(user.verified ? mt.rewardsVerified : mt.rewardsNotVerified), escapeHtml(mt.rewardsQuests)].join('\n\n');
     await send(body, user.verified ? menu : {
-      reply_markup: { keyboard: [[{ text: bs.verifyButton, request_contact: true }], [{ text: mt.buttons.back }]], resize_keyboard: true },
+      reply_markup: { keyboard: [[{ text: bs.verifyButton, request_contact: true }], [{ text: mt.buttons.cancel }]], resize_keyboard: true },
     });
   } else if (action === 'support') {
-    await send(escapeHtml(mt.supportPrompt), { reply_markup: { force_reply: true, input_field_placeholder: mt.supportPlaceholder } });
-  } else if (action === 'back') {
-    await send(escapeHtml(mt.hint));
+    awaitingSupport.set(from.id, Date.now() + SUPPORT_WINDOW_MS);
+    await send(escapeHtml(mt.supportPrompt), {
+      reply_markup: { keyboard: [[{ text: mt.buttons.cancel }]], resize_keyboard: true, input_field_placeholder: mt.supportPlaceholder },
+    });
   } else if (command === '/verify') {
     const u = await d.ctx.store.getUser(from.id);
     if (u?.verified) { await send(escapeHtml(bs.alreadyVerified)); return; }
     await send(escapeHtml(bs.verifyPrompt), {
-      reply_markup: { keyboard: [[{ text: bs.verifyButton, request_contact: true }], [{ text: mt.buttons.back }]], resize_keyboard: true },
+      reply_markup: { keyboard: [[{ text: bs.verifyButton, request_contact: true }], [{ text: mt.buttons.cancel }]], resize_keyboard: true },
     });
   } else if (d.admins.has(from.id) && (command === '/review' || command === '/approve' || command === '/reject')) {
     await adminCommand(command, args, from.id, chatId, d);

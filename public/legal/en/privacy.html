@@ -13,21 +13,24 @@ nav a{font-size:14px}
 <h1>Privacy Policy</h1>
 <p class="banner">Provided for transparency. This is not legal advice; for questions about your own situation ask a qualified professional.</p>
 <p>Cruoto is designed to collect as little data as possible. This policy explains what stays on your device and what third parties can see.</p>
-<p><small>Version: 2026-12-01</small></p>
+<p><small>Version: 2026-12-03</small></p>
 <h2>1. Short version</h2>
-<p>We run no user accounts, no database, no analytics and no tracking. We do not collect your name, email, phone number, recovery phrase or keys.</p>
-<p>The app is a set of static files. Almost all processing happens in your browser or in Telegram on your device.</p>
+<p>The wallet runs no user accounts, no analytics and no tracking. Your recovery phrase, password, PIN and private keys never leave your device, and we never receive them.</p>
+<p>The app is a set of static files. Almost all processing happens in your browser or in Telegram on your device. The only server we operate is the Telegram bot and the optional rewards program described in section 4.</p>
 <h2>2. Data stored on your device</h2>
 <p>Recovery phrase: encrypted with AES-256-GCM using a key derived from your password or PIN with PBKDF2-SHA256 (600,000 iterations), stored in your browser's local storage.</p>
 <p>Stored without encryption: settings, language, theme, address book, watch-only labels, transaction history cache, quest progress, staking preview entries, guide and intro flags, beta switches and a cache of market prices. Anyone with access to your unlocked device or browser profile can read these.</p>
 <ul><li>Clearing all data in Settings removes everything above from the browser.</li><li>We do not use cookies.</li></ul>
 <h2>3. What third parties can see</h2>
 <p>To show balances, prices and send transactions, your browser contacts public services directly. These services can see your IP address, your browser type and the public addresses you query. Depending on what you do, this includes:</p>
-<ul><li>Blockchain nodes and APIs: TON (tonapi.io, toncenter.com), Ethereum-compatible networks (publicnode, 1rpc, llamarpc and network endpoints), TRON (trongrid.io), Bitcoin (mempool.space, blockstream.info).</li><li>Price data: the public market-data mirror of Binance, with DefiLlama and CoinGecko as fallbacks. Fiat exchange rates: open.er-api.com.</li><li>Swap quotes: STON.fi. Address risk checks: GoPlus.</li><li>Hosting: the app is served by GitHub Pages, which sees ordinary web-server data such as your IP address.</li><li>Telegram: when you open the app inside Telegram, Telegram provides its own web-app interface and may share limited technical data such as your language.</li></ul>
-<h2>4. Telegram bot</h2>
-<p>The Cruoto bot only replies to your commands with a message and a button that opens the app. It runs as a stateless function: it stores no messages, no user identifiers and no logs of its own. Telegram itself processes your messages under its own privacy policy.</p>
+<ul><li>Blockchain nodes and APIs: TON (tonapi.io, toncenter.com), Ethereum-compatible networks (publicnode, 1rpc, llamarpc and network endpoints), TRON (trongrid.io), Bitcoin (mempool.space, blockstream.info).</li><li>Price data: the public market-data mirror of Binance, with DefiLlama and CoinGecko as fallbacks. Fiat exchange rates: open.er-api.com.</li><li>Swap quotes: STON.fi. Address risk checks: GoPlus.</li><li>Hosting: the app is served by GitHub Pages, which sees ordinary web-server data such as your IP address.</li><li>Telegram: when you open the app inside Telegram, Telegram provides its own web-app interface and may share limited technical data such as your language.</li><li>Cruoto rewards server: used for the bot, the rewards program and backups to your bot chat (see section 4).</li></ul>
+<h2>4. Telegram bot and rewards server</h2>
+<p>The Cruoto bot runs on a server operated by us. When you use the bot or the rewards program, the server stores: your Telegram user ID, your referral code and who invited you, your public TON address if the app sends it, your points and completed quests, and, if you confirm your phone, a keyed hash (HMAC-SHA256) of the number. The phone number itself is not stored.</p>
+<p>Encrypted backups: if you send a .cruoto backup to your chat with the bot, the encrypted file passes through the server to Telegram and is not stored. Nobody can open it without your backup password.</p>
+<p>Contact manager: a question you send with this button is forwarded, with your Telegram name and ID, to the Cruoto managers in Telegram. The server does not store it; the messages stay in the Telegram chats.</p>
+<p>The server keeps no message logs and never receives your recovery phrase, password or keys. Telegram processes your messages under its own privacy policy.</p>
 <h2>5. Your rights</h2>
-<p>Because we do not hold your personal data, there is generally nothing for us to export or delete. You control your data directly in your browser. If you believe we hold personal data about you, contact https://github.com/egor-drozdov/cruoto-wallet/issues.</p>
+<p>Wallet data stays in your browser and you control it directly. For the rewards record described in section 4 you can ask for a copy or for deletion at https://github.com/egor-drozdov/cruoto-wallet/issues.</p>
 <h2>6. Children</h2>
 <p>The Software is not intended for people under 18.</p>
 <h2>7. Changes</h2>

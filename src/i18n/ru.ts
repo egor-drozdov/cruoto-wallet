@@ -87,7 +87,7 @@ export const ru: TranslationDict = {
   'settings.title': 'Настройки',
   'settings.themeDisplay': 'Тема и отображение',
   'settings.clientSideTitle': 'Клиентская архитектура',
-  'settings.clientSideSub': 'Без бэкенда. Ключи не покидают устройство.',
+  'settings.clientSideSub': 'Без сервера кошелька. Ключи не покидают устройство.',
   'settings.offlineBruteForceNote':
     'Важно: тот, кто скопирует зашифрованное хранилище из localStorage, сможет перебирать пароль офлайн. Длинный пароль (от 8 символов) значительно надёжнее короткого PIN.',
   'settings.strengthenTitle': 'Усилить PIN / пароль',

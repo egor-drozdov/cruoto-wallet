@@ -80,7 +80,7 @@ export const fr: PartialDict = {
   'settings.title': 'Paramètres',
   'settings.themeDisplay': 'Thème et affichage',
   'settings.clientSideTitle': 'Architecture côté client',
-  'settings.clientSideSub': 'Aucun backend. Les clés ne quittent jamais cet appareil.',
+  'settings.clientSideSub': 'Aucun serveur de portefeuille. Les clés ne quittent jamais cet appareil.',
   'settings.offlineBruteForceNote':
     'Important : quiconque extrait le coffre chiffré de localStorage peut tenter des mots de passe hors ligne. Un mot de passe long (8+ caractères) est bien plus sûr qu’un PIN court.',
   'settings.strengthenTitle': 'Renforcer le PIN / mot de passe',

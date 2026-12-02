@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { handleUpdate, type BotDeps } from './bot';
+import { _resetSupportState, handleUpdate, type BotDeps } from './bot';
 import { findMenuAction, MENU, mainKeyboard, parseSupportTag } from './menu';
 import { MemoryStore } from './store';
 import * as svc from './service';
@@ -8,6 +8,7 @@ import { TEXTS } from './texts';
 const LANGS = Object.keys(TEXTS) as (keyof typeof TEXTS)[];
 
 function deps(admins: number[] = []) {
+  _resetSupportState();
   const sent: { chat: number; text: string; extra: Record<string, unknown> }[] = [];
   const store = new MemoryStore();
   const ctx: svc.Ctx = {
@@ -68,15 +69,15 @@ describe('bot menu', () => {
   it('rewards offers phone confirmation when not verified', async () => {
     const { d, sent } = deps();
     await handleUpdate(msg(1, MENU.ru.buttons.rewards), d);
-    expect(sent[0].text).toContain('Баллы: 0');
+    expect(sent[0].text).toContain('Баллы CRU: 0');
     expect(JSON.stringify(sent[0].extra)).toContain('request_contact');
   });
 
   it('support: question goes to the manager, the reply comes back in the user language', async () => {
     const { d, sent } = deps([900]);
     await handleUpdate(msg(1, MENU.de.buttons.support, {}, 'de'), d);
-    expect(JSON.stringify(sent[0].extra)).toContain('force_reply');
-    await handleUpdate(msg(1, 'Wie sende ich USDT?', { reply_to_message: { text: MENU.de.supportPrompt, from: { id: 5, is_bot: true } } }, 'de'), d);
+    expect(JSON.stringify(sent[0].extra)).toContain(MENU.de.buttons.cancel);
+    await handleUpdate(msg(1, 'Wie sende ich USDT?', {}, 'de'), d);
     const relayed = sent.find((s) => s.chat === 900)!;
     expect(relayed.text).toContain('#u1');
     expect(relayed.text).toContain('Wie sende ich USDT?');
@@ -85,6 +86,31 @@ describe('bot menu', () => {
     const answer = sent.filter((s) => s.chat === 1).pop()!;
     expect(answer.text).toContain(MENU.de.supportReply);
     expect(answer.text).toContain('Auf dem Senden-Bildschirm.');
+    // only one message is relayed per press
+    const n = sent.length;
+    await handleUpdate(msg(1, 'second message', {}, 'de'), d);
+    expect(sent.slice(n).some((s) => s.chat === 900)).toBe(false);
+  });
+
+  it('cancel leaves support mode without sending anything to the manager', async () => {
+    const { d, sent } = deps([900]);
+    await handleUpdate(msg(1, MENU.ru.buttons.support), d);
+    await handleUpdate(msg(1, MENU.ru.buttons.cancel), d);
+    expect(sent[sent.length - 1].text).toBe(MENU.ru.cancelled);
+    expect(sent[sent.length - 1].extra).toEqual(mainKeyboard('ru'));
+    await handleUpdate(msg(1, 'текст'), d);
+    expect(sent.some((s) => s.chat === 900)).toBe(false);
+  });
+
+  it('help links the English PDF guide; rewards explain $CRU', async () => {
+    const { d, sent } = deps();
+    d.guideUrl = 'https://bot.example/guide.pdf';
+    await handleUpdate(msg(1, MENU.ru.buttons.help), d);
+    expect(JSON.stringify(sent[0].extra)).toContain('https://bot.example/guide.pdf');
+    await handleUpdate(msg(1, MENU.ru.buttons.rewards), d);
+    expect(sent[1].text).toContain('Баллы CRU: 0');
+    expect(sent[1].text).toContain('$CRU');
+    expect(sent[1].text).toContain('не инвестиция');
   });
 
   it('support without managers says so; other users cannot use the reply route', async () => {

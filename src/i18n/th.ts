@@ -80,7 +80,7 @@ export const th: PartialDict = {
   'settings.title': 'การตั้งค่า',
   'settings.themeDisplay': 'ธีมและการแสดงผล',
   'settings.clientSideTitle': 'สถาปัตยกรรมฝั่งไคลเอนต์',
-  'settings.clientSideSub': 'ไม่มีแบ็กเอนด์ คีย์ไม่ออกจากอุปกรณ์นี้',
+  'settings.clientSideSub': 'ไม่มีเซิร์ฟเวอร์กระเป๋า คีย์ไม่ออกจากอุปกรณ์',
   'settings.offlineBruteForceNote':
     'หมายเหตุ: ผู้ที่ดึงห้องนิรภัยที่เข้ารหัสออกจาก localStorage ได้จะลองเดารหัสแบบออฟไลน์ได้ รหัสผ่านยาว (8 ตัวขึ้นไป) ปลอดภัยกว่า PIN สั้นมาก',
   'settings.strengthenTitle': 'เพิ่มความแข็งแรงให้ PIN / รหัสผ่าน',

@@ -12,8 +12,8 @@
         "Секретна фраза створюється й шифрується на вашому пристрої. Ми не можемо отримати доступ до ваших коштів або відновити їх."
       ],
       [
-        "Без акаунтів і стеження",
-        "Немає бази даних, аналітики та cookie. Публічні сервіси, до яких звертається застосунок, бачать вашу IP-адресу та публічні адреси."
+        "Без облікових записів і стеження",
+        "Гаманець не має облікових записів, аналітики й cookie. Необов’язкова програма нагород зберігає лише Telegram ID, бали та хеш телефону. Публічні сервіси, до яких звертається застосунок, бачать вашу IP-адресу й публічні адреси."
       ],
       [
         "Транзакції незворотні",
@@ -54,8 +54,8 @@
         "Tu frase de recuperación se crea y se cifra en tu dispositivo. No podemos acceder a tus fondos ni recuperarlos."
       ],
       [
-        "Sin cuentas ni seguimiento",
-        "No hay base de datos, analítica ni cookies. Los servicios públicos con los que se conecta la app ven tu IP y las direcciones públicas."
+        "Sin cuentas ni rastreo",
+        "La cartera no tiene cuentas, analítica ni cookies. El programa de recompensas opcional solo guarda tu ID de Telegram, tus puntos y un hash del teléfono. Los servicios públicos que consulta la app ven tu IP y las direcciones públicas."
       ],
       [
         "Transacciones irreversibles",
@@ -97,7 +97,7 @@
       ],
       [
         "Keine Konten, kein Tracking",
-        "Es gibt keine Datenbank, keine Analyse und keine Cookies. Öffentliche Dienste, die die App abfragt, sehen deine IP-Adresse und öffentliche Adressen."
+        "Die Wallet hat keine Konten, keine Analyse und keine Cookies. Das optionale Prämienprogramm speichert nur deine Telegram-ID, Punkte und einen Hash der Telefonnummer. Öffentliche Dienste, die die App abfragt, sehen deine IP-Adresse und öffentliche Adressen."
       ],
       [
         "Transaktionen sind endgültig",
@@ -139,7 +139,7 @@
       ],
       [
         "Pas de compte, pas de suivi",
-        "Aucune base de données, aucune analyse, aucun cookie. Les services publics contactés par l’application voient votre adresse IP et les adresses publiques."
+        "Le portefeuille n’a ni comptes, ni analytique, ni cookies. Le programme de récompenses facultatif ne conserve que votre ID Telegram, vos points et un hachage du téléphone. Les services publics interrogés par l’app voient votre IP et les adresses publiques."
       ],
       [
         "Transactions irréversibles",
@@ -181,7 +181,7 @@
       ],
       [
         "ไม่มีบัญชี ไม่มีการติดตาม",
-        "ไม่มีฐานข้อมูล การวิเคราะห์ หรือคุกกี้ บริการสาธารณะที่แอปเรียกใช้เห็น IP และที่อยู่สาธารณะของคุณ"
+        "กระเป๋าไม่มีบัญชีผู้ใช้ ไม่มีการวิเคราะห์ และไม่มีคุกกี้ โปรแกรมรางวัล (ไม่บังคับ) เก็บเพียง Telegram ID คะแนน และค่าแฮชของเบอร์โทร บริการสาธารณะที่แอปเรียกใช้จะเห็น IP และที่อยู่สาธารณะของคุณ"
       ],
       [
         "ธุรกรรมย้อนกลับไม่ได้",

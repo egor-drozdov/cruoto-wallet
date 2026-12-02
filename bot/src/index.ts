@@ -29,6 +29,7 @@ export interface Env {
   ALLOWED_ORIGIN?: string;    // CORS origin of the Mini App, e.g. https://egor-drozdov.github.io
   BLOCKED_PHONE_PREFIXES?: string; // optional, digits, comma separated
   INITDATA_MAX_AGE?: string;  // seconds, default 86400
+  GUIDE_URL?: string;         // English PDF guide; default <server>/guide.pdf (served by the VPS runner)
   AVATAR_JPEG?: Uint8Array;   // bot logo (VPS server reads it from AVATAR_FILE); set by POST /setup?avatar=1
 }
 
@@ -195,7 +196,7 @@ export default {
       const nowSec = Math.floor(Date.now() / 1000);
       const tg = new TgApi(env.BOT_TOKEN);
       const ctx: svc.Ctx = { store: new D1Store(env.DB), cfg: configFrom(env), members: tg, nowSec, cache: memberCache };
-      try { await handleUpdate(update, { ctx, tg, miniAppUrl: env.MINI_APP_URL || 'https://egor-drozdov.github.io/cruoto-wallet/', admins: parseAdminIds(env.ADMIN_IDS), botUsername: env.BOT_USERNAME }); } catch { /* never retry-loop Telegram */ }
+      try { await handleUpdate(update, { ctx, tg, miniAppUrl: env.MINI_APP_URL || 'https://egor-drozdov.github.io/cruoto-wallet/', admins: parseAdminIds(env.ADMIN_IDS), botUsername: env.BOT_USERNAME, guideUrl: env.GUIDE_URL || `${url.origin}/guide.pdf` }); } catch { /* never retry-loop Telegram */ }
       return new Response('OK');
     }
 

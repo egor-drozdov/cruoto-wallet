@@ -105,26 +105,37 @@ for (const lang of ['en', 'ru']) {
   write(path.join(webDir, 'index.html'), page(lang, ui.home, indexHtml.join('\n')));
 
   // PDF: one file per language with all documents
+  buildPdf(path.join(root, 'public/legal/pdf', `cruoto-legal.${lang}.pdf`), ui.home, `${ui.version}: ${b.version}`, ui.draft, b.docs);
+  if (lang === 'en') {
+    // Guide for the bot's Help button: about the app and how to use it, then every legal document.
+    const guide = read('guide.en.json');
+    const docs = [{ id: 'guide', ...guide }, ...b.docs];
+    for (const out of ['public/legal/pdf/cruoto-guide.en.pdf', 'bot/vps/guide.pdf']) {
+      buildPdf(path.join(root, out), 'Cruoto Wallet: guide and policies', `${ui.version}: ${b.version}`, ui.draft, docs);
+    }
+  }
+}
+
+function buildPdf(pdfPath, title, versionLine, note, docs) {
   const regular = '/System/Library/Fonts/Supplemental/Arial Unicode.ttf';
   const fallbackRegular = '/System/Library/Fonts/Supplemental/Arial.ttf';
   const bold = '/System/Library/Fonts/Supplemental/Arial Bold.ttf';
   const fReg = fs.existsSync(regular) ? regular : fs.existsSync(fallbackRegular) ? fallbackRegular : null;
   const fBold = fs.existsSync(bold) ? bold : fReg;
-  const pdf = new PDFDocument({ margin: 56, size: 'A4', info: { Title: ui.home } });
-  const pdfPath = path.join(root, 'public/legal/pdf', `cruoto-legal.${lang}.pdf`);
+  const pdf = new PDFDocument({ margin: 56, size: 'A4', info: { Title: title } });
   fs.mkdirSync(path.dirname(pdfPath), { recursive: true });
   pdf.pipe(fs.createWriteStream(pdfPath));
   const R = (size, color = '#333333') => pdf.font(fReg ?? 'Helvetica').fontSize(size).fillColor(color);
   const B = (size, color = '#111111') => pdf.font(fBold ?? 'Helvetica-Bold').fontSize(size).fillColor(color);
-  B(24).text(ui.home);
-  R(10, '#666666').text(`${ui.version}: ${b.version}`);
+  B(24).text(title);
+  R(10, '#666666').text(versionLine);
   if (draft) {
     pdf.moveDown(0.5);
-    R(10, '#8a5a00').text(ui.draft);
+    R(10, '#8a5a00').text(note);
   }
   pdf.moveDown(1.5);
-  b.docs.forEach((d, i) => R(13, '#222222').text(`${i + 1}.  ${d.title}`));
-  for (const d of b.docs) {
+  docs.forEach((d, i) => R(13, '#222222').text(`${i + 1}.  ${d.title}`));
+  for (const d of docs) {
     pdf.addPage();
     B(20).text(d.title);
     pdf.moveDown(0.4);
@@ -133,7 +144,7 @@ for (const lang of ['en', 'ru']) {
       pdf.moveDown(0.8);
       B(13).text(s.h);
       pdf.moveDown(0.2);
-      for (const p of s.p) {
+      for (const p of s.p ?? []) {
         R(10.5).text(fill(p), { align: 'left' });
         pdf.moveDown(0.4);
       }

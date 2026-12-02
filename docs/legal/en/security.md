@@ -2,15 +2,15 @@
 
 > Provided for transparency. This is not legal advice; for questions about your own situation ask a qualified professional.
 
-*Version: 2026-12-01*
+*Version: 2026-12-03*
 
 A plain description of how Cruoto works, what is on your device, and which outside services it contacts. You can verify all of it in the open-source code.
 
-## 1. No Cruoto backend
+## 1. Minimal backend
 
-Cruoto has no servers of its own that hold user data: no database, no accounts, no analytics, no logs. The app is static files served by GitHub Pages. This is what we mean by zero backend.
+The wallet has no Cruoto server that holds keys or wallet data: no accounts, no analytics. The app is static files served by GitHub Pages.
 
-It does depend on public services (listed below) and on a Telegram bot function that only answers /start and /help with a button. "Zero backend" therefore means no Cruoto-operated user database, not no network access.
+We operate one server for the Telegram bot and the optional rewards program. It stores only a Telegram ID, referral data, a public TON address, points and a phone hash (see the Privacy Policy). It never receives keys or the recovery phrase, and the wallet works without it.
 
 ## 2. Keys
 
@@ -36,6 +36,7 @@ The browser calls these hosts directly. The list is enforced by the app's Conten
 - Prices: data-api.binance.vision, coins.llama.fi, api.coingecko.com. Fiat rates: open.er-api.com
 - Swap quotes: api.ston.fi. Address risk: api.gopluslabs.io. Ethereum history: eth.blockscout.com
 - Telegram web-app SDK: telegram.org, loaded only inside Telegram
+- Rewards server (bot, rewards, backups to the bot chat): the Cruoto server address set when the app is built
 
 ## 5. Open source and verification
 

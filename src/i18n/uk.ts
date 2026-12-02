@@ -80,7 +80,7 @@ export const uk: PartialDict = {
   'settings.title': 'Налаштування',
   'settings.themeDisplay': 'Тема та відображення',
   'settings.clientSideTitle': 'Клієнтська архітектура',
-  'settings.clientSideSub': 'Без бекенду. Ключі не залишають пристрій.',
+  'settings.clientSideSub': 'Без сервера гаманця. Ключі не залишають пристрій.',
   'settings.offlineBruteForceNote':
     'Важливо: той, хто скопіює зашифроване сховище з localStorage, зможе підбирати пароль офлайн. Довгий пароль (від 8 символів) значно надійніший за короткий PIN.',
   'settings.strengthenTitle': 'Посилити PIN / пароль',

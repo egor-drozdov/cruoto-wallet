@@ -2,7 +2,7 @@
 
 > Provided for transparency. This is not legal advice; for questions about your own situation ask a qualified professional.
 
-*Version: 2026-12-01*
+*Version: 2026-12-03*
 
 These terms govern your use of Cruoto Wallet, an open-source, self-custodial wallet interface. Please read them before you create or import a wallet.
 

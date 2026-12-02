@@ -117,9 +117,9 @@ export const IntroTour: React.FC<IntroTourProps> = ({ locale, onFinish }) => {
         {/* Slide: animated stage on top, text and quick facts below */}
         <div
           key={index}
-          className={`flex-1 min-h-0 flex flex-col px-5 ${dir === 'next' ? 'anim-next' : 'anim-prev'}`}
+          className={`flex-1 min-h-0 flex flex-col px-5 overflow-hidden ${dir === 'next' ? 'anim-next' : 'anim-prev'}`}
         >
-          <div className="intro-stage relative rounded-[32px] overflow-hidden shrink-0 h-[min(44vh,340px)] flex items-center justify-center shadow-lg">
+          <div className="intro-stage relative rounded-[32px] overflow-hidden shrink-0 h-[clamp(150px,36vh,320px)] h-[clamp(150px,36dvh,320px)] [@media(max-height:680px)]:h-[clamp(140px,28dvh,320px)] flex items-center justify-center shadow-lg">
             <div className="w-[88%] h-[88%]">
               <Art />
             </div>
@@ -130,9 +130,11 @@ export const IntroTour: React.FC<IntroTourProps> = ({ locale, onFinish }) => {
               {index + 1} / {SLIDES.length}
             </span>
           </div>
-          <div className="flex-1 min-h-0 flex flex-col justify-center py-5">
-            <h2 className="text-[28px] leading-[33px] font-extrabold tracking-[-0.02em]">{t(slide.title)}</h2>
-            <p className="mt-2.5 text-[15px] leading-[22px]" style={{ color: 'var(--tx2)' }}>
+          {/* Scrolls on short screens instead of sliding under the picture or the buttons. */}
+          <div className="flex-1 min-h-0 flex flex-col overflow-y-auto overscroll-contain py-4">
+            <div className="my-auto">
+            <h2 className="text-[26px] leading-[31px] [@media(max-height:700px)]:text-[22px] [@media(max-height:700px)]:leading-[27px] font-extrabold tracking-[-0.02em]">{t(slide.title)}</h2>
+            <p className="mt-2.5 text-[15px] leading-[22px] [@media(max-height:700px)]:text-[14px] [@media(max-height:700px)]:leading-[20px]" style={{ color: 'var(--tx2)' }}>
               {t(slide.body)}
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
@@ -151,6 +153,7 @@ export const IntroTour: React.FC<IntroTourProps> = ({ locale, onFinish }) => {
                   {f}
                 </span>
               ))}
+            </div>
             </div>
           </div>
         </div>

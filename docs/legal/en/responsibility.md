@@ -2,7 +2,7 @@
 
 > Provided for transparency. This is not legal advice; for questions about your own situation ask a qualified professional.
 
-*Version: 2026-12-01*
+*Version: 2026-12-03*
 
 Read this first. It is the short version of what you accept by using Cruoto Wallet.
 

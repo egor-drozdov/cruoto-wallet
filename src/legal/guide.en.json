@@ -1,0 +1,77 @@
+{
+  "title": "About Cruoto Wallet and how to use it",
+  "intro": "Cruoto is a self-custodial crypto wallet inside Telegram. This guide explains what it does, how to use it safely and how the Telegram bot works. The full Terms, Privacy Policy and other documents follow after this guide.",
+  "sections": [
+    {
+      "h": "1. What Cruoto is",
+      "p": [
+        "Cruoto is a wallet you control yourself. Your recovery phrase (12 or 24 words) is created and encrypted on your device. We never see it and cannot restore it for you.",
+        "One phrase gives you addresses on 8 networks: TON, Ethereum, Base, Arbitrum, BNB Chain, Polygon, TRON and Bitcoin. TON is the main network of the app."
+      ]
+    },
+    {
+      "h": "2. Getting started",
+      "p": ["Open the bot @cruotwalletbot in Telegram and tap Wallet, or the wallet button next to the message field."],
+      "list": [
+        "Read and confirm the four points of the Legal Shield. They explain that only you control your keys.",
+        "Choose a password (8 or more characters, recommended) or a PIN (6 to 12 digits). You type it twice.",
+        "Write the recovery phrase on paper and keep it offline. Never type it into chats or websites and never send a photo of it.",
+        "To use an existing wallet, choose Import and enter your phrase, or import a .cruoto backup."
+      ]
+    },
+    {
+      "h": "3. Receiving and sending",
+      "list": [
+        "Receive: open the Receive screen, pick the network and share the address or QR code. Use the same network as the sender.",
+        "Send: check the network, the address and the amount. The app warns about look-alike addresses and known risky addresses, but it cannot catch everything.",
+        "Transactions on a blockchain cannot be cancelled or reversed. Network fees are paid to the network, not to us.",
+        "Sending coins on TON and EVM networks is live. Sending tokens and coins on TRON and Bitcoin is a Beta switch in Settings and is off by default."
+      ]
+    },
+    {
+      "h": "4. Swaps",
+      "p": [
+        "The Swap tab shows a quote. Real swaps between TON assets go through STON.fi and only run when you turn on the Beta switch for live TON swaps. Other swap types are previews and move no money."
+      ]
+    },
+    {
+      "h": "5. Backups",
+      "p": [
+        "In Settings, Export .cruoto creates a backup of your wallet encrypted with a backup password. Inside Telegram the file is sent to your chat with the bot. Forward it to Saved Messages.",
+        "The file cannot be opened without the backup password. Our server passes it to Telegram and does not keep it. To restore, choose Import .cruoto backup and select the file or paste its text.",
+        "A backup does not replace the paper copy of your recovery phrase."
+      ]
+    },
+    {
+      "h": "6. The Telegram bot",
+      "list": [
+        "Wallet: opens the app.",
+        "Invite friends: your personal link. An invitation counts when your friend opens the bot and confirms their phone.",
+        "My address: your public TON address after you have opened the wallet in Telegram once.",
+        "Rewards: your CRU points and phone confirmation. Only a keyed hash of the phone number is stored.",
+        "Contact manager: write one message and a manager answers in the same chat. Cancel returns to the menu.",
+        "Help: safety tips and this guide."
+      ]
+    },
+    {
+      "h": "7. $CRU and rewards",
+      "p": [
+        "$CRU is planned as a utility token of Cruoto on TON: lower interface fees (0.50%, 0.25%, 0.00% by tier) and VIP themes. The token is not launched yet; balances and staking shown before launch are previews.",
+        "CRU points are collected for quests and invitations. Points are not money, not a security and not an investment, and nothing in Cruoto promises profit."
+      ]
+    },
+    {
+      "h": "8. Safety tips",
+      "list": [
+        "Nobody from Cruoto will ever ask for your recovery phrase, password or PIN.",
+        "Lock the wallet when you are not using it and use a long password.",
+        "Check addresses character by character before large transfers, and send a small test amount first.",
+        "Use only the official bot @cruotwalletbot and the app it opens."
+      ]
+    },
+    {
+      "h": "9. Help",
+      "p": ["Use Contact manager in the bot, or write to {{contact}}. The source code is public, so anyone can check how the app works."]
+    }
+  ]
+}

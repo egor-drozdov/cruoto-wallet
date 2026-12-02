@@ -80,7 +80,7 @@ export const de: PartialDict = {
   'settings.title': 'Einstellungen',
   'settings.themeDisplay': 'Design und Anzeige',
   'settings.clientSideTitle': 'Client-seitige Architektur',
-  'settings.clientSideSub': 'Kein Backend. Schlüssel verlassen dieses Gerät nie.',
+  'settings.clientSideSub': 'Kein Wallet-Server. Schlüssel verlassen dieses Gerät nie.',
   'settings.offlineBruteForceNote':
     'Hinweis: Wer den verschlüsselten Tresor aus localStorage kopiert, kann offline Passwörter durchprobieren. Ein langes Passwort (8+ Zeichen) ist deutlich sicherer als eine kurze PIN.',
   'settings.strengthenTitle': 'PIN / Passwort stärken',

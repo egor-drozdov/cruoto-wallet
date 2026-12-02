@@ -94,11 +94,17 @@ function main() {
   const publicHost = process.env.PUBLIC_HOST || 'localhost';
   const db = openDatabase(dbFile, readFileSync(schemaFile, 'utf8'));
   const env = envFrom(process.env, sqliteD1(db));
+  const guideFile = process.env.GUIDE_FILE;
+  const guide = guideFile && existsSync(guideFile) ? readFileSync(guideFile) : null;
   if (process.env.AVATAR_FILE && existsSync(process.env.AVATAR_FILE)) env.AVATAR_JPEG = new Uint8Array(readFileSync(process.env.AVATAR_FILE));
 
   const server = createServer(async (req, res) => {
     try {
       if (req.url === '/healthz') { res.writeHead(200, { 'Content-Type': 'text/plain' }).end('ok'); return; }
+      if (req.url === '/guide.pdf' && guide) {
+        res.writeHead(200, { 'Content-Type': 'application/pdf', 'Content-Disposition': 'inline; filename="Cruoto-Wallet-Guide.pdf"', 'Cache-Control': 'public, max-age=3600' }).end(guide);
+        return;
+      }
       const body = await readBody(req);
       if (body === 'too_large') { res.writeHead(413).end(); return; }
       const response = await worker.fetch(toRequest(req, body, publicHost), env);

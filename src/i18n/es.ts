@@ -80,7 +80,7 @@ export const es: PartialDict = {
   'settings.title': 'Ajustes',
   'settings.themeDisplay': 'Tema y pantalla',
   'settings.clientSideTitle': 'Arquitectura del lado del cliente',
-  'settings.clientSideSub': 'Sin backend. Las claves no salen de este dispositivo.',
+  'settings.clientSideSub': 'Sin servidor de cartera. Las claves no salen de este dispositivo.',
   'settings.offlineBruteForceNote':
     'Importante: quien extraiga la bóveda cifrada de localStorage puede probar contraseñas sin conexión. Una contraseña larga (8+ caracteres) es mucho más segura que un PIN corto.',
   'settings.strengthenTitle': 'Reforzar PIN / contraseña',

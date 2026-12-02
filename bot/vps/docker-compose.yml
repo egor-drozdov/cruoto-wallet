@@ -14,10 +14,12 @@ services:
       SCHEMA_FILE: /app/schema.sql
       PORT: "8787"
       AVATAR_FILE: /app/avatar.jpg
+      GUIDE_FILE: /app/guide.pdf
     volumes:
       - ./server.mjs:/app/server.mjs:ro
       - ./schema.sql:/app/schema.sql:ro
       - ./avatar.jpg:/app/avatar.jpg:ro
+      - ./guide.pdf:/app/guide.pdf:ro
       - ./data:/data
     mem_limit: 256m
     healthcheck:
