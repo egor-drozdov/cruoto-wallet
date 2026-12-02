@@ -140,10 +140,10 @@ export const fr: PartialDict = {
     'Vos clés et votre phrase ne quittent jamais cet appareil. L’application est faite de fichiers statiques sur GitHub Pages. Le programme de récompenses (bot Telegram, après le lancement) ne conserve que votre ID Telegram, votre adresse TON, vos points et un hachage de votre numéro.',
   'arch.third.title': 'Services publics contactés par votre appareil',
   'arch.third.body':
-    'Votre navigateur appelle directement des API publiques : nœuds TON et EVM, prix CoinGecko, cotations STON.fi et contrôles GoPlus. Ces fournisseurs voient votre adresse IP et les adresses publiques que vous consultez.',
+    "Votre navigateur appelle directement des services publics : nœuds TON et tonapi, nœuds EVM et Blockscout, TronGrid et PublicNode pour TRON, mempool.space pour Bitcoin, prix de CoinGecko, Binance et DefiLlama, taux de change d’open.er-api.com, cotations STON.fi et vérifications GoPlus. Ces fournisseurs voient votre adresse IP et les adresses publiques que vous consultez.",
   'arch.bot.title': 'Bot Telegram',
   'arch.bot.body':
-    'Le bot répond uniquement à /start avec un bouton qui ouvre l’application. Il ne stocke rien et ne tient aucun journal.',
+    "Le bot répond à /start et /help avec un bouton qui ouvre l’app. Si le programme de récompenses est actif, son serveur ne conserve que les données indiquées ci-dessus (ID Telegram, adresse TON, points, hash du téléphone). Il ne reçoit jamais de clés ni la phrase de récupération.",
   'arch.local.title': 'Stocké sans chiffrement sur cet appareil',
   'arch.local.body':
     'Les paramètres, le carnet d’adresses, les libellés d’adresses suivies et le cache des transactions sont dans localStorage sans chiffrement. Seule la phrase de récupération est chiffrée.',
@@ -326,8 +326,8 @@ export const fr: PartialDict = {
   'quest.first-swap.d': 'Essayez un échange ou un ordre conditionnel.',
   'quest.first-earn.t': 'Premier objectif d’épargne',
   'quest.first-earn.d': 'Créez un objectif lié à l’un des protocoles de Gagner.',
-  'quest.gift-split.t': 'Cadeau ou partage d’addition',
-  'quest.gift-split.d': 'Créez une enveloppe cadeau ou un lien de partage d’addition en groupe.',
+  'quest.gift-split.t': "Partager une addition",
+  'quest.gift-split.d': "Créez un lien de paiement pour partager une addition entre amis.",
   'quest.backup-keyfile.t': 'Sauvegardez votre portefeuille',
   'quest.backup-keyfile.d': 'Exportez un fichier .cruoto chiffré dans les Paramètres.',
   'quest.first-send.t': 'Faites votre premier transfert',

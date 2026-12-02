@@ -8,12 +8,12 @@ import {
   Volume2,
   VolumeX,
   Code2,
-  ShieldAlert,
   RotateCcw,
   ExternalLink,
   Sun,
   Moon,
   Sparkles,
+  Lock,
   FileText,
   Eye,
   EyeOff,
@@ -77,6 +77,7 @@ export const SettingsModal: React.FC = () => {
     privacyMode,
     togglePrivacyMode,
     showToast,
+    feeTier,
   } = useWallet();
 
   const [backupPass, setBackupPass] = useState('');
@@ -128,7 +129,8 @@ export const SettingsModal: React.FC = () => {
     a.href = url;
     a.download = `cruoto-backup-${new Date().toISOString().slice(0, 10)}.cruoto`;
     a.click();
-    URL.revokeObjectURL(url);
+    // Revoking right away cancels the download in Safari and some WebViews.
+    window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
     setBackupPass('');
     showToast(L('Encrypted .cruoto backup downloaded.'));
     claimQuest('backup-keyfile');
@@ -188,7 +190,7 @@ export const SettingsModal: React.FC = () => {
               >
                 {t.id === 'light' && <Sun className="w-3.5 h-3.5" />}
                 {t.id === 'dark' && <Moon className="w-3.5 h-3.5" />}
-                {t.vip && <Sparkles className="w-3.5 h-3.5" />}
+                {t.vip && (feeTier.vip ? <Sparkles className="w-3.5 h-3.5" /> : <Lock className="w-3.5 h-3.5" aria-label={L('Locked')} />)}
                 {themeLabel(t.id)}
               </button>
             ))}
@@ -236,7 +238,7 @@ export const SettingsModal: React.FC = () => {
               {tr('settings.sound')}
             </span>
             <span style={{ color: soundEnabled ? 'var(--ok)' : 'var(--tx2)' }}>
-              {soundEnabled ? 'ON' : 'OFF'}
+              {soundEnabled ? L('On') : L('Off')}
             </span>
           </button>
         </div>
@@ -440,7 +442,7 @@ export const SettingsModal: React.FC = () => {
               <div>
                 <div className="text-[15px] font-semibold">{tr('settings.publicRpc')}</div>
                 <div className="text-[12px]" style={{ color: 'var(--tx2)' }}>
-                  {avgLatency !== null ? `Healthy · Avg ${avgLatency}ms` : 'Standby · Multi-node failover'}
+                  {avgLatency !== null ? `${L('Working')} · ${avgLatency} ms` : L('Standby · backup nodes ready')}
                 </div>
               </div>
             </div>
@@ -502,29 +504,6 @@ export const SettingsModal: React.FC = () => {
 
         {/* External Links */}
         <div className="space-y-2">
-          <a
-            href="https://revoke.cash"
-            target="_blank"
-            rel="noreferrer"
-            className="tap cru-card p-3.5 flex items-center justify-between"
-          >
-            <div className="flex items-center gap-3">
-              <div
-                className="w-10 h-10 rounded-[12px] flex items-center justify-center"
-                style={{ backgroundColor: 'color-mix(in srgb, var(--bad) 12%, transparent)', color: 'var(--bad)' }}
-              >
-                <ShieldAlert className="w-5 h-5" />
-              </div>
-              <div>
-                <div className="text-[14px] font-semibold">Revoke.cash</div>
-                <div className="text-[12px] leading-[17px]" style={{ color: 'var(--tx2)' }}>
-                  {tr('settings.explain.revoke')}
-                </div>
-              </div>
-            </div>
-            <ExternalLink className="w-4 h-4" style={{ color: 'var(--tx2)' }} />
-          </a>
-
           <a
             href="https://tonviewer.com"
             target="_blank"
@@ -592,15 +571,18 @@ export const SettingsModal: React.FC = () => {
         <div className="cru-card p-4 space-y-2.5">
           <div className="flex items-center gap-2 text-[14px] font-semibold">
             <Code2 className="w-4 h-4" style={{ color: 'var(--ac2)' }} />
-            {L('Founder & Local Data')}
+            {import.meta.env.DEV ? L('Founder & Local Data') : L('Data on this device')}
           </div>
+          {import.meta.env.DEV && (
           <div className="text-[12px]" style={{ color: 'var(--tx2)' }}>
             {L('Fee Recipient:')}{' '}
             <strong style={{ color: 'var(--tx)' }}>
               {BRAND_CONFIG.IS_FEE_CONFIGURED ? L('Configured') : L('Not Set (0 bps safe default)')}
             </strong>
           </div>
-          <div className="grid grid-cols-2 gap-2">
+          )}
+          <div className={import.meta.env.DEV ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-1 gap-2'}>
+            {import.meta.env.DEV && (
             <button
               onClick={copyFounderConfig}
               className="tap h-10 rounded-[12px] text-[12px] font-semibold inline-flex items-center justify-center gap-1.5"
@@ -608,6 +590,7 @@ export const SettingsModal: React.FC = () => {
             >
               <Copy className="w-3.5 h-3.5" /> {L('Copy .env')}
             </button>
+            )}
             <button
               onClick={() => {
                 setDeleteConfirmText('');

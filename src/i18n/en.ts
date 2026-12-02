@@ -151,10 +151,10 @@ export const en = {
     'Your keys and phrase never leave this device. The app itself is static files on GitHub Pages. The optional rewards program (Telegram bot, after launch) stores only your Telegram ID, TON address, points and a hash of your phone number.',
   'arch.third.title': 'Public services your device contacts',
   'arch.third.body':
-    'Your browser calls public APIs directly: TON and EVM nodes, CoinGecko prices, STON.fi quotes and GoPlus security checks. Those providers can see your IP address and the public addresses you query.',
+    "Your browser calls public services directly: TON nodes and tonapi, EVM nodes and Blockscout, TronGrid and PublicNode for TRON, mempool.space for Bitcoin, prices from CoinGecko, Binance and DefiLlama, exchange rates from open.er-api.com, STON.fi quotes and GoPlus security checks. These providers can see your IP address and the public addresses you query.",
   'arch.bot.title': 'Telegram bot',
   'arch.bot.body':
-    'The bot only answers /start with a button that opens the app. It stores nothing and keeps no logs.',
+    "The bot answers /start and /help with a button that opens the app. If the rewards program is on, its server keeps only the data listed above (Telegram ID, TON address, points, phone hash). It never receives keys or the recovery phrase.",
   'arch.local.title': 'Stored unencrypted on this device',
   'arch.local.body':
     'Settings, address book, watch-only labels and the transaction cache are kept in local storage without encryption. Only the recovery phrase is encrypted.',
@@ -347,8 +347,8 @@ export const en = {
   'quest.first-swap.d': 'Try a swap or a conditional order.',
   'quest.first-earn.t': 'First savings goal',
   'quest.first-earn.d': 'Create a savings goal linked to one of the Earn protocols.',
-  'quest.gift-split.t': 'Gift or split a bill',
-  'quest.gift-split.d': 'Create a gift envelope or a group split-bill link.',
+  'quest.gift-split.t': "Split a bill",
+  'quest.gift-split.d': "Create a payment link to split a bill with friends.",
   'quest.backup-keyfile.t': 'Back up your wallet',
   'quest.backup-keyfile.d': 'Export an encrypted .cruoto backup file in Settings.',
   'quest.first-send.t': 'Make your first transfer',

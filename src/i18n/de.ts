@@ -140,10 +140,10 @@ export const de: PartialDict = {
     'Schlüssel und Phrase verlassen nie dieses Gerät. Die App besteht aus statischen Dateien auf GitHub Pages. Das Prämienprogramm (Telegram-Bot, nach dem Start) speichert nur deine Telegram-ID, TON-Adresse, Punkte und einen Hash deiner Telefonnummer.',
   'arch.third.title': 'Öffentliche Dienste, die dein Gerät kontaktiert',
   'arch.third.body':
-    'Dein Browser ruft öffentliche APIs direkt auf: TON- und EVM-Knoten, CoinGecko-Preise, STON.fi-Kurse und GoPlus-Sicherheitsprüfungen. Diese Anbieter sehen deine IP-Adresse und die öffentlichen Adressen, die du abfragst.',
+    "Dein Browser ruft öffentliche Dienste direkt auf: TON-Knoten und tonapi, EVM-Knoten und Blockscout, TronGrid und PublicNode für TRON, mempool.space für Bitcoin, Preise von CoinGecko, Binance und DefiLlama, Wechselkurse von open.er-api.com, STON.fi-Kurse und GoPlus-Sicherheitsprüfungen. Diese Anbieter sehen deine IP-Adresse und die öffentlichen Adressen, die du abfragst.",
   'arch.bot.title': 'Telegram-Bot',
   'arch.bot.body':
-    'Der Bot antwortet nur auf /start mit einem Button, der die App öffnet. Er speichert nichts und führt keine Protokolle.',
+    "Der Bot beantwortet /start und /help mit einem Button, der die App öffnet. Ist das Prämienprogramm aktiv, speichert sein Server nur die oben genannten Daten (Telegram-ID, TON-Adresse, Punkte, Telefon-Hash). Schlüssel oder die Wiederherstellungsphrase erhält er nie.",
   'arch.local.title': 'Unverschlüsselt auf diesem Gerät gespeichert',
   'arch.local.body':
     'Einstellungen, Adressbuch, Bezeichnungen beobachteter Adressen und der Transaktions-Cache liegen unverschlüsselt im localStorage. Nur die Wiederherstellungsphrase ist verschlüsselt.',
@@ -326,8 +326,8 @@ export const de: PartialDict = {
   'quest.first-swap.d': 'Probiere einen Tausch oder eine bedingte Order.',
   'quest.first-earn.t': 'Erstes Sparziel',
   'quest.first-earn.d': 'Lege ein Sparziel an, das mit einem der Protokolle unter Verdienen verknüpft ist.',
-  'quest.gift-split.t': 'Geschenk oder Rechnung teilen',
-  'quest.gift-split.d': 'Erstelle einen Geschenkumschlag oder einen Link zum Teilen einer Gruppenrechnung.',
+  'quest.gift-split.t': "Rechnung teilen",
+  'quest.gift-split.d': "Erstelle einen Zahlungslink, um eine Rechnung mit Freunden zu teilen.",
   'quest.backup-keyfile.t': 'Wallet sichern',
   'quest.backup-keyfile.d': 'Exportiere in den Einstellungen eine verschlüsselte .cruoto-Sicherung.',
   'quest.first-send.t': 'Erste Überweisung',

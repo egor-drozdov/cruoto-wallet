@@ -38,10 +38,11 @@ const PurpleKeypad: React.FC<{
   return (
     <div className={`relative w-full mt-auto ${disabled ? 'opacity-40 pointer-events-none' : ''}`}>
       <div
-        className="relative grid grid-cols-3 rounded-[34px] px-5 pt-7"
+        className="relative grid grid-cols-3 rounded-[34px] px-5 pt-6"
         style={{
           backgroundColor: 'var(--keypad)',
-          paddingBottom: ctaLabel ? '88px' : '24px',
+          // Room for the button plus the iPhone home indicator inside Telegram.
+          paddingBottom: ctaLabel ? 'calc(80px + env(safe-area-inset-bottom, 0px))' : 'calc(20px + env(safe-area-inset-bottom, 0px))',
         }}
       >
         {/* Top inverted notch */}
@@ -61,7 +62,7 @@ const PurpleKeypad: React.FC<{
             type="button"
             onClick={() => (k === 'back' ? onBackspace() : onDigit(k))}
             aria-label={k === 'back' ? L('Delete') : k}
-            className="tap h-[52px] flex items-center justify-center text-[24px] font-medium select-none"
+            className="tap h-[50px] flex items-center justify-center text-[24px] font-medium select-none"
             style={{ color: 'var(--keypad-fg)' }}
           >
             {k === 'back' ? <Delete className="w-6 h-6 stroke-[1.8]" /> : k}
@@ -70,7 +71,7 @@ const PurpleKeypad: React.FC<{
         )}
 
         {ctaLabel && onCta && (
-          <div className="absolute left-6 right-6 bottom-5">
+          <div className="absolute left-6 right-6" style={{ bottom: 'calc(16px + env(safe-area-inset-bottom, 0px))' }}>
             <button
               type="button"
               disabled={ctaDisabled}
@@ -444,7 +445,7 @@ export const OnboardingVaultModal: React.FC = () => {
                         error && !filled
                           ? { backgroundColor: 'var(--bad)' }
                           : filled
-                          ? { backgroundColor: 'var(--ac)' }
+                          ? { backgroundColor: 'var(--ac)', boxShadow: 'inset 0 0 0 2px var(--ac2)' }
                           : { border: '2px solid var(--bd2)' }
                       }
                     />
@@ -846,7 +847,10 @@ export const OnboardingVaultModal: React.FC = () => {
                     setError(res.message);
                     return;
                   }
+                  setError('');
                   setMnemonic(res.phrase);
+                  // Drop the keyfile password from memory as soon as the file is open.
+                  setKeyfilePassword('');
                   setMode('pin');
                 }}
                 className="tap w-full h-[56px] cru-btn-primary text-[16px]"
@@ -906,7 +910,10 @@ export const OnboardingVaultModal: React.FC = () => {
                     setError(res.message);
                     return;
                   }
+                  setError('');
                   setMnemonic(res.phrase);
+                  // Drop the keyfile password from memory as soon as the file is open.
+                  setKeyfilePassword('');
                   setMode('pin');
                 }}
                 className="tap w-full h-[56px] cru-btn-primary text-[16px]"
@@ -1022,7 +1029,7 @@ export const OnboardingVaultModal: React.FC = () => {
                           className="w-3.5 h-3.5 rounded-full transition-all"
                           style={
                             filled
-                              ? { backgroundColor: enteringDecoy ? 'var(--ac2)' : 'var(--ac)' }
+                              ? { backgroundColor: enteringDecoy ? 'var(--ac2)' : 'var(--ac)', boxShadow: 'inset 0 0 0 2px var(--ac2)' }
                               : { border: '2px solid var(--bd2)' }
                           }
                         />

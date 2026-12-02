@@ -2,18 +2,25 @@ import React, { useState } from 'react';
 import { X, Layers } from 'lucide-react';
 import { useWallet } from '../../context/WalletContext';
 import { L } from '../../i18n';
+import { classifyAddress } from '../../services/addressing';
 
 export const MultiSender: React.FC = () => {
   const { closeModal, activeAccount, feeTier, recordTx, showToast } = useWallet();
-  const [multiCsv, setMultiCsv] = useState(
-    'UQAbc1234567890exampleRecipientOne111111111111111, 10.0\nUQDef9876543210exampleRecipientTwo222222222222222, 10.0'
-  );
+  const [multiCsv, setMultiCsv] = useState('');
 
   const rows = multiCsv
     .split('\n')
     .map((l) => l.trim())
     .filter(Boolean);
-  const total = rows.reduce((s, r) => s + (Number(r.split(',')[1]) || 0), 0);
+  // Each line must be a TON address and a positive amount; anything else is counted as an error.
+  const parsed = rows.map((r) => {
+    const [addr = '', amt = ''] = r.split(/[,;\s]+/);
+    const amount = Number(amt);
+    return { ok: classifyAddress(addr) === 'TON' && Number.isFinite(amount) && amount > 0, amount };
+  });
+  const bad = parsed.filter((p) => !p.ok).length;
+  const total = parsed.reduce((s, p) => s + (p.ok ? p.amount : 0), 0);
+  const canReview = rows.length > 0 && rows.length <= 100 && bad === 0;
   const withFee = total * (1 + feeTier.multiSenderFeePct / 100);
 
   return (
@@ -26,7 +33,7 @@ export const MultiSender: React.FC = () => {
       </div>
 
       <div className="cru-card px-4 py-3 flex items-center justify-between text-[13px]">
-        <span style={{ color: 'var(--tx2)' }}>Routing fee ({feeTier.label})</span>
+        <span style={{ color: 'var(--tx2)' }}>{L('Interface fee ({tier})', { tier: feeTier.label })}</span>
         <strong className="tabular-nums" style={{ color: feeTier.multiSenderFeePct === 0 ? 'var(--ok)' : 'var(--tx)' }}>
           {feeTier.multiSenderFeePct.toFixed(2)}%
         </strong>
@@ -40,14 +47,24 @@ export const MultiSender: React.FC = () => {
         className="w-full cru-input p-3.5 text-[12px] tabular-nums"
       />
 
+      {bad > 0 && (
+        <div role="alert" className="text-[12px] font-semibold" style={{ color: 'var(--bad)' }}>
+          {L('{n} lines are not a TON address with an amount. Use: address, amount', { n: bad })}
+        </div>
+      )}
+      <div className="text-[12px] leading-[17px]" style={{ color: 'var(--tx2)' }}>
+        {L('Preview only: batch sending is not live yet, nothing is sent.')}
+      </div>
+
       <div className="cru-card px-4 py-3 flex items-center justify-between text-[13px]">
         <span style={{ color: 'var(--tx2)' }}>
-          {rows.length} addresses · total with fee
+          {L('{n} addresses · total with fee', { n: rows.length })}
         </span>
         <strong className="text-[15px] tabular-nums">{withFee.toFixed(2)} USDT</strong>
       </div>
 
       <button
+        disabled={!canReview}
         onClick={() => {
           recordTx({
             hash: `SIM-MS-${Date.now().toString(36).toUpperCase()}`,
@@ -67,7 +84,7 @@ export const MultiSender: React.FC = () => {
           showToast(L('Simulated batch preview for {n} addresses.', { n: rows.length }));
           closeModal();
         }}
-        className="tap w-full h-[54px] cru-btn-primary text-[16px] inline-flex items-center justify-center gap-2"
+        className="tap w-full h-[54px] cru-btn-primary text-[16px] inline-flex items-center justify-center gap-2 disabled:opacity-40"
       >
         <Layers className="w-5 h-5" /> {L('Review Batch')}
       </button>

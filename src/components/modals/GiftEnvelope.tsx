@@ -1,13 +1,15 @@
-import React, { useState } from 'react';
-import { X, AlertTriangle, Gift } from 'lucide-react';
+import React from 'react';
+import { X, Gift, Clock } from 'lucide-react';
 import { useWallet } from '../../context/WalletContext';
 import { L } from '../../i18n';
 
+/**
+ * Gift checks are not built yet. The earlier version made a random link with no money behind it and said
+ * the gift was created, which could make a user believe they had sent a real gift. Until real gift checks
+ * exist (funds held in a one-time wallet whose key travels in the link), this screen says so plainly.
+ */
 export const GiftEnvelope: React.FC = () => {
-  const { closeModal, claimQuest, showToast } = useWallet();
-  const [giftAmount, setGiftAmount] = useState('5.00');
-  const [giftNote, setGiftNote] = useState(L('Happy Birthday!'));
-  const [generatedGiftLink, setGeneratedGiftLink] = useState('');
+  const { closeModal, openModal } = useWallet();
 
   return (
     <>
@@ -18,71 +20,30 @@ export const GiftEnvelope: React.FC = () => {
         </button>
       </div>
 
-      <div className="cru-card p-4 space-y-3">
-        <div className="space-y-1">
-          <label className="text-[12px] font-semibold" style={{ color: 'var(--tx2)' }}>
-            {L('Amount (USDT)')}
-          </label>
-          <input
-            type="number"
-            value={giftAmount}
-            onChange={(e) => setGiftAmount(e.target.value)}
-            className="w-full bg-transparent text-[28px] font-bold outline-none tabular-nums"
-          />
+      <div className="cru-card p-5 space-y-3 text-center">
+        <div
+          className="w-14 h-14 mx-auto rounded-[16px] flex items-center justify-center"
+          style={{ backgroundColor: 'var(--t3)', color: 'var(--ac2)' }}
+        >
+          <Gift className="w-7 h-7" />
         </div>
-        <input
-          value={giftNote}
-          onChange={(e) => setGiftNote(e.target.value)}
-          placeholder={L('Gift note')}
-          className="w-full cru-input px-3.5 h-11 text-[13px]"
-        />
-      </div>
-
-      <div
-        className="p-3.5 rounded-[16px] flex items-start gap-2.5 text-[12px]"
-        style={{
-          backgroundColor: 'color-mix(in srgb, var(--warn) 13%, var(--surf))',
-          color: 'var(--warn)',
-        }}
-      >
-        <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
-        <div>
-          <div className="font-bold">{L('Expires in 72 hours')}</div>
-          <div className="mt-0.5">
-            {L('Claim key stays strictly in the URL #hash. Unclaimed funds return to your wallet after 72h.')}
-          </div>
+        <div className="inline-flex items-center gap-1.5 text-[12px] font-bold px-2.5 py-1 rounded-full" style={{ backgroundColor: 'var(--elev)', color: 'var(--tx2)' }}>
+          <Clock className="w-3.5 h-3.5" /> {L('Coming soon')}
         </div>
+        <p className="text-[14px] leading-[20px]">
+          {L('Gift checks are not available yet. When they launch, the gift amount will be held in a separate one-time wallet and the link will let your friend claim it.')}
+        </p>
+        <p className="text-[12px] leading-[17px]" style={{ color: 'var(--tx2)' }}>
+          {L('For now you can send crypto to a friend directly with Send.')}
+        </p>
       </div>
 
       <button
-        onClick={() => {
-          const hashKey = Array.from(crypto.getRandomValues(new Uint8Array(12)))
-            .map((b) => b.toString(16).padStart(2, '0'))
-            .join('');
-          const link = `${window.location.origin}/#gift=${hashKey}&amt=${giftAmount}&exp=72h`;
-          setGeneratedGiftLink(link);
-          claimQuest('gift-split');
-          showToast(L('Non-custodial #hash Gift Envelope created!'));
-        }}
+        onClick={() => openModal('send')}
         className="tap w-full h-[54px] cru-btn-primary text-[16px] inline-flex items-center justify-center gap-2"
       >
-        <Gift className="w-5 h-5" /> {L('Create Gift Envelope')}
+        {L('Open Send')}
       </button>
-
-      {generatedGiftLink && (
-        <div className="cru-card p-3.5 space-y-2.5 text-[12px] tabular-nums break-all">
-          <div style={{ color: 'var(--tx2)' }}>{generatedGiftLink}</div>
-          <button
-            onClick={() => {
-              navigator.clipboard.writeText(generatedGiftLink);
-              showToast(L('Link copied'));
-            }}
-            className="tap w-full h-10 cru-btn-secondary text-[13px]"
-          >
-            {L('Copy Telegram Gift Link')}
-          </button>
-        </div>
-      )}
     </>
   );
 };

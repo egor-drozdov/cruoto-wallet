@@ -5,6 +5,7 @@ import { t as tr, L } from '../../i18n';
 import { NETWORKS, networkLabel } from '../../services/chains/networks';
 import { isPlaceholderHash } from '../../services/chains/status';
 import type { ChainId, TxRecord } from '../../types/wallet';
+import { useWallet } from '../../context/WalletContext';
 
 export function txExplorerUrl(tx: TxRecord): string | null {
   if (tx.chain === 'OTHER') return null;
@@ -25,6 +26,7 @@ interface Props {
 }
 
 export const TxRow: React.FC<Props> = ({ tx, onOpen, withExplorer, timeOnly, index = 0 }) => {
+  const { privacyMode } = useWallet();
   const incoming = tx.type === 'receive';
   const label =
     tx.type === 'receive' ? tr('act.received') : tx.type === 'send' ? tr('act.sent') : tx.type === 'swap' ? tr('act.swap') : tr('act.other');
@@ -63,8 +65,14 @@ export const TxRow: React.FC<Props> = ({ tx, onOpen, withExplorer, timeOnly, ind
         </div>
         <div className="text-right shrink-0">
           <div className="text-[14px] font-semibold tabular-nums" style={{ color: incoming ? 'var(--ok)' : undefined }}>
-            {tx.amount === 0 ? '' : incoming ? '+' : tx.type === 'send' ? '−' : ''}
-            {formatAmount(tx.amount)} {tx.symbol.includes('→') ? '' : tx.symbol}
+            {privacyMode ? (
+              '•••'
+            ) : (
+              <>
+                {tx.amount === 0 ? '' : incoming ? '+' : tx.type === 'send' ? '−' : ''}
+                {formatAmount(tx.amount)} {tx.symbol.includes('→') ? '' : tx.symbol}
+              </>
+            )}
           </div>
           <div className="text-[11px] font-semibold mt-0.5" style={{ color: statusColor }}>
             {statusLabel}

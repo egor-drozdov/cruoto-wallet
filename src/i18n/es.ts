@@ -140,10 +140,10 @@ export const es: PartialDict = {
     'Tus claves y tu frase nunca salen de este dispositivo. La app son archivos estáticos en GitHub Pages. El programa de recompensas (bot de Telegram, tras el lanzamiento) guarda solo tu ID de Telegram, dirección TON, puntos y un hash de tu teléfono.',
   'arch.third.title': 'Servicios públicos con los que se conecta tu dispositivo',
   'arch.third.body':
-    'Tu navegador llama directamente a APIs públicas: nodos TON y EVM, precios de CoinGecko, cotizaciones de STON.fi y comprobaciones de GoPlus. Esos proveedores pueden ver tu IP y las direcciones públicas que consultas.',
+    "Tu navegador llama directamente a servicios públicos: nodos TON y tonapi, nodos EVM y Blockscout, TronGrid y PublicNode para TRON, mempool.space para Bitcoin, precios de CoinGecko, Binance y DefiLlama, tipos de cambio de open.er-api.com, cotizaciones de STON.fi y comprobaciones de GoPlus. Estos proveedores pueden ver tu dirección IP y las direcciones públicas que consultas.",
   'arch.bot.title': 'Bot de Telegram',
   'arch.bot.body':
-    'El bot solo responde a /start con un botón que abre la app. No guarda nada ni registra actividad.',
+    "El bot responde a /start y /help con un botón que abre la app. Si el programa de recompensas está activo, su servidor guarda solo los datos indicados arriba (ID de Telegram, dirección TON, puntos, hash del teléfono). Nunca recibe claves ni la frase de recuperación.",
   'arch.local.title': 'Guardado sin cifrar en este dispositivo',
   'arch.local.body':
     'Los ajustes, la agenda, las etiquetas de direcciones observadas y la caché de transacciones se guardan en localStorage sin cifrar. Solo la frase de recuperación está cifrada.',
@@ -326,8 +326,8 @@ export const es: PartialDict = {
   'quest.first-swap.d': 'Prueba un intercambio o una orden condicional.',
   'quest.first-earn.t': 'Primera meta de ahorro',
   'quest.first-earn.d': 'Crea una meta de ahorro vinculada a uno de los protocolos de Ganar.',
-  'quest.gift-split.t': 'Regalo o dividir una cuenta',
-  'quest.gift-split.d': 'Crea un sobre regalo o un enlace para dividir una cuenta en grupo.',
+  'quest.gift-split.t': "Dividir una cuenta",
+  'quest.gift-split.d': "Crea un enlace de pago para dividir una cuenta con amigos.",
   'quest.backup-keyfile.t': 'Haz una copia de seguridad',
   'quest.backup-keyfile.d': 'Exporta un archivo .cruoto cifrado en Ajustes.',
   'quest.first-send.t': 'Haz tu primera transferencia',

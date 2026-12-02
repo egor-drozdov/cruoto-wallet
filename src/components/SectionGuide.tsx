@@ -76,6 +76,12 @@ export const SectionGuide: React.FC<SectionGuideProps> = ({ tab, paused }) => {
     setOpen(false);
   }, [tab]);
 
+  // A window opened on top (PIN screen, Send, Settings) hides the guide without marking it seen,
+  // so it comes back once that window is closed.
+  useEffect(() => {
+    if (paused) setOpen(false);
+  }, [paused]);
+
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {

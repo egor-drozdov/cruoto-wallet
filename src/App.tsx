@@ -35,7 +35,7 @@ const NAV_ITEMS: { id: ActiveTab; labelKey: 'nav.wallet' | 'nav.swap' | 'nav.ear
 ];
 
 export const App: React.FC = () => {
-  const { activeTab, setActiveTab, toast, toastCenter, locale, hasVault, openModal } = useWallet();
+  const { activeTab, setActiveTab, toast, toastCenter, locale, hasVault, openModal, activeModal } = useWallet();
   const [introOpen, setIntroOpen] = useState<boolean>(() => !hasSeenIntro());
   const [invite, setInvite] = useState<{ code: string; name: string } | null>(() => takeInvite());
   const [swWaiting, setSwWaiting] = useState<ServiceWorker | null>(null);
@@ -83,7 +83,7 @@ export const App: React.FC = () => {
           className="flex-1 w-full px-4 pt-2"
           style={{ paddingBottom: `calc(${hasVault ? 72 : 136}px + env(safe-area-inset-bottom, 0px) + 24px)` }}
         >
-          <SectionGuide tab={activeTab} paused={introOpen} />
+          <SectionGuide tab={activeTab} paused={introOpen || activeModal !== null} />
           {activeTab === 'wallet' && <WalletTab />}
           {activeTab === 'swap' && <SwapTab />}
           {activeTab === 'earn' && <EarnTab />}

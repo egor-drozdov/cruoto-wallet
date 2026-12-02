@@ -37,6 +37,21 @@ export function playVipCoinSound(enabled: boolean): void {
   }
 }
 
+// --- Safe output helpers ---
+// Token names and symbols can come from the network (custom tokens), so they are untrusted text.
+
+/** Escapes text for HTML so a token named like an HTML tag stays plain text. */
+export function escapeHtml(v: unknown): string {
+  return String(v ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
+}
+
+/** Makes a CSV cell safe: quotes it and stops spreadsheet formulas (=, +, -, @) from running. */
+export function csvCell(v: unknown): string {
+  let s = String(v ?? '');
+  if (/^[=+\-@\t\r]/.test(s) && !/^-?\d+(\.\d+)?(e-?\d+)?$/i.test(s)) s = `'${s}`;
+  return `"${s.replace(/"/g, '""')}"`;
+}
+
 // --- 100% Local CSV Statement Export ---
 
 export function exportPortfolioCsv(tokens: TokenAsset[], txs: TxRecord[]): void {
@@ -45,12 +60,16 @@ export function exportPortfolioCsv(tokens: TokenAsset[], txs: TxRecord[]): void 
   ];
   for (const t of tokens) {
     lines.push(
-      `ASSET,${t.symbol},${t.chain},${t.balance},${(t.balance * t.priceUsd).toFixed(2)},$${t.priceUsd},${t.contractAddress},${new Date().toISOString()}`
+      ['ASSET', t.symbol, t.chain, t.balance, (t.balance * t.priceUsd).toFixed(2), t.priceUsd, t.contractAddress, new Date().toISOString()]
+        .map(csvCell)
+        .join(',')
     );
   }
   for (const tx of txs) {
     lines.push(
-      `TX,${tx.type.toUpperCase()} ${tx.symbol},${tx.chain},${tx.amount},${tx.usdValue.toFixed(2)},${tx.status},${tx.hash},${new Date(tx.timestamp).toISOString()}`
+      ['TX', `${tx.type.toUpperCase()} ${tx.symbol}`, tx.chain, tx.amount, tx.usdValue.toFixed(2), tx.status, tx.hash, new Date(tx.timestamp).toISOString()]
+        .map(csvCell)
+        .join(',')
     );
   }
   const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
@@ -59,7 +78,7 @@ export function exportPortfolioCsv(tokens: TokenAsset[], txs: TxRecord[]): void 
   a.href = url;
   a.download = `cruoto-wallet-statement-${new Date().toISOString().slice(0, 10)}.csv`;
   a.click();
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 30_000);
 }
 
 // --- 100% Local Printable PDF Statement Export (Zero Backend) ---
@@ -71,21 +90,22 @@ export function exportPortfolioPdf(tokens: TokenAsset[], txs: TxRecord[], tonAdd
   </head><body>
   <h1>Cruoto Wallet ($CRU) — Local Self-Custodial Statement</h1>
   <p class="muted">Generated 100% locally in browser on ${new Date().toLocaleString()} | Zero Server Logs</p>
-  <p><strong>TON (W5):</strong> ${tonAddress || 'Explore Mode'}<br/><strong>EVM:</strong> ${evmAddress || 'Explore Mode'}</p>
+  <p><strong>TON (W5):</strong> ${escapeHtml(tonAddress || 'Explore Mode')}<br/><strong>EVM:</strong> ${escapeHtml(evmAddress || 'Explore Mode')}</p>
   <h2>Portfolio Total: $${totalUsd.toFixed(2)}</h2>
   <table><thead><tr><th>Asset</th><th>Chain</th><th>Balance</th><th>Price (USD)</th><th>Value (USD)</th></tr></thead><tbody>
-  ${tokens.map((t) => `<tr><td>${t.symbol} (${t.name})</td><td>${t.chain}</td><td>${t.balance}</td><td>$${t.priceUsd}</td><td>$${(t.balance * t.priceUsd).toFixed(2)}</td></tr>`).join('')}
+  ${tokens.map((t) => `<tr><td>${escapeHtml(t.symbol)} (${escapeHtml(t.name)})</td><td>${escapeHtml(t.chain)}</td><td>${escapeHtml(t.balance)}</td><td>$${escapeHtml(t.priceUsd)}</td><td>$${(t.balance * t.priceUsd).toFixed(2)}</td></tr>`).join('')}
   </tbody></table>
   <h2>Recent Transactions (${txs.length})</h2>
   <table><thead><tr><th>Date</th><th>Type</th><th>Chain</th><th>Amount</th><th>Hash</th></tr></thead><tbody>
-  ${txs.length === 0 ? '<tr><td colspan="5">No on-chain transactions recorded yet.</td></tr>' : txs.map((tx) => `<tr><td>${new Date(tx.timestamp).toLocaleString()}</td><td>${tx.type.toUpperCase()}</td><td>${tx.chain}</td><td>${tx.amount} ${tx.symbol}</td><td>${tx.hash}</td></tr>`).join('')}
+  ${txs.length === 0 ? '<tr><td colspan="5">No on-chain transactions recorded yet.</td></tr>' : txs.map((tx) => `<tr><td>${escapeHtml(new Date(tx.timestamp).toLocaleString())}</td><td>${escapeHtml(tx.type.toUpperCase())}</td><td>${escapeHtml(tx.chain)}</td><td>${escapeHtml(tx.amount)} ${escapeHtml(tx.symbol)}</td><td>${escapeHtml(tx.hash)}</td></tr>`).join('')}
   </tbody></table>
-  <script>window.onload=()=>window.print();</script>
   </body></html>`;
   const win = window.open('', '_blank', 'width=880,height=720');
   if (win) {
     win.document.write(html);
     win.document.close();
+    // Printed from here: an inline <script> in the report would be blocked by the CSP anyway.
+    win.setTimeout(() => win.print(), 300);
   }
 }
 

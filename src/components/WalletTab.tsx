@@ -28,6 +28,7 @@ import { BRAND_CONFIG } from '../config/brand';
 import { formatCurrency } from '../services/blockchainRpc';
 import { formatAmount, formatChangePct } from '../utils/format';
 import { t as tr, L } from '../i18n';
+import { networkLabel } from '../services/chains/networks';
 import { CoinIcon } from './CoinIcon';
 import { MarketList } from './MarketList';
 import { ExploreHome } from './home/ExploreHome';
@@ -400,7 +401,7 @@ export const WalletTab: React.FC = () => {
                           className="text-[10px] font-bold px-1.5 py-0.5 rounded-md"
                           style={{ backgroundColor: 'var(--t1)', color: 'var(--ok)' }}
                         >
-                          +{questCruBalance} quest
+                          {L('+{n} from quests', { n: questCruBalance })}
                         </span>
                       )}
                     </div>
@@ -408,7 +409,7 @@ export const WalletTab: React.FC = () => {
                       {privacyMode
                         ? '•••'
                         : `${t.balance > 0 ? formatAmount(t.balance) : '0.00'} ${t.symbol}`}{' '}
-                      · {t.chain}
+                      · {networkLabel(t.chain)}
                     </div>
                     {totalEarmarked(goals, t.id) > 0 && !privacyMode && (
                       <div className="text-[11px] mt-0.5 font-semibold truncate tabular-nums" style={{ color: 'var(--ac2)' }}>
@@ -420,7 +421,7 @@ export const WalletTab: React.FC = () => {
                   <div className="text-right shrink-0 tabular-nums">
                     <div className="text-[15px] font-semibold">
                       {t.symbol === 'CRU' && t.priceUsd === 0
-                        ? 'Pre-Launch'
+                        ? L('Before launch')
                         : formatCurrency(valUsd, currency, privacyMode)}
                     </div>
                     {t.priceUsd > 0 && (

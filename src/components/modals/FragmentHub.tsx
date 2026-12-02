@@ -1,14 +1,26 @@
 import React, { useState } from 'react';
-import { X, Star, Sparkles, AtSign, Phone } from 'lucide-react';
+import { X, Star, Sparkles, AtSign, Phone, ExternalLink } from 'lucide-react';
 import { useWallet } from '../../context/WalletContext';
 import { L } from '../../i18n';
 
 export const FragmentHub: React.FC = () => {
-  const { closeModal, activeAccount, feeTier, recordTx, showToast } = useWallet();
+  const { closeModal } = useWallet();
   const [fragCategory, setFragCategory] = useState<'stars' | 'premium' | 'username' | 'number'>('stars');
-  const [fragTarget, setFragTarget] = useState('@username');
-  const [fragPayAsset, setFragPayAsset] = useState<'TON' | 'USDT'>('USDT');
-  const [fragQty, setFragQty] = useState('500');
+
+  // Purchases happen on Fragment itself (Telegram's official TON marketplace). The wallet does not
+  // build Fragment orders, so it shows no prices and records nothing; it only opens the right page.
+  const FRAGMENT_PAGES = {
+    stars: 'https://fragment.com/stars',
+    premium: 'https://fragment.com/premium',
+    username: 'https://fragment.com/',
+    number: 'https://fragment.com/numbers',
+  } as const;
+  const openFragment = () => {
+    const url = FRAGMENT_PAGES[fragCategory];
+    const tg = (window as unknown as { Telegram?: { WebApp?: { openLink?: (u: string) => void } } }).Telegram?.WebApp;
+    if (tg?.openLink) tg.openLink(url);
+    else window.open(url, '_blank', 'noopener,noreferrer');
+  };
 
   return (
     <>
@@ -16,7 +28,7 @@ export const FragmentHub: React.FC = () => {
         <div>
           <h2 className="text-[20px] font-bold">{L('Fragment Hub')}</h2>
           <p className="text-[12px]" style={{ color: 'var(--tx2)' }}>
-            Direct to Fragment TON smart contracts · {feeTier.swapFeePct}% fee
+            {L('Telegram Stars, Premium, usernames and numbers are sold on Fragment for TON.')}
           </p>
         </div>
         <button onClick={closeModal} aria-label={L('Close')} className="tap cru-icon-btn">
@@ -55,54 +67,15 @@ export const FragmentHub: React.FC = () => {
         ))}
       </div>
 
-      <input
-        value={fragTarget}
-        onChange={(e) => setFragTarget(e.target.value)}
-        placeholder={L('Recipient @username')}
-        className="w-full cru-input px-3.5 h-12 text-[14px]"
-      />
-
-      <div className="grid grid-cols-2 gap-2">
-        <input
-          type="number"
-          value={fragQty}
-          onChange={(e) => setFragQty(e.target.value)}
-          placeholder={fragCategory === 'stars' ? L('Stars Qty') : L('Months / TON')}
-          className="cru-input px-3.5 h-12 text-[14px] tabular-nums"
-        />
-        <select
-          value={fragPayAsset}
-          onChange={(e) => setFragPayAsset(e.target.value as 'TON' | 'USDT')}
-          className="cru-input px-3 h-12 text-[13px] font-semibold"
-        >
-          <option value="USDT">{L('Pay in USDT')}</option>
-          <option value="TON">{L('Pay in TON')}</option>
-        </select>
+      <div className="text-[12px] leading-[17px]" style={{ color: 'var(--tx2)' }}>
+        {L('Fragment opens in a new window. You pay there with TON; Cruoto takes no fee for this.')}
       </div>
 
       <button
-        onClick={() => {
-          recordTx({
-            hash: `SIM-FRAG-${Date.now().toString(36).toUpperCase()}`,
-            type: 'fragment',
-            chain: 'TON',
-            status: 'simulated',
-            from: activeAccount?.tonAddress ?? '',
-            to: 'Fragment Official Smart Contract',
-            symbol: fragPayAsset,
-            amount: Number(fragQty) * 0.015,
-            usdValue: Number(fragQty) * 0.015,
-            networkFeeNative: 0,
-            networkFeeSymbol: 'TON',
-            networkFeeUsd: 0,
-            dexRoute: fragPayAsset === 'USDT' ? 'STON.fi USDT→TON → Fragment' : 'Direct Fragment',
-          });
-          showToast(L('Simulated Fragment {category} payload for {target}.', { category: fragCategory, target: fragTarget }));
-          closeModal();
-        }}
-        className="tap w-full h-[54px] cru-btn-primary text-[16px]"
+        onClick={openFragment}
+        className="tap w-full h-[54px] cru-btn-primary text-[16px] inline-flex items-center justify-center gap-2"
       >
-        {L('Preview Fragment Order')}
+        <ExternalLink className="w-5 h-5" /> {L('Open Fragment')}
       </button>
     </>
   );
