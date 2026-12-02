@@ -25,6 +25,49 @@ import { ShieldGuide } from './ShieldGuide';
 import { pickVerifyChoices, pickVerifyIndices } from '../services/phraseVerify';
 import { openKeyfile, parseImportPhrase } from '../services/phraseImport';
 
+/** Light tap feedback on phones (Telegram haptics, else the vibration API where it exists). */
+function tapHaptic() {
+  try {
+    const tg = (window as unknown as { Telegram?: { WebApp?: { HapticFeedback?: { impactOccurred?: (s: string) => void } } } }).Telegram;
+    if (tg?.WebApp?.HapticFeedback?.impactOccurred) tg.WebApp.HapticFeedback.impactOccurred('light');
+    else navigator.vibrate?.(8);
+  } catch {
+    /* no haptics: the visual feedback is enough */
+  }
+}
+
+/** One keypad key: lights up and shrinks while pressed, then a ring spreads out so every tap is visible. */
+const KeypadKey: React.FC<{ k: string; onPress: () => void }> = ({ k, onPress }) => {
+  const [pressed, setPressed] = useState(false);
+  const [ripple, setRipple] = useState(0);
+  const release = () => setPressed(false);
+  return (
+    <button
+      type="button"
+      onPointerDown={() => {
+        setPressed(true);
+        setRipple((n) => n + 1);
+        tapHaptic();
+      }}
+      onPointerUp={release}
+      onPointerLeave={release}
+      onPointerCancel={release}
+      onClick={onPress}
+      aria-label={k === 'back' ? L('Delete') : k}
+      className="h-[clamp(54px,8.2dvh,72px)] flex items-center justify-center select-none touch-manipulation outline-none"
+      style={{ color: 'var(--keypad-fg)', WebkitTapHighlightColor: 'transparent' }}
+    >
+      <span
+        className="kp-face relative w-[clamp(54px,8.2dvh,70px)] h-[clamp(54px,8.2dvh,70px)] rounded-full flex items-center justify-center text-[30px] font-semibold"
+        data-pressed={pressed || undefined}
+      >
+        {ripple > 0 && <span key={ripple} className="kp-ripple" aria-hidden="true" />}
+        {k === 'back' ? <Delete className="w-7 h-7 stroke-[1.8]" /> : k}
+      </span>
+    </button>
+  );
+};
+
 /** Reusable Signature Purple Keypad from Reference Design */
 const PurpleKeypad: React.FC<{
   onDigit: (d: string) => void;
@@ -36,13 +79,13 @@ const PurpleKeypad: React.FC<{
 }> = ({ onDigit, onBackspace, disabled, ctaLabel, ctaDisabled, onCta }) => {
   const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '.', '0', 'back'];
   return (
-    <div className={`relative w-full mt-auto ${disabled ? 'opacity-40 pointer-events-none' : ''}`}>
+    <div className={`sticky bottom-0 z-10 w-full mt-auto ${disabled ? 'opacity-40 pointer-events-none' : ''}`}>
       <div
-        className="relative grid grid-cols-3 rounded-[34px] px-5 pt-6"
+        className="relative grid grid-cols-3 rounded-[34px] px-4 pt-7 [@media(max-height:700px)]:pt-5"
         style={{
           backgroundColor: 'var(--keypad)',
           // Room for the button plus the iPhone home indicator inside Telegram.
-          paddingBottom: ctaLabel ? 'calc(80px + env(safe-area-inset-bottom, 0px))' : 'calc(20px + env(safe-area-inset-bottom, 0px))',
+          paddingBottom: ctaLabel ? 'calc(86px + env(safe-area-inset-bottom, 0px))' : 'calc(20px + env(safe-area-inset-bottom, 0px))',
         }}
       >
         {/* Top inverted notch */}
@@ -57,26 +100,17 @@ const PurpleKeypad: React.FC<{
           k === '.' ? (
             <div key={k} aria-hidden="true" />
           ) : (
-          <button
-            key={k}
-            type="button"
-            onClick={() => (k === 'back' ? onBackspace() : onDigit(k))}
-            aria-label={k === 'back' ? L('Delete') : k}
-            className="tap h-[50px] flex items-center justify-center text-[24px] font-medium select-none"
-            style={{ color: 'var(--keypad-fg)' }}
-          >
-            {k === 'back' ? <Delete className="w-6 h-6 stroke-[1.8]" /> : k}
-          </button>
+            <KeypadKey key={k} k={k} onPress={() => (k === 'back' ? onBackspace() : onDigit(k))} />
           )
         )}
 
         {ctaLabel && onCta && (
-          <div className="absolute left-6 right-6" style={{ bottom: 'calc(16px + env(safe-area-inset-bottom, 0px))' }}>
+          <div className="absolute left-5 right-5" style={{ bottom: 'calc(14px + env(safe-area-inset-bottom, 0px))' }}>
             <button
               type="button"
               disabled={ctaDisabled}
               onClick={onCta}
-              className="tap w-full h-[52px] rounded-[16px] text-[15px] font-bold flex items-center justify-center disabled:opacity-45"
+              className="tap w-full h-[58px] rounded-[18px] text-[17px] font-bold flex items-center justify-center disabled:opacity-45"
               style={{ backgroundColor: 'var(--ac)', color: 'var(--acfg)' }}
             >
               {ctaLabel}
@@ -449,7 +483,7 @@ export const OnboardingVaultModal: React.FC = () => {
                   return (
                     <div
                       key={i}
-                      className="w-3.5 h-3.5 rounded-full transition-all"
+                      className={`w-4 h-4 rounded-full transition-all ${filled ? 'pin-dot-on' : ''}`}
                       style={
                         error && !filled
                           ? { backgroundColor: 'var(--bad)' }
@@ -1083,7 +1117,7 @@ export const OnboardingVaultModal: React.FC = () => {
                       return (
                         <div
                           key={i}
-                          className="w-3.5 h-3.5 rounded-full transition-all"
+                          className={`w-4 h-4 rounded-full transition-all ${filled ? 'pin-dot-on' : ''}`}
                           style={
                             filled
                               ? { backgroundColor: enteringDecoy ? 'var(--ac2)' : 'var(--ac)', boxShadow: 'inset 0 0 0 2px var(--ac2)' }

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronRight, Check } from 'lucide-react';
 import { L, t, type LocaleCode } from '../i18n';
 import { INTRO_ART } from './IntroArt';
@@ -69,6 +69,24 @@ export const IntroTour: React.FC<IntroTourProps> = ({ locale, onFinish }) => {
     setIndex((i) => Math.max(0, i - 1));
   }, []);
 
+  // Swipe left / right on phones, like any onboarding.
+  const touch = useRef<{ x: number; y: number } | null>(null);
+  const onTouchStart = (e: React.TouchEvent) => {
+    const t0 = e.touches[0];
+    touch.current = { x: t0.clientX, y: t0.clientY };
+  };
+  const onTouchEnd = (e: React.TouchEvent) => {
+    const start = touch.current;
+    touch.current = null;
+    if (!start) return;
+    const t1 = e.changedTouches[0];
+    const dx = t1.clientX - start.x;
+    const dy = t1.clientY - start.y;
+    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.3) return;
+    if (dx < 0) next();
+    else if (index > 0) prev();
+  };
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight') next();
@@ -88,7 +106,7 @@ export const IntroTour: React.FC<IntroTourProps> = ({ locale, onFinish }) => {
       <div
         role="dialog"
         aria-modal="true"
-        className="relative w-full max-w-[430px] h-full flex flex-col"
+        className="relative w-full max-w-[430px] h-full flex flex-col select-none"
         style={{ backgroundColor: 'var(--bg)', color: 'var(--tx)' }}
       >
         {/* Top bar: progress on the left, Skip on the top right */}
@@ -117,9 +135,11 @@ export const IntroTour: React.FC<IntroTourProps> = ({ locale, onFinish }) => {
         {/* Slide: animated stage on top, text and quick facts below */}
         <div
           key={index}
+          onTouchStart={onTouchStart}
+          onTouchEnd={onTouchEnd}
           className={`flex-1 min-h-0 flex flex-col px-5 overflow-hidden ${dir === 'next' ? 'anim-next' : 'anim-prev'}`}
         >
-          <div className="intro-stage relative rounded-[32px] overflow-hidden shrink-0 h-[clamp(150px,36vh,320px)] h-[clamp(150px,36dvh,320px)] [@media(max-height:680px)]:h-[clamp(140px,28dvh,320px)] flex items-center justify-center shadow-lg">
+          <div className="intro-stage relative rounded-[32px] overflow-hidden shrink-0 h-[clamp(150px,36vh,340px)] h-[clamp(150px,36dvh,340px)] [@media(max-height:680px)]:h-[clamp(130px,27dvh,320px)] [@media(max-height:560px)]:h-[110px] flex items-center justify-center shadow-lg">
             <div className="w-[88%] h-[88%]">
               <Art />
             </div>
@@ -161,19 +181,19 @@ export const IntroTour: React.FC<IntroTourProps> = ({ locale, onFinish }) => {
         {/* Controls */}
         <div
           className="px-5 pt-3 shrink-0 flex gap-3"
-          style={{ paddingBottom: 'max(24px, env(safe-area-inset-bottom))' }}
+          style={{ paddingBottom: 'max(20px, calc(env(safe-area-inset-bottom) + 8px))' }}
         >
           {index > 0 && (
             <button
               onClick={prev}
-              className="tap h-[56px] px-6 cru-btn-secondary text-[16px] font-semibold"
+              className="tap h-[56px] [@media(max-height:680px)]:h-[50px] px-6 cru-btn-secondary text-[16px] font-semibold"
             >
               {t('common.back')}
             </button>
           )}
           <button
             onClick={next}
-            className="tap flex-1 h-[56px] cru-btn-primary text-[16px] inline-flex items-center justify-center gap-1.5"
+            className="tap flex-1 h-[56px] [@media(max-height:680px)]:h-[50px] cru-btn-primary text-[16px] inline-flex items-center justify-center gap-1.5"
           >
             {last ? t('onb.cta') : t('common.next')}
             {!last && <ChevronRight className="w-5 h-5" />}
