@@ -33,5 +33,13 @@ export class TgApi {
     const r = await fetch(`https://api.telegram.org/bot${this.token}/sendDocument`, { method: 'POST', body: form });
     return (await r.json().catch(() => ({ ok: false }))) as { ok: boolean; description?: string; error_code?: number };
   }
+  /** Sets the bot's own profile photo (JPEG). Every call adds a new photo, so call it only when the logo changes. */
+  async setMyProfilePhoto(jpeg: Uint8Array) {
+    const form = new FormData();
+    form.set('photo', JSON.stringify({ type: 'static', photo: 'attach://logo' }));
+    form.set('logo', new Blob([jpeg as Uint8Array<ArrayBuffer>], { type: 'image/jpeg' }), 'logo.jpg');
+    const r = await fetch(`https://api.telegram.org/bot${this.token}/setMyProfilePhoto`, { method: 'POST', body: form });
+    return (await r.json().catch(() => ({ ok: false }))) as { ok: boolean; description?: string };
+  }
   fileUrl(path: string) { return `https://api.telegram.org/file/bot${this.token}/${path}`; }
 }

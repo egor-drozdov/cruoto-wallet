@@ -71,3 +71,7 @@ This document provides complete, up-to-date architectural and product context fo
 - Report: `docs/STAGE8_REPORT_RU.md`.
 - **Bot launch:** `bash bot/deploy.sh` (guide `docs/BOT_LAUNCH_RU.md`). `POST /api/backup` relays the encrypted .cruoto to the user's own bot chat (validated, 8 KB, 5/hour, never stored). Production build gets `VITE_REWARDS_API` from the GitHub repo variable; `vite.config.ts` swaps `*.workers.dev` in the CSP for that exact origin.
 - Vault creation asks for the password/PIN twice.
+
+## 7. Bot on own VPS (Dec 2026)
+- The bot/rewards server runs on the owner's Contabo VPS, not Cloudflare: `bot/node/server.ts` (Node HTTP + node:sqlite D1 adapter) in Docker container `cruoto-bot`, `/opt/cruoto-bot`, behind the existing `supabase-caddy` at `https://cruoto.185-174-254-50.sslip.io`. Deploy: `bash bot/vps/deploy.sh`. Other projects (QREMA, Business OS, Supabase) share that server and Caddy: never restart or reconfigure them.
+- Bot UI is a button menu (`bot/src/menu.ts`, 7 languages): wallet, invite, address, rewards, contact manager (relayed to ADMIN_IDS, nothing stored), help. Logo via `setMyProfilePhoto` (`POST /setup?avatar=1`).

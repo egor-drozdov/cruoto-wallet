@@ -29,6 +29,7 @@ export interface Env {
   ALLOWED_ORIGIN?: string;    // CORS origin of the Mini App, e.g. https://egor-drozdov.github.io
   BLOCKED_PHONE_PREFIXES?: string; // optional, digits, comma separated
   INITDATA_MAX_AGE?: string;  // seconds, default 86400
+  AVATAR_JPEG?: Uint8Array;   // bot logo (VPS server reads it from AVATAR_FILE); set by POST /setup?avatar=1
 }
 
 export function configFrom(env: Env): svc.Config {
@@ -194,13 +195,17 @@ export default {
       const nowSec = Math.floor(Date.now() / 1000);
       const tg = new TgApi(env.BOT_TOKEN);
       const ctx: svc.Ctx = { store: new D1Store(env.DB), cfg: configFrom(env), members: tg, nowSec, cache: memberCache };
-      try { await handleUpdate(update, { ctx, tg, miniAppUrl: env.MINI_APP_URL || 'https://egor-drozdov.github.io/cruoto-wallet/', admins: parseAdminIds(env.ADMIN_IDS) }); } catch { /* never retry-loop Telegram */ }
+      try { await handleUpdate(update, { ctx, tg, miniAppUrl: env.MINI_APP_URL || 'https://egor-drozdov.github.io/cruoto-wallet/', admins: parseAdminIds(env.ADMIN_IDS), botUsername: env.BOT_USERNAME }); } catch { /* never retry-loop Telegram */ }
       return new Response('OK');
     }
 
     if (url.pathname === '/setup' && request.method === 'POST') {
       const key = request.headers.get('X-Setup-Key') ?? '';
       if (!env.WEBHOOK_SECRET || key.length !== env.WEBHOOK_SECRET.length || !timingSafeEqualHex(key, env.WEBHOOK_SECRET)) return new Response('forbidden', { status: 403 });
+      if (url.searchParams.get('avatar') === '1') {
+        if (!env.AVATAR_JPEG) return json({ ok: false, error: 'no_avatar_file' }, 400, {});
+        return json(await new TgApi(env.BOT_TOKEN).setMyProfilePhoto(env.AVATAR_JPEG), 200, {});
+      }
       return setup(env, url.origin);
     }
 

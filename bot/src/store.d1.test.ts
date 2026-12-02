@@ -1,21 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { D1Store, type D1Like, type D1Stmt } from './store';
+import { D1Store, type D1Like } from './store';
 import * as svc from './service';
 
-// Runs the real SQL of D1Store against node's built-in SQLite through a D1-shaped adapter.
+// Runs the real SQL of D1Store against node's built-in SQLite through the same adapter the VPS server uses.
 async function open(): Promise<D1Like | null> {
-  let DatabaseSync: any;
-  try { ({ DatabaseSync } = await import('node:sqlite' as string)); } catch { return null; }
-  const db = new DatabaseSync(':memory:');
-  db.exec(readFileSync(new URL('../schema.sql', import.meta.url), 'utf8'));
-  const stmt = (sql: string, params: unknown[] = []): D1Stmt => ({
-    bind: (...v) => stmt(sql, v),
-    run: async () => { const r = db.prepare(sql).run(...params); return { meta: { changes: Number(r.changes), last_row_id: Number(r.lastInsertRowid) } }; },
-    first: async <T>() => (db.prepare(sql).get(...params) as T) ?? null,
-    all: async <T>() => ({ results: db.prepare(sql).all(...params) as T[] }),
-  });
-  return { prepare: (sql: string) => stmt(sql) };
+  try {
+    const { openDatabase, sqliteD1 } = await import('../node/server');
+    return sqliteD1(openDatabase(':memory:', readFileSync(new URL('../schema.sql', import.meta.url), 'utf8')));
+  } catch {
+    return null;
+  }
 }
 
 describe('D1Store (sqlite)', () => {

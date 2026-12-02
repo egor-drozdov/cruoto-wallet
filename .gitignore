@@ -11,3 +11,4 @@ bot/.dev.vars
 bot/.wrangler/
 .wrangler/
 bot/.secrets.local
+bot/node/dist/

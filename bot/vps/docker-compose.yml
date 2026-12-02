@@ -1,0 +1,33 @@
+# Cruoto bot + rewards server on the VPS. Lives in /opt/cruoto-bot, joins the network of the existing
+# Caddy (supabase-caddy), which terminates HTTPS and proxies cruoto.<ip>.sslip.io to this container.
+services:
+  bot:
+    image: node:24-alpine
+    container_name: cruoto-bot
+    restart: unless-stopped
+    user: "1000:1000"
+    working_dir: /app
+    command: ["node", "server.mjs"]
+    env_file: .env
+    environment:
+      DB_FILE: /data/cruoto.sqlite
+      SCHEMA_FILE: /app/schema.sql
+      PORT: "8787"
+      AVATAR_FILE: /app/avatar.jpg
+    volumes:
+      - ./server.mjs:/app/server.mjs:ro
+      - ./schema.sql:/app/schema.sql:ro
+      - ./avatar.jpg:/app/avatar.jpg:ro
+      - ./data:/data
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8787/healthz"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks: [proxy]
+
+networks:
+  proxy:
+    name: supabase_default
+    external: true
