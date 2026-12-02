@@ -52,17 +52,22 @@ const PurpleKeypad: React.FC<{
           <ChevronDown className="w-[18px] h-[18px] stroke-[2.2]" />
         </div>
 
-        {keys.map((k) => (
+        {keys.map((k) =>
+          k === '.' ? (
+            <div key={k} aria-hidden="true" />
+          ) : (
           <button
             key={k}
             type="button"
-            onClick={() => (k === 'back' ? onBackspace() : k !== '.' ? onDigit(k) : undefined)}
+            onClick={() => (k === 'back' ? onBackspace() : onDigit(k))}
+            aria-label={k === 'back' ? L('Delete') : k}
             className="tap h-[52px] flex items-center justify-center text-[24px] font-medium select-none"
             style={{ color: 'var(--keypad-fg)' }}
           >
             {k === 'back' ? <Delete className="w-6 h-6 stroke-[1.8]" /> : k}
           </button>
-        ))}
+          )
+        )}
 
         {ctaLabel && onCta && (
           <div className="absolute left-6 right-6 bottom-5">
@@ -183,6 +188,9 @@ export const LegalShieldModal: React.FC = () => {
                   <button
                     key={idx}
                     type="button"
+                    role="checkbox"
+                    aria-checked={checked}
+                    aria-label={st.short}
                     onClick={() => toggle(idx)}
                     className="tap w-full cru-card p-4 flex items-start gap-3.5 text-left"
                   >
@@ -533,7 +541,8 @@ export const OnboardingVaultModal: React.FC = () => {
   const activeSecret = enteringDecoy ? decoyPin : primaryPin;
   const strength = evaluateSecretStrength(primaryPin, secretMode);
   const minRequired = secretMode === 'password' ? 8 : 6;
-  const canSubmitSecret = !busy && primaryPin.length >= minRequired;
+  // A Weak secret (123456, password, a birthday...) cannot protect the vault, so it is refused.
+  const canSubmitSecret = !busy && primaryPin.length >= minRequired && strength.score > 0;
 
   const strengthColor =
     strength.score === 0
@@ -816,6 +825,11 @@ export const OnboardingVaultModal: React.FC = () => {
                   setError('');
                 }}
                 placeholder={L('canyon bright orbit velvet...')}
+                spellCheck={false}
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="none"
+                data-gramm="false"
                 className="w-full cru-input p-4 text-[14px]"
               />
               {error && (

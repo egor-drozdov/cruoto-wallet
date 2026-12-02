@@ -10,6 +10,7 @@ import { estimateTransferFee, type FeeEstimate } from '../../services/chains/fee
 import { TokenPicker } from '../TokenPicker';
 import { CoinIcon } from '../CoinIcon';
 import { t as tr, L } from '../../i18n';
+import { accountLabel } from '../../utils/labels';
 import type { TokenAsset } from '../../types/wallet';
 
 export const SendModal: React.FC = () => {
@@ -290,7 +291,7 @@ export const SendModal: React.FC = () => {
                     className="tap px-3 h-8 rounded-[10px] text-[12px] font-semibold shrink-0"
                     style={{ backgroundColor: 'var(--t3)', color: 'var(--ac2)' }}
                   >
-                    {acc.name}
+                    {accountLabel(acc.name)}
                   </button>
                 );
               })}

@@ -108,6 +108,9 @@ interface WalletContextValue {
   setSoundEnabled: (v: boolean) => void;
 
   tokens: TokenAsset[];
+  /** Tokens of the watched address (empty when not watching). */
+  watchTokens: TokenAsset[];
+  removeWatchOnly: (id: string) => void;
   nfts: NftAsset[];
   txs: TxRecord[];
   gasStatus: GasStatus;
@@ -538,6 +541,21 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     [setWatchOnlyAccounts]
   );
   const selectWatchOnly = useCallback((id: string | null) => setActiveWatchOnlyId(id), []);
+  // Remember the last known value of a watched address so the list shows it without opening it.
+  const watchedTotal = activeWatchOnly ? portfolio.totalPortfolioUsd : 0;
+  useEffect(() => {
+    if (!activeWatchOnly || watchedTotal <= 0) return;
+    if (Math.abs(activeWatchOnly.cachedUsdValue - watchedTotal) < 0.01) return;
+    setWatchOnlyAccounts((prev) => prev.map((w) => (w.id === activeWatchOnly.id ? { ...w, cachedUsdValue: watchedTotal } : w)));
+  }, [activeWatchOnly, watchedTotal, setWatchOnlyAccounts]);
+
+  const removeWatchOnly = useCallback(
+    (id: string) => {
+      setWatchOnlyAccounts((prev) => prev.filter((w) => w.id !== id));
+      setActiveWatchOnlyId((cur) => (cur === id ? null : cur));
+    },
+    [setWatchOnlyAccounts]
+  );
 
   const addSavingsGoal = useCallback(
     (g: Omit<SavingsGoal, 'id' | 'createdAt'>) => {
@@ -643,6 +661,8 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         soundEnabled: settings.soundEnabled,
         setSoundEnabled,
         tokens: portfolio.tokens,
+        watchTokens: portfolio.watchTokens,
+        removeWatchOnly,
         nfts: portfolio.nfts,
         txs: transactions.txs,
         gasStatus: portfolio.gasStatus,

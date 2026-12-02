@@ -21,11 +21,12 @@ import {
   Clock,
   ChevronRight,
   Target,
+  Trash2,
 } from 'lucide-react';
 import { useWallet } from '../context/WalletContext';
 import { BRAND_CONFIG } from '../config/brand';
 import { formatCurrency } from '../services/blockchainRpc';
-import { formatChangePct } from '../utils/format';
+import { formatAmount, formatChangePct } from '../utils/format';
 import { t as tr, L } from '../i18n';
 import { CoinIcon } from './CoinIcon';
 import { MarketList } from './MarketList';
@@ -33,6 +34,8 @@ import { ExploreHome } from './home/ExploreHome';
 import { WalletStatus } from './WalletStatus';
 import { PINNED_TOKEN_IDS } from '../services/chains/catalog';
 import { fetchChainHistory } from '../services/chains/history';
+import { watchAsAccount } from '../services/chains/balances';
+import { classifyAddress } from '../services/addressing';
 import type { TxRecord } from '../types/wallet';
 import { useSavingsGoals } from '../hooks/useSavingsGoals';
 import { totalEarmarked } from '../services/goals';
@@ -60,7 +63,9 @@ export const WalletTab: React.FC = () => {
     watchOnlyAccounts,
     addWatchOnly,
     selectWatchOnly,
-    tokens,
+    tokens: ownTokens,
+    watchTokens,
+    removeWatchOnly,
     nfts,
     txs,
     gasStatus,
@@ -82,18 +87,22 @@ export const WalletTab: React.FC = () => {
     showToast,
   } = useWallet();
 
+  // While watching someone else's address, every number on this screen is about that address.
+  const tokens = activeWatchOnly ? watchTokens : ownTokens;
+  const historyAccount = useMemo(
+    () => (activeWatchOnly ? watchAsAccount(activeWatchOnly) : isUnlocked ? activeAccount : null),
+    [activeWatchOnly, activeAccount, isUnlocked]
+  );
   const [view, setView] = useState<'tokens' | 'nfts' | 'whales'>('tokens');
   const [chainTxs, setChainTxs] = useState<TxRecord[]>([]);
   const [historyOpen, setHistoryOpen] = useState(false);
   const { goals } = useSavingsGoals();
   useEffect(() => {
-    if (!activeAccount || !isUnlocked) {
-      setChainTxs([]);
-      return;
-    }
+    setChainTxs([]);
+    if (!historyAccount) return;
     let stopped = false;
     const load = async () => {
-      const rows = await fetchChainHistory(activeAccount);
+      const rows = await fetchChainHistory(historyAccount);
       if (!stopped) setChainTxs(rows.map((r) => ({ ...r, id: `chain-${r.chain}-${r.hash}-${r.symbol}` })));
     };
     load();
@@ -102,14 +111,40 @@ export const WalletTab: React.FC = () => {
       stopped = true;
       window.clearInterval(timer);
     };
-  }, [activeAccount, isUnlocked]);
-  const activity = useMemo(() => mergeActivity(txs, chainTxs), [txs, chainTxs]);
+  }, [historyAccount]);
+  const activity = useMemo(() => mergeActivity(activeWatchOnly ? [] : txs, chainTxs), [txs, chainTxs, activeWatchOnly]);
 
   const [showMoreTools, setShowMoreTools] = useState(false);
   const [showCustomImport, setShowCustomImport] = useState(false);
   const [whaleLabel, setWhaleLabel] = useState('');
   const [whaleAddr, setWhaleAddr] = useState('');
   const [customContract, setCustomContract] = useState('');
+
+  /** Send, Receive and Swap always act on the user's own wallet: leave watch mode first and say so. */
+  const ownWallet = (fn: () => void) => {
+    if (activeWatchOnly) {
+      selectWatchOnly(null);
+      showToast(L('Back to your wallet. Watched addresses are view-only.'));
+    }
+    fn();
+  };
+
+  const addWhale = () => {
+    const address = whaleAddr.trim();
+    const chain = classifyAddress(address);
+    if (!chain) {
+      showToast(L('This does not look like a TON, EVM, TRON or Bitcoin address.'));
+      return;
+    }
+    if (watchOnlyAccounts.some((w) => w.address.toLowerCase() === address.toLowerCase())) {
+      showToast(L('This address is already on your list.'));
+      return;
+    }
+    addWatchOnly({ label: whaleLabel.trim().slice(0, 40) || L('Tracked wallet'), address, chain, cachedUsdValue: 0 });
+    setWhaleLabel('');
+    setWhaleAddr('');
+    showToast(L('Added to Watch-Only Whale Watcher.'));
+  };
 
   const handleInstallShortcut = () => {
     const tg = (window as unknown as { Telegram?: { WebApp?: { addToHomeScreen?: () => void } } }).Telegram?.WebApp;
@@ -189,7 +224,7 @@ export const WalletTab: React.FC = () => {
                 <span style={{ color: ch.tone === 'neutral' ? 'var(--tx2)' : 'var(--ac2)' }}>
                   {ch.tone === 'neutral'
                     ? formatCurrency(0, currency, privacyMode)
-                    : `${delta24hUsd >= 0 ? '+' : ''}${formatCurrency(delta24hUsd, currency, privacyMode)}`}
+                    : `${delta24hUsd >= 0 ? '+' : '−'}${formatCurrency(Math.abs(delta24hUsd), currency, privacyMode)}`}
                 </span>
                 <span style={{ color: ch.color }}>{ch.text}</span>
               </>
@@ -234,9 +269,9 @@ export const WalletTab: React.FC = () => {
       {/* 4 Signature Lime Squircle Action Tiles (Send / Receive / Swap / Tools) */}
       <div className="grid grid-cols-4 gap-2.5">
         {[
-          { label: tr('wallet.send'), icon: ArrowUpRight, action: () => openModal('send', true) },
-          { label: tr('wallet.receive'), icon: ArrowDownLeft, action: () => openModal('receive', false) },
-          { label: tr('wallet.swap'), icon: ArrowLeftRight, action: () => setActiveTab('swap') },
+          { label: tr('wallet.send'), icon: ArrowUpRight, action: () => ownWallet(() => openModal('send', true)) },
+          { label: tr('wallet.receive'), icon: ArrowDownLeft, action: () => ownWallet(() => openModal('receive', false)) },
+          { label: tr('wallet.swap'), icon: ArrowLeftRight, action: () => ownWallet(() => setActiveTab('swap')) },
           {
             label: showMoreTools ? tr('wallet.less') : tr('wallet.tools'),
             icon: Grid2x2,
@@ -372,7 +407,7 @@ export const WalletTab: React.FC = () => {
                     <div className="text-[13px] mt-0.5 truncate tabular-nums" style={{ color: 'var(--tx2)' }}>
                       {privacyMode
                         ? '•••'
-                        : `${t.balance.toFixed(t.balance > 0 ? 4 : 2)} ${t.symbol}`}{' '}
+                        : `${t.balance > 0 ? formatAmount(t.balance) : '0.00'} ${t.symbol}`}{' '}
                       · {t.chain}
                     </div>
                     {totalEarmarked(goals, t.id) > 0 && !privacyMode && (
@@ -461,7 +496,7 @@ export const WalletTab: React.FC = () => {
               className="tap w-full h-11 rounded-[14px] text-[13px] font-semibold"
               style={{ backgroundColor: 'var(--t3)', color: 'var(--ac2)' }}
             >
-              ← Return to My Personal Wallet
+              ← {L('Back to my wallet')}
             </button>
           )}
 
@@ -480,10 +515,10 @@ export const WalletTab: React.FC = () => {
             </div>
           ) : (
             watchOnlyAccounts.map((w) => (
+              <div key={w.id} className="flex items-stretch gap-2">
               <button
-                key={w.id}
                 onClick={() => selectWatchOnly(w.id)}
-                className="tap w-full cru-card p-3.5 flex items-center justify-between text-left"
+                className="tap flex-1 min-w-0 cru-card p-3.5 flex items-center justify-between text-left"
                 style={
                   activeWatchOnly?.id === w.id
                     ? { boxShadow: 'inset 0 0 0 1.5px var(--ac2)' }
@@ -493,13 +528,22 @@ export const WalletTab: React.FC = () => {
                 <div>
                   <div className="text-[15px] font-semibold">{w.label}</div>
                   <div className="text-[12px] font-mono mt-0.5" style={{ color: 'var(--tx2)' }}>
-                    {w.address.slice(0, 10)}...{w.address.slice(-6)} · {w.chain}
+                    {w.address.slice(0, 6)}…{w.address.slice(-4)} · {w.chain}
                   </div>
                 </div>
                 <div className="text-[14px] font-bold" style={{ color: 'var(--ac2)' }}>
                   {formatCurrency(w.cachedUsdValue, currency)}
                 </div>
               </button>
+              <button
+                onClick={() => removeWatchOnly(w.id)}
+                aria-label={L('Stop watching')}
+                className="tap cru-card w-11 shrink-0 flex items-center justify-center"
+                style={{ color: 'var(--tx2)' }}
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+              </div>
             ))
           )}
 
@@ -515,22 +559,15 @@ export const WalletTab: React.FC = () => {
               <input
                 value={whaleAddr}
                 onChange={(e) => setWhaleAddr(e.target.value)}
-                placeholder={L('TON or EVM address')}
+                placeholder={L('TON, EVM, TRON or Bitcoin address')}
+                spellCheck={false}
+                autoComplete="off"
+                autoCapitalize="none"
                 className="flex-1 cru-input px-3 h-11 text-[13px] font-mono"
               />
               <button
-                onClick={() => {
-                  if (!whaleAddr.trim()) return;
-                  addWatchOnly({
-                    label: whaleLabel.trim() || 'Tracked Whale',
-                    address: whaleAddr.trim(),
-                    chain: whaleAddr.startsWith('0x') ? 'EVM' : 'TON',
-                    cachedUsdValue: 0,
-                  });
-                  setWhaleLabel('');
-                  setWhaleAddr('');
-                  showToast(L('Added to Watch-Only Whale Watcher.'));
-                }}
+                onClick={addWhale}
+                disabled={!whaleAddr.trim()}
                 className="tap cru-btn-primary px-4 h-11 text-[13px]"
               >
                 {L('Track')}

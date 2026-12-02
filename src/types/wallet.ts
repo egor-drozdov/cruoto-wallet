@@ -23,7 +23,7 @@ export interface WatchOnlyAccount {
   id: string;
   label: string;
   address: string;
-  chain: 'TON' | 'EVM';
+  chain: 'TON' | 'EVM' | 'TRON' | 'BITCOIN';
   cachedUsdValue: number;
 }
 

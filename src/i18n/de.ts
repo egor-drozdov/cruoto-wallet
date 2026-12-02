@@ -107,10 +107,10 @@ export const de: PartialDict = {
     'Keine Registrierung, keine E-Mail. Deine geheime Phrase liegt nur verschlüsselt auf deinem Handy. Die App spricht direkt mit öffentlichen Blockchains.',
   'onb.s3.title': 'Eine Phrase, viele Netzwerke',
   'onb.s3.body':
-    'Eine Phrase aus 12 oder 24 Wörtern liefert dir Adressen in TON, Ethereum, Base und Arbitrum. TON und EVM sind zwei verschiedene Blockchain-Familien, Cruoto verwaltet beide.',
+    'Eine Phrase aus 12 oder 24 Wörtern gibt dir Adressen in 8 Netzwerken: TON, Ethereum, Base, Arbitrum, BNB Chain, Polygon, TRON und Bitcoin. Cruoto verwaltet alle in einer Wallet.',
   'onb.s4.title': 'Tauschen, senden, verdienen',
   'onb.s4.body':
-    'Tausche Token, sende Krypto an jede Adresse oder per Geschenklink und vergleiche Renditen von Drittprotokollen. Alles in vier Tabs.',
+    'Tausche Token, sende Krypto an jede Adresse oder per Geschenklink und vergleiche Renditen von Drittprotokollen. Alles in fünf Tabs.',
   'onb.s5.title': '$CRU-Belohnungen',
   'onb.s5.body':
     'Mit $CRU sinken deine Gebühren und Boni werden freigeschaltet. Der Token ist noch nicht gestartet, daher ist alles mit Preview eine Demo.',
@@ -175,10 +175,10 @@ export const de: PartialDict = {
     'Die obere Karte zeigt den Gesamtwert deines Besitzes in allen Netzwerken. Preise kommen von Binance, mit DefiLlama und CoinGecko als Reserve, und können eine Minute verzögert sein.',
   'guide.wallet.2.t': 'Senden und empfangen',
   'guide.wallet.2.b':
-    'Empfangen zeigt deine Adresse und einen QR-Code. Wähle vor dem Senden das richtige Netzwerk: Eine TON-Adresse funktioniert nur in TON, eine 0x-Adresse in Ethereum, Base und Arbitrum. Ein falsches Netzwerk kann zum Verlust führen.',
+    'Empfangen zeigt deine Adresse und einen QR-Code. Wähle vor dem Senden das richtige Netzwerk: Eine TON-Adresse funktioniert nur in TON, eine 0x-Adresse in Ethereum, Base, Arbitrum, BNB Chain und Polygon. Ein falsches Netzwerk kann zum Verlust führen.',
   'guide.wallet.3.t': 'TON und EVM einfach erklärt',
   'guide.wallet.3.b':
-    'TON ist die Blockchain rund um Telegram, ihre Adressen beginnen mit UQ oder EQ. EVM ist eine Familie von Netzwerken (Ethereum, Base, Arbitrum) mit einer gemeinsamen 0x-Adresse. Eine Wiederherstellungsphrase steuert beide.',
+    'TON ist die Blockchain rund um Telegram, ihre Adressen beginnen mit UQ oder EQ. EVM ist eine Familie von Netzwerken (Ethereum, Base, Arbitrum, BNB Chain, Polygon) mit einer gemeinsamen 0x-Adresse. Eine Wiederherstellungsphrase steuert beide.',
   'guide.swap.1.t': 'Zwei Token wählen',
   'guide.swap.1.b':
     'Wähle, womit du zahlst und was du erhalten willst. Der Kurs ist ein Live-Kurs, wenn verfügbar, sonst eine Richtschätzung.',
@@ -485,6 +485,6 @@ export const de: PartialDict = {
   "act.pending": "Ausstehend",
   "act.failed": "Fehlgeschlagen",
   "act.simulated": "Simulation",
-  "act.count": "{n} Transaktionen",
+  "act.count": "Alle ({n})",
   "act.showAll": "Alle anzeigen",
 };

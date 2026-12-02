@@ -107,10 +107,10 @@ export const es: PartialDict = {
     'Sin registro ni correo. Tu frase secreta vive solo en tu teléfono, cifrada. La app habla directamente con las blockchains públicas.',
   'onb.s3.title': 'Una frase, muchas redes',
   'onb.s3.body':
-    'Una frase de 12 o 24 palabras te da direcciones en TON, Ethereum, Base y Arbitrum. TON y EVM son dos familias distintas de blockchains y Cruoto gestiona ambas.',
+    'Una frase de 12 o 24 palabras te da direcciones en 8 redes: TON, Ethereum, Base, Arbitrum, BNB Chain, Polygon, TRON y Bitcoin. Cruoto las reúne en una sola billetera.',
   'onb.s4.title': 'Intercambia, envía, gana',
   'onb.s4.body':
-    'Intercambia tokens, envía cripto a cualquier dirección o con un enlace regalo y compara rendimientos de protocolos de terceros. Todo en cuatro pestañas.',
+    'Intercambia tokens, envía cripto a cualquier dirección o con un enlace regalo y compara rendimientos de protocolos de terceros. Todo en cinco pestañas.',
   'onb.s5.title': 'Recompensas en $CRU',
   'onb.s5.body':
     'Tener $CRU reduce tus comisiones y desbloquea bonos. El token aún no se ha lanzado, así que todo lo marcado como Preview es una demostración.',
@@ -175,10 +175,10 @@ export const es: PartialDict = {
     'La tarjeta superior muestra el valor total de todo lo que tienes en todas las redes. Los precios vienen de Binance, con DefiLlama y CoinGecko de respaldo, y pueden tardar un minuto.',
   'guide.wallet.2.t': 'Enviar y recibir',
   'guide.wallet.2.b':
-    'Recibir muestra tu dirección y un código QR. Antes de enviar elige la red correcta: una dirección TON solo funciona en TON y una dirección 0x funciona en Ethereum, Base y Arbitrum. Una red equivocada puede hacerte perder fondos.',
+    'Recibir muestra tu dirección y un código QR. Antes de enviar elige la red correcta: una dirección TON solo funciona en TON y una dirección 0x funciona en Ethereum, Base, Arbitrum, BNB Chain y Polygon. Una red equivocada puede hacerte perder fondos.',
   'guide.wallet.3.t': 'TON y EVM en palabras sencillas',
   'guide.wallet.3.b':
-    'TON es la blockchain creada en torno a Telegram y sus direcciones empiezan por UQ o EQ. EVM es una familia de redes (Ethereum, Base, Arbitrum) que comparten una dirección 0x. Una sola frase de recuperación controla ambas.',
+    'TON es la blockchain creada en torno a Telegram y sus direcciones empiezan por UQ o EQ. EVM es una familia de redes (Ethereum, Base, Arbitrum, BNB Chain, Polygon) que comparten una dirección 0x. Una sola frase de recuperación controla ambas.',
   'guide.swap.1.t': 'Elige dos tokens',
   'guide.swap.1.b':
     'Elige con qué pagas y qué quieres recibir. La tasa es una cotización en vivo cuando está disponible y una estimación orientativa si no.',
@@ -485,6 +485,6 @@ export const es: PartialDict = {
   "act.pending": "Pendiente",
   "act.failed": "Fallida",
   "act.simulated": "Simulación",
-  "act.count": "{n} transacciones",
+  "act.count": "Todas ({n})",
   "act.showAll": "Mostrar todo",
 };

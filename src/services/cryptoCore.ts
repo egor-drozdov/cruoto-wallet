@@ -28,12 +28,40 @@ export interface SecretStrengthResult {
  * - PIN mode: 6–12 digits (8+ recommended).
  * - Password mode: 8+ characters with mixed classes recommended.
  */
+// Passwords and PINs that attackers try first. Rated Weak, so they cannot protect a vault.
+const COMMON_SECRETS = new Set([
+  'password', 'password1', 'password12', 'password123', 'passw0rd', 'p@ssw0rd', 'p@ssword',
+  'qwerty123', 'qwertyuiop', 'qwerty12345', '1q2w3e4r', '1q2w3e4r5t', 'zaq12wsx', 'iloveyou',
+  'admin123', 'welcome1', 'letmein1', 'monkey123', 'football', 'baseball', 'superman',
+  'sunshine', 'princess', 'trustno1', 'abcd1234', 'abc12345', 'asdfghjkl', 'asdf1234',
+  'changeme', 'cruoto123', 'bitcoin123', 'crypto123', 'wallet123', 'ytrewq123', 'parol123',
+  '11111111', '12341234', '12121212', '11223344', '88888888', '00000000', '696969',
+  '121212', '112233', '123123', '123321', '654321', '159753', '147258', '147258369',
+  '159357', '789456', '789456123', '520520', '131313', '777777', '666666', '000000',
+]);
+
+function isTrivialSecret(secret: string): boolean {
+  const s = secret.toLowerCase();
+  if (COMMON_SECRETS.has(s)) return true;
+  if (/^(.)\1+$/.test(s)) return true; // aaaaaaaa, 111111
+  if (/^(.{1,3})\1{2,}$/.test(s)) return true; // ababab, 123123123
+  const digits = '01234567890123456789';
+  const letters = 'abcdefghijklmnopqrstuvwxyz';
+  const rows = 'qwertyuiopasdfghjklzxcvbnm';
+  for (const seq of [digits, letters, rows]) {
+    if (s.length >= 6 && (seq.includes(s) || seq.split('').reverse().join('').includes(s))) return true;
+  }
+  return false;
+}
+
 export function evaluateSecretStrength(secret: string, mode: 'pin' | 'password'): SecretStrengthResult {
   const len = secret.length;
   if (mode === 'pin') {
     const uniqueDigits = new Set(secret.split('')).size;
-    const isSequential = /^012345|123456|234567|345678|456789|987654|654321/.test(secret);
-    if (len < 6 || uniqueDigits <= 2 || isSequential) {
+    const isSequential = /012345|123456|234567|345678|456789|987654|876543|765432|654321|543210/.test(secret);
+    // 19xx/20xx birth-year style PINs such as 011990 or 19900101
+    const looksLikeDate = /^(0[1-9]|[12]\d|3[01])(0[1-9]|1[0-2])(19|20)?\d\d$/.test(secret) || /^(19|20)\d\d(0[1-9]|1[0-2])(0[1-9]|[12]\d|3[01])$/.test(secret);
+    if (len < 6 || uniqueDigits <= 2 || isSequential || isTrivialSecret(secret) || looksLikeDate) {
       return {
         score: 0,
         label: 'Weak',
@@ -72,6 +100,14 @@ export function evaluateSecretStrength(secret: string, mode: 'pin' | 'password')
       label: 'Weak',
       isRecommended: false,
       hint: L('Password must be at least 8 characters.'),
+    };
+  }
+  if (isTrivialSecret(secret) || /^[a-z]+\d{0,4}$/i.test(secret) && COMMON_SECRETS.has(secret.toLowerCase().replace(/\d+$/, ''))) {
+    return {
+      score: 0,
+      label: 'Weak',
+      isRecommended: false,
+      hint: L('This password is one of the first that attackers try. Choose another.'),
     };
   }
   let classes = 0;
@@ -337,8 +373,11 @@ export async function importCruotoKeyfile(fileContent: string, password: string)
       iterations?: number;
     };
     if (parsed.format !== 'CRUOTO_ENCRYPTED_KEYFILE_V1') return null;
+    // The file may come from anyone: refuse absurd KDF settings (tiny = weak, huge = freezes the app).
+    const iterations = parsed.iterations ?? 120_000;
+    if (!Number.isInteger(iterations) || iterations < 100_000 || iterations > 5_000_000) return null;
     const raw = await decryptPayload(
-      { ...parsed, iterations: parsed.iterations ?? 120_000 },
+      { ...parsed, iterations },
       password
     );
     if (!raw) return null;

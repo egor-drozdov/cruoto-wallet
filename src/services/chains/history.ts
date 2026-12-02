@@ -276,7 +276,9 @@ async function bitcoinHistory(address: string): Promise<ChainTx[]> {
 
 /** Recent on-chain history for an account across the networks that have a free, browser-friendly API. */
 export async function fetchChainHistory(account: DerivedAccount): Promise<ChainTx[]> {
-  const jobs: Promise<ChainTx[]>[] = [tonHistory(account.tonAddress), ethereumHistory(account.evmAddress)];
+  const jobs: Promise<ChainTx[]>[] = [];
+  if (account.tonAddress) jobs.push(tonHistory(account.tonAddress));
+  if (account.evmAddress) jobs.push(ethereumHistory(account.evmAddress));
   if (account.tronAddress) jobs.push(tronHistory(account.tronAddress));
   if (account.btcAddress) jobs.push(bitcoinHistory(account.btcAddress));
   const results = await Promise.allSettled(jobs);

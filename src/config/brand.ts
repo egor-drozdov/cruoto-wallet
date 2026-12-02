@@ -155,7 +155,8 @@ export const BRAND_CONFIG = {
       'https://1rpc.io/matic',
     ],
     // REST endpoints (not JSON-RPC): Tron full node HTTP API and Bitcoin explorer APIs.
-    TRON: ['https://api.trongrid.io'],
+    // TronGrid first (has the TRC-20 list); PublicNode is the key-free fallback when TronGrid answers 429.
+    TRON: ['https://api.trongrid.io', 'https://tron-rpc.publicnode.com'],
     BITCOIN: ['https://mempool.space/api', 'https://blockstream.info/api'],
   },
 

@@ -1,3 +1,4 @@
+import { formatAmount } from '../../utils/format';
 import React from 'react';
 import { ArrowUpRight, ArrowDownLeft, ArrowLeftRight, ExternalLink } from 'lucide-react';
 import { t as tr, L } from '../../i18n';
@@ -33,7 +34,14 @@ export const TxRow: React.FC<Props> = ({ tx, onOpen, withExplorer, timeOnly, ind
   const when = new Date(tx.timestamp);
   const stamp = timeOnly
     ? when.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-    : when.toLocaleString([], { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+    : when.toLocaleString([], {
+        day: '2-digit',
+        month: '2-digit',
+        // Older transfers show the year, so a 2024 transfer is not mistaken for this week's.
+        year: when.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined,
+        hour: '2-digit',
+        minute: '2-digit',
+      });
   const url = withExplorer ? txExplorerUrl(tx) : null;
 
   return (
@@ -56,7 +64,7 @@ export const TxRow: React.FC<Props> = ({ tx, onOpen, withExplorer, timeOnly, ind
         <div className="text-right shrink-0">
           <div className="text-[14px] font-semibold tabular-nums" style={{ color: incoming ? 'var(--ok)' : undefined }}>
             {incoming ? '+' : tx.type === 'send' ? '−' : ''}
-            {Number(tx.amount.toFixed(6))} {tx.symbol.includes('→') ? '' : tx.symbol}
+            {formatAmount(tx.amount)} {tx.symbol.includes('→') ? '' : tx.symbol}
           </div>
           <div className="text-[11px] font-semibold mt-0.5" style={{ color: statusColor }}>
             {statusLabel}

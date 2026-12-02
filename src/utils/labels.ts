@@ -32,3 +32,8 @@ export function strengthLabel(label: 'Weak' | 'Fair' | 'Strong' | 'Very strong')
       return L('Very strong');
   }
 }
+
+/** Account names stored in English by default ("Main Account") follow the interface language. */
+export function accountLabel(name: string): string {
+  return name === 'Main Account' ? L('Main account') : name;
+}

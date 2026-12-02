@@ -114,10 +114,10 @@ export const en = {
     'No sign-up and no email. Your secret phrase lives only on your phone, encrypted. The app talks straight to public blockchains.',
   'onb.s3.title': 'One phrase, many networks',
   'onb.s3.body':
-    'One 12 or 24-word phrase gives you addresses on TON, Ethereum, Base and Arbitrum. TON and EVM are two different families of blockchains, and Cruoto manages both for you.',
+    'One 12 or 24-word phrase gives you addresses on 8 networks: TON, Ethereum, Base, Arbitrum, BNB Chain, Polygon, TRON and Bitcoin. Cruoto keeps them all in one wallet.',
   'onb.s4.title': 'Swap, send, earn',
   'onb.s4.body':
-    'Swap tokens, send crypto to any address or with a gift link, and compare yields on third-party protocols. Everything lives in four tabs.',
+    'Swap tokens, send crypto to any address or with a gift link, and compare yields on third-party protocols. Everything lives in five tabs.',
   'onb.s5.title': '$CRU rewards',
   'onb.s5.body':
     'Holding $CRU lowers your fees and unlocks bonuses. The token has not launched yet, so everything marked Preview is a demo.',
@@ -189,10 +189,10 @@ export const en = {
     'The top card shows the total value of everything you hold across all networks. Prices come from Binance, with DefiLlama and CoinGecko as backups, and can be delayed by a minute.',
   'guide.wallet.2.t': 'Send and receive',
   'guide.wallet.2.b':
-    'Receive shows your address and a QR code. Before you send, pick the right network: a TON address works only on TON, a 0x address works on Ethereum, Base and Arbitrum. A wrong network can lose funds.',
+    'Receive shows your address and a QR code. Before you send, pick the right network: a TON address works only on TON, a 0x address works on Ethereum, Base, Arbitrum, BNB Chain and Polygon. A wrong network can lose funds.',
   'guide.wallet.3.t': 'TON and EVM in plain words',
   'guide.wallet.3.b':
-    'TON is the blockchain built around Telegram, its addresses start with UQ or EQ. EVM is a family of networks (Ethereum, Base, Arbitrum) that share one 0x address. One recovery phrase controls both.',
+    'TON is the blockchain built around Telegram, its addresses start with UQ or EQ. EVM is a family of networks (Ethereum, Base, Arbitrum, BNB Chain, Polygon) that share one 0x address. One recovery phrase controls both.',
   'guide.swap.1.t': 'Pick two tokens',
   'guide.swap.1.b':
     'Choose what you pay with and what you want to receive. The rate is a live quote when available and an indicative estimate otherwise.',
@@ -509,7 +509,7 @@ export const en = {
   "act.pending": "Pending",
   "act.failed": "Failed",
   "act.simulated": "Simulation",
-  "act.count": "{n} transactions",
+  "act.count": "All ({n})",
   "act.showAll": "Show all",
 } as const;
 

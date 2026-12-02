@@ -116,8 +116,9 @@ export const SettingsModal: React.FC = () => {
       showToast(L('Unlock your wallet first to export an encrypted .cruoto keyfile.'));
       return;
     }
-    if (backupPass.length < 6) {
-      showToast(L('Use a backup password of at least 6 characters.'));
+    // The .cruoto file often ends up in a cloud or a chat, where anyone can try passwords offline.
+    if (backupPass.length < 10 || evaluateSecretStrength(backupPass, 'password').score === 0) {
+      showToast(L('Use a backup password of at least 10 characters that is not a common one.'));
       return;
     }
     const json = await exportCruotoKeyfile(mnemonic, backupPass);
@@ -411,7 +412,7 @@ export const SettingsModal: React.FC = () => {
                 className="flex-1 cru-input px-3 h-10 text-[13px]"
               />
               <button
-                disabled={updatingPin || newSecret.length < 8}
+                disabled={updatingPin || newSecret.length < 8 || newSecretStrength.score === 0}
                 onClick={handleUpdateSecret}
                 className="tap cru-btn-primary px-4 h-10 text-[13px] disabled:opacity-40"
               >
@@ -490,7 +491,7 @@ export const SettingsModal: React.FC = () => {
               type="password"
               value={backupPass}
               onChange={(e) => setBackupPass(e.target.value)}
-              placeholder={L('Backup password (6+ chars)')}
+              placeholder={L('Backup password (10+ chars)')}
               className="flex-1 cru-input px-3 h-10 text-[13px]"
             />
             <button onClick={handleExportKeyfile} className="tap cru-btn-primary px-4 h-10 text-[13px]">

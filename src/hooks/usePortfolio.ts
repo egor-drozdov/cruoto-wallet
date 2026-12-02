@@ -8,7 +8,8 @@ import {
   getRpcHealthSnapshot,
 } from '../services/blockchainRpc';
 import { usePersistedState } from './usePersistedState';
-import { fetchBalances, type BalanceMap } from '../services/chains/balances';
+import { fetchBalances, watchAsAccount, type BalanceMap } from '../services/chains/balances';
+import { chainFamily } from '../services/addressing';
 import { mergeWithCatalog } from '../services/chains/catalog';
 
 const STALE_DATA_MS = 5 * 60 * 1000;
@@ -46,10 +47,21 @@ export function usePortfolio(params: {
   const [networkUnavailable, setNetworkUnavailable] = useState(false);
   const [lastUpdatedAt, setLastUpdatedAt] = useState<number | null>(null);
 
+  // Balances of the watched (read-only) address, read from the network. Never mixed into the user's own tokens.
+  const [watchBalances, setWatchBalances] = useState<{ id: string; balances: BalanceMap } | null>(null);
+  const watchTokens = useMemo<TokenAsset[]>(() => {
+    if (!activeWatchOnly) return [];
+    const bal = watchBalances?.id === activeWatchOnly.id ? watchBalances.balances : {};
+    return tokens
+      .filter((t) => chainFamily(t.chain) === activeWatchOnly.chain && t.contractAddress !== 'Pre-Launch')
+      .map((t) => ({ ...t, balance: bal[t.id] ?? 0 }))
+      .sort((a, b) => b.balance * b.priceUsd - a.balance * a.priceUsd);
+  }, [activeWatchOnly, watchBalances, tokens]);
+
   const totalPortfolioUsd = useMemo(() => {
-    if (activeWatchOnly) return activeWatchOnly.cachedUsdValue;
+    if (activeWatchOnly) return watchTokens.reduce((sum, t) => sum + t.balance * t.priceUsd, 0);
     return tokens.reduce((sum, t) => sum + t.balance * t.priceUsd, 0);
-  }, [tokens, activeWatchOnly]);
+  }, [tokens, activeWatchOnly, watchTokens]);
 
   const refreshLiveData = useCallback(async () => {
     setIsRefreshing(true);
@@ -67,6 +79,14 @@ export function usePortfolio(params: {
       let realBalances: BalanceMap | null = null;
       if (activeAccount && isUnlocked && !activeWatchOnly) {
         realBalances = await fetchBalances(activeAccount, tokensRef.current);
+      }
+      if (activeWatchOnly) {
+        const wb = await fetchBalances(watchAsAccount(activeWatchOnly), tokensRef.current);
+        // A network that did not answer this time keeps its last known balance instead of dropping to 0.
+        setWatchBalances((prev) => ({
+          id: activeWatchOnly.id,
+          balances: { ...(prev?.id === activeWatchOnly.id ? prev.balances : {}), ...wb },
+        }));
       }
 
       setTokens((prev) =>
@@ -113,6 +133,7 @@ export function usePortfolio(params: {
 
   return {
     tokens,
+    watchTokens,
     nfts,
     gasStatus,
     rpcHealth,

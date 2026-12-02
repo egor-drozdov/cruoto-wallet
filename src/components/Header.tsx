@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 import { useWallet } from '../context/WalletContext';
 import { t, L } from '../i18n';
-import { themeLabel } from '../utils/labels';
+import { accountLabel, themeLabel } from '../utils/labels';
 import { LanguagePicker } from './LanguagePicker';
 import { CURRENCY_RATES } from '../services/blockchainRpc';
 import { formatHighlightedAddress } from '../services/cryptoCore';
@@ -79,7 +79,7 @@ export const Header: React.FC = () => {
     : hasVault && !isUnlocked
     ? L('Vault Locked')
     : activeAccount
-    ? activeAccount.name
+    ? accountLabel(activeAccount.name)
     : t('header.exploreMode');
 
   const handleLockClick = () => {
@@ -322,7 +322,7 @@ export const Header: React.FC = () => {
                           className="tap flex-1 min-w-0 px-3.5 py-3 flex items-center justify-between text-left rounded-[18px]"
                         >
                           <div className="min-w-0">
-                            <div className="text-[14px] font-semibold truncate">{acc.name}</div>
+                            <div className="text-[14px] font-semibold truncate">{accountLabel(acc.name)}</div>
                             <div className="text-[12px] font-mono" style={{ color: 'var(--tx2)' }}>
                               {fmt.prefix}...{fmt.suffix}
                             </div>
@@ -396,7 +396,7 @@ export const Header: React.FC = () => {
                 {showHidden &&
                   hiddenAccounts.map((acc) => (
                     <div key={acc.index} className="cru-card px-3.5 py-2.5 flex items-center justify-between chip-in">
-                      <span className="text-[13px] font-semibold truncate">{acc.name}</span>
+                      <span className="text-[13px] font-semibold truncate">{accountLabel(acc.name)}</span>
                       <button
                         onClick={() => {
                           hiddenAcc.restore(acc.index);

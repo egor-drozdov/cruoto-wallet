@@ -1,4 +1,6 @@
 import { Address } from '@ton/core';
+import { base58check, hex } from '@scure/base';
+import { sha256 } from '@noble/hashes/sha2.js';
 import { BRAND_CONFIG } from '../../config/brand';
 import type { DerivedAccount, EvmChainId, TokenAsset } from '../../types/wallet';
 import { callEvmRpcWithFailover } from '../rpc/evm';
@@ -94,7 +96,13 @@ async function tronBalances(address: string, tokens: TokenAsset[]): Promise<Bala
   const out: BalanceMap = {};
   const start = performance.now();
   try {
-    const res = await fetchWithTimeout(`${BRAND_CONFIG.RPC_POOLS.TRON[0]}/v1/accounts/${address}`, { method: 'GET' });
+    const url = `${BRAND_CONFIG.RPC_POOLS.TRON[0]}/v1/accounts/${encodeURIComponent(address)}`;
+    let res = await fetchWithTimeout(url, { method: 'GET' });
+    // TronGrid without an API key answers 429 when asked too often: wait a moment and try once more.
+    if (res.status === 429) {
+      await new Promise((r) => setTimeout(r, 1200));
+      res = await fetchWithTimeout(url, { method: 'GET' });
+    }
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const json = (await res.json()) as {
       data?: { balance?: number; trc20?: Record<string, string>[] }[];
@@ -112,9 +120,52 @@ async function tronBalances(address: string, tokens: TokenAsset[]): Promise<Bala
       healthy: true,
     };
   } catch {
+    const fallback = await tronBalancesFromFullNode(address, tokens);
+    if (fallback) return fallback;
     rpcState.TRON = { ...rpcState.TRON, healthy: false };
   }
   return out;
+}
+
+/** Reads TRX and TRC-20 balances from a plain TRON full node (no API key, no rate-limited index). */
+async function tronBalancesFromFullNode(address: string, tokens: TokenAsset[]): Promise<BalanceMap | null> {
+  const node = BRAND_CONFIG.RPC_POOLS.TRON[1];
+  if (!node) return null;
+  const post = async (path: string, body: unknown) => {
+    const res = await fetchWithTimeout(`${node}${path}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  };
+  try {
+    const out: BalanceMap = {};
+    const ownerHex = hex.encode(base58check(sha256).decode(address)).slice(2).padStart(64, '0');
+    await Promise.all(
+      tokens.map(async (t) => {
+        if (t.contractAddress === 'native') {
+          const acc = (await post('/wallet/getaccount', { address, visible: true })) as { balance?: number };
+          out[t.id] = (acc.balance ?? 0) / 10 ** t.decimals;
+        } else {
+          const r = (await post('/wallet/triggerconstantcontract', {
+            owner_address: address,
+            contract_address: t.contractAddress,
+            function_selector: 'balanceOf(address)',
+            parameter: ownerHex,
+            visible: true,
+          })) as { constant_result?: string[] };
+          const raw = r.constant_result?.[0];
+          if (raw) out[t.id] = Number(BigInt('0x' + raw)) / 10 ** t.decimals;
+        }
+      })
+    );
+    rpcState.TRON = { ...rpcState.TRON, activeUrl: node, healthy: true };
+    return out;
+  } catch {
+    return null;
+  }
 }
 
 async function bitcoinBalance(address: string, token: TokenAsset): Promise<BalanceMap> {
@@ -149,10 +200,11 @@ async function bitcoinBalance(address: string, token: TokenAsset): Promise<Balan
  */
 export async function fetchBalances(account: DerivedAccount, tokens: TokenAsset[]): Promise<BalanceMap> {
   const on = (chain: TokenAsset['chain']) => tokens.filter((t) => t.chain === chain);
-  const jobs: Promise<BalanceMap>[] = [tonBalances(account.tonAddress, on('TON'))];
+  const jobs: Promise<BalanceMap>[] = [];
+  if (account.tonAddress) jobs.push(tonBalances(account.tonAddress, on('TON')));
   (['ETHEREUM', 'BASE', 'ARBITRUM', 'BNB', 'POLYGON'] as EvmChainId[]).forEach((c) => {
     const list = on(c);
-    if (list.length > 0) jobs.push(evmBalances(c, account.evmAddress, list));
+    if (account.evmAddress && list.length > 0) jobs.push(evmBalances(c, account.evmAddress, list));
   });
   if (account.tronAddress && on('TRON').length > 0) jobs.push(tronBalances(account.tronAddress, on('TRON')));
   const btc = on('BITCOIN')[0];
@@ -162,4 +214,19 @@ export async function fetchBalances(account: DerivedAccount, tokens: TokenAsset[
   const out: BalanceMap = {};
   for (const r of settled) if (r.status === 'fulfilled') Object.assign(out, r.value);
   return out;
+}
+
+/**
+ * A watched (read-only) address as an account with only one network filled in,
+ * so balances and history can be read with the same code as for the user's own wallet.
+ */
+export function watchAsAccount(w: { address: string; chain: 'TON' | 'EVM' | 'TRON' | 'BITCOIN'; label: string }): DerivedAccount {
+  return {
+    index: -1,
+    name: w.label,
+    tonAddress: w.chain === 'TON' ? w.address : '',
+    evmAddress: w.chain === 'EVM' ? w.address : '',
+    tronAddress: w.chain === 'TRON' ? w.address : undefined,
+    btcAddress: w.chain === 'BITCOIN' ? w.address : undefined,
+  };
 }
