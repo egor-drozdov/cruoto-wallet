@@ -356,6 +356,7 @@ export const SettingsModal: React.FC = () => {
               ['TOKEN_TRANSFERS', 'beta.tokens'],
               ['TRON_BITCOIN_SEND', 'beta.chains'],
               ['LIVE_TON_SWAPS', 'beta.swaps'],
+              ['TON_CHECKS', 'beta.checks'],
             ] as const
           ).map(([key, label]) => (
             <div key={key} className="space-y-2">

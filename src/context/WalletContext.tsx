@@ -172,6 +172,10 @@ interface WalletContextValue {
     amount: number;
   }) => Promise<{ hash: string; expectedOut: number; minOut: number; priceImpactPct: number; tx: TxRecord }>;
 
+  createTonCheck: ReturnType<typeof useTransactions>['createTonCheck'];
+  checkLinkOf: ReturnType<typeof useTransactions>['checkLinkOf'];
+  sweepTonCheck: ReturnType<typeof useTransactions>['sweepTonCheck'];
+
   completeLegalAndProceed: () => void;
   setupNewVault: (mnemonic: string, pin: string, decoyPin?: string) => Promise<void>;
   changeVaultPin: (newPin: string, newDecoyPin?: string) => Promise<boolean>;
@@ -731,6 +735,9 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         patchTx: transactions.patchTx,
         executeTransfer: transactions.executeTransfer,
         executeTonSwap: transactions.executeTonSwap,
+        createTonCheck: transactions.createTonCheck,
+        checkLinkOf: transactions.checkLinkOf,
+        sweepTonCheck: transactions.sweepTonCheck,
         completeLegalAndProceed,
         setupNewVault: vault.setupNewVault,
         changeVaultPin: vault.changeVaultPin,

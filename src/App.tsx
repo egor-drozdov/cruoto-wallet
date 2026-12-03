@@ -16,6 +16,7 @@ import { LegalShieldModal, OnboardingVaultModal } from './components/LegalShield
 import { TokenDetailAndPaperModal } from './components/ChartsAndPaperTrading';
 import { SettingsModal } from './components/SettingsModal';
 import { IntroTour, hasSeenIntro, OPEN_INTRO_EVENT } from './components/IntroTour';
+import { CheckClaim } from './components/wallet/CheckClaim';
 import { SectionGuide, markGuideSeen } from './components/SectionGuide';
 import { WeakPinModal } from './components/home/WeakPinModal';
 import { SuperAppModals } from './components/modals';
@@ -185,6 +186,8 @@ export const App: React.FC = () => {
           }}
         />
       )}
+
+      {!introOpen && <CheckClaim />}
 
       {invite && !introOpen && !hasVault && (
         <InviteWelcome

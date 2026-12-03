@@ -168,6 +168,7 @@ export const BRAND_CONFIG = {
     TRON_BITCOIN_SEND: false,
     TOKEN_TRANSFERS: false,
     LIVE_TON_SWAPS: false,
+    TON_CHECKS: false,
   },
 
   RESTRICTED_JURISDICTIONS: ['KP', 'IR', 'SY', 'CU'],

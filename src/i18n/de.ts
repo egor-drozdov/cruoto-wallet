@@ -445,6 +445,7 @@ export const de: PartialDict = {
   'settings.visible': 'Sichtbar',
   'settings.sound': 'VIP-Münzklang',
   "beta.swaps": "Echte Tausche zwischen TON-Assets (STON.fi)",
+  "beta.checks": "Krypto-Schecks: TON per Link senden",
   "swap.liveNote": "Das ist ein echter Tausch auf TON über STON.fi. Bewegt sich der Preis stärker als das Slippage-Limit, wird der Betrag zurückerstattet.",
 
   // Transfer status

@@ -445,6 +445,7 @@ export const th: PartialDict = {
   'settings.visible': 'แสดง',
   'settings.sound': 'เสียงเหรียญ VIP',
   "beta.swaps": "การแลกจริงระหว่างสินทรัพย์ TON (STON.fi)",
+  "beta.checks": "เช็คคริปโต: ส่ง TON ด้วยลิงก์",
   "swap.liveNote": "นี่คือการแลกจริงบน TON ผ่าน STON.fi หากราคาเคลื่อนไหวเกินขีดจำกัดสลิปเพจ จะคืนเงินให้",
 
   // Transfer status

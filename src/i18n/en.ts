@@ -469,6 +469,7 @@ export const en = {
   'settings.visible': 'Visible',
   'settings.sound': 'VIP coin sound',
   "beta.swaps": "Real swaps between TON assets (STON.fi)",
+  "beta.checks": "Crypto checks: send TON as a link",
   "swap.liveNote": "This is a real swap on TON through STON.fi. If the price moves more than the slippage limit, the swap is refunded.",
 
   // Transfer status

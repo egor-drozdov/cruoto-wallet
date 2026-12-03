@@ -6,6 +6,19 @@ import type { BetaFlags } from '../config/brand';
 import { NETWORKS } from '../services/chains/networks';
 import { usePersistedState } from './usePersistedState';
 import { L } from '../i18n';
+import {
+  buildCheckLink,
+  checkSeedFromMnemonic,
+  checkWallet,
+  markCheckSeen,
+  nextCheckNumber,
+  saveCheck,
+  sweepCheck,
+  CHECK_FEE_RESERVE_TON,
+  CHECK_MAX_TON,
+  CHECK_MIN_TON,
+  type StoredCheck,
+} from '../services/chains/tonCheck';
 
 export function useTransactions(params: {
   sessionMnemonic: string | null;
@@ -141,6 +154,82 @@ export function useTransactions(params: {
     [sessionMnemonic, activeAccount, swapFeePct, recordTx]
   );
 
+  /** Funds a new one-time check wallet from the active account and returns its link. */
+  const createTonCheck = useCallback(
+    async (tonToken: TokenAsset, amountTon: number): Promise<{ link: string; check: StoredCheck; tx: TxRecord }> => {
+      if (!sessionMnemonic || !activeAccount) throw new Error(L('Unlock your wallet first'));
+      if (!(amountTon >= CHECK_MIN_TON && amountTon <= CHECK_MAX_TON)) throw new Error(L('Amount out of range'));
+      const total = amountTon + CHECK_FEE_RESERVE_TON;
+      if (tonToken.balance < total + 0.02) throw new Error(L('Not enough TON for the check and network fees'));
+      const n = nextCheckNumber();
+      const seed = checkSeedFromMnemonic(sessionMnemonic, n);
+      const { address } = checkWallet(seed);
+      const res = await broadcastTransfer({
+        mnemonic: sessionMnemonic,
+        accountIndex: activeAccount.index,
+        token: tonToken,
+        to: address,
+        amount: total,
+      });
+      const check: StoredCheck = { n, owner: activeAccount.tonAddress, address, amountTon, createdAt: Date.now() };
+      saveCheck(check);
+      const tx = recordTx({
+        hash: res.hash,
+        type: 'gift',
+        chain: 'TON',
+        status: res.status,
+        from: activeAccount.tonAddress,
+        to: address,
+        symbol: 'TON',
+        amount: Number(total.toFixed(6)),
+        usdValue: total * tonToken.priceUsd,
+        networkFeeNative: res.networkFeeNative,
+        networkFeeSymbol: 'TON',
+        networkFeeUsd: 0.03,
+        memo: L('Crypto check'),
+      });
+      return { link: buildCheckLink(seed), check, tx };
+    },
+    [sessionMnemonic, activeAccount, recordTx]
+  );
+
+  /** Link of one of my checks again (needs the unlocked phrase). */
+  const checkLinkOf = useCallback(
+    (n: number): string | null => (sessionMnemonic ? buildCheckLink(checkSeedFromMnemonic(sessionMnemonic, n)) : null),
+    [sessionMnemonic]
+  );
+
+  /** Moves the whole check to the active account: claiming someone's check, or taking my own back. */
+  const sweepTonCheck = useCallback(
+    async (seedOrN: Uint8Array | number, amountTon: number, priceUsd: number): Promise<TxRecord> => {
+      if (!activeAccount) throw new Error(L('Unlock your wallet first'));
+      let seed: Uint8Array;
+      if (typeof seedOrN === 'number') {
+        if (!sessionMnemonic) throw new Error(L('Unlock your wallet first'));
+        seed = checkSeedFromMnemonic(sessionMnemonic, seedOrN);
+      } else seed = seedOrN;
+      const { address } = checkWallet(seed);
+      await sweepCheck(seed, activeAccount.tonAddress);
+      markCheckSeen(address);
+      return recordTx({
+        hash: `ton_check_${address.slice(-8)}_${Date.now().toString(16)}`,
+        type: 'receive',
+        chain: 'TON',
+        status: 'pending',
+        from: address,
+        to: activeAccount.tonAddress,
+        symbol: 'TON',
+        amount: Number(amountTon.toFixed(6)),
+        usdValue: amountTon * priceUsd,
+        networkFeeNative: 0.005,
+        networkFeeSymbol: 'TON',
+        networkFeeUsd: 0.01,
+        memo: L('Crypto check'),
+      });
+    },
+    [sessionMnemonic, activeAccount, recordTx]
+  );
+
   const resetTransactions = useCallback(() => setTxs([]), [setTxs]);
 
   return {
@@ -150,6 +239,9 @@ export function useTransactions(params: {
     patchTx,
     executeTransfer,
     executeTonSwap,
+    createTonCheck,
+    checkLinkOf,
+    sweepTonCheck,
     resetTransactions,
   };
 }

@@ -3,6 +3,7 @@
  * Offline-first: when VITE_REWARDS_API is not set (or the app runs outside Telegram) every call
  * returns { available: false } and the wallet keeps working without it.
  */
+import { openedWithCheck } from './checkParam';
 
 export interface GiftItem {
   id: string;
@@ -62,7 +63,9 @@ function initData(): string {
 async function request<T>(method: 'GET' | 'POST', path: string, body?: unknown): Promise<ApiResult<T>> {
   const base = baseUrl();
   const auth = initData();
-  if (!base || !auth) return { available: false };
+  // A check link carries a wallet key in the start parameter, which is part of the signed init data:
+  // in that session nothing goes to our server.
+  if (!base || !auth || openedWithCheck()) return { available: false };
   try {
     const res = await fetch(base + path, {
       method,

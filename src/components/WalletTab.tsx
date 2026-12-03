@@ -301,7 +301,7 @@ export const WalletTab: React.FC = () => {
         <div className="grid grid-cols-2 gap-2.5 sheetin">
           {[
             { label: L('Fragment / TG Stars'), icon: Star, bg: 'var(--t1)', fg: 'var(--ok)', action: () => openModal('fragment', true) },
-            { label: L('Gift Check'), icon: Gift, bg: 'var(--t3)', fg: 'var(--ac2)', action: () => openModal('gift', true) },
+            { label: L('Crypto check'), icon: Gift, bg: 'var(--t3)', fg: 'var(--ac2)', action: () => openModal('gift', true) },
             { label: L('Split Bill'), icon: Users, bg: 'var(--t2)', fg: '#1aa37a', action: () => openModal('split', true) },
             { label: L('Multi-Send'), icon: Layers, bg: 'var(--t3)', fg: 'var(--ac2)', action: () => openModal('multisender', true) },
             { label: L('Dust to $CRU'), icon: Sparkles, bg: 'var(--t1)', fg: 'var(--ok)', action: () => setActiveTab('swap') },
