@@ -455,7 +455,8 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const openModal = useCallback(
     (modal: ActiveModal, requireWallet = false) => {
       if (requireWallet) {
-        if (!vault.hasVault || !vault.isUnlocked) pendingModalRef.current = modal;
+        // The unlock/create sheet itself is never "pending": it would reopen right after unlocking.
+        if ((!vault.hasVault || !vault.isUnlocked) && modal !== 'onboarding') pendingModalRef.current = modal;
         requestWalletAction(() => setActiveModal(modal));
         return;
       }

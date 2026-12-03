@@ -14,6 +14,7 @@ import {
   type NetLevel,
   type NetworkHealth,
 } from '../services/rpc/health';
+import { Portal } from './ui/Portal';
 
 type Level = 'live' | 'stale' | 'offline';
 
@@ -144,7 +145,7 @@ export const WalletStatus: React.FC = () => {
       </button>
 
       {open && (
-        <div
+        <Portal><div
           className="fixed inset-0 z-[85] flex items-end sm:items-center justify-center sm:p-4 anim-fade"
           style={{ backgroundColor: 'var(--scrim)' }}
           onClick={() => setOpen(false)}
@@ -247,7 +248,7 @@ export const WalletStatus: React.FC = () => {
               {tr('status.refresh')}
             </button>
           </div>
-        </div>
+        </div></Portal>
       )}
     </>
   );

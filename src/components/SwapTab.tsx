@@ -17,6 +17,7 @@ import { formatChangePct } from '../utils/format';
 import { t as tr, L } from '../i18n';
 import { TokenPicker } from './TokenPicker';
 import { CoinIcon } from './CoinIcon';
+import { Portal } from './ui/Portal';
 
 type SwapMode = 'instant' | 'bridge' | 'limit' | 'dust';
 
@@ -127,6 +128,10 @@ export const SwapTab: React.FC = () => {
     } else if (m === 'dust') {
       setFromId('not-ton');
       setToId('cru-ton');
+    } else if (mode === 'bridge' || mode === 'dust') {
+      // Leaving the bridge preview or dust mode: back to a pair that a normal swap can quote.
+      setFromId('ton-native');
+      setToId('usdt-ton');
     }
   };
 
@@ -606,7 +611,7 @@ export const SwapTab: React.FC = () => {
         </div>
       )}
       {showInfo && (
-        <div
+        <Portal><div
           className="fixed inset-0 z-[85] flex items-end sm:items-center justify-center sm:p-4 anim-fade"
           style={{ backgroundColor: 'var(--scrim)' }}
           onClick={() => setShowInfo(false)}
@@ -638,7 +643,7 @@ export const SwapTab: React.FC = () => {
             <div className="text-[14px] font-bold pt-1">{tr('swap.bridgeSoonTitle')}</div>
             <p className="text-[13px] leading-[19px]" style={{ color: 'var(--tx2)' }}>{tr('swap.bridgeSoonBody')}</p>
           </div>
-        </div>
+        </div></Portal>
       )}
     </div>
   );

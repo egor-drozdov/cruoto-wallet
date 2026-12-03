@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { X, Users } from 'lucide-react';
 import { useWallet } from '../../context/WalletContext';
 import { L } from '../../i18n';
+import { copyWithToast } from '../../utils/clipboard';
 
 /** USDT on TON (official Tether jetton master). */
 const USDT_TON_MASTER = 'EQCxE6mUtQJKFnGfaROTKOt1lZbDiiX1kCixRv7Nw2Id_sDs';
@@ -92,8 +93,7 @@ export const SplitBill: React.FC = () => {
         </div>
         <button
           onClick={() => {
-            navigator.clipboard.writeText(splitLink);
-            showToast(L('Link copied'));
+            copyWithToast(splitLink, L('Link copied'), L('Could not copy'), showToast);
           }}
           className="tap w-full h-11 cru-btn-outline text-[14px]"
         >

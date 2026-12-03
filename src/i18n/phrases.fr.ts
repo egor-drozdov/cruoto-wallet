@@ -746,4 +746,10 @@ export const frPhrases: Record<string, string> = {
   "Unlock and pay": "Déverrouiller et payer",
   "Go to payment": "Passer au paiement",
   "Not now": "Pas maintenant",
+  "Line": "Ligne",
+  "Candles": "Bougies",
+  "${n} virtual": "${n} virtuels",
+  "Open virtual {side} at ${price}": "Ouvrir un {side} virtuel à ${price}",
+  "Unverified custom token": "Jeton personnalisé non vérifié",
+  "{tier} tier · {fee}% fee": "Niveau {tier} · frais {fee}%",
 };

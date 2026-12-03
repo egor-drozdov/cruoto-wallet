@@ -6,6 +6,7 @@ import { networkLabel } from '../services/chains/networks';
 import { formatCurrency } from '../services/blockchainRpc';
 import { t as tr } from '../i18n';
 import type { DisplayCurrency } from '../types/wallet';
+import { Portal } from './ui/Portal';
 
 interface TokenPickerProps {
   tokens: TokenAsset[];
@@ -148,7 +149,7 @@ export const TokenPicker: React.FC<TokenPickerProps> = ({
       )}
 
       {open && (
-        <div
+        <Portal><div
           className="fixed inset-0 z-[96] flex items-end sm:items-center justify-center sm:p-4 anim-fade"
           style={{ backgroundColor: 'var(--scrim)' }}
           onClick={() => setOpen(false)}
@@ -199,7 +200,7 @@ export const TokenPicker: React.FC<TokenPickerProps> = ({
               )}
             </div>
           </div>
-        </div>
+        </div></Portal>
       )}
     </>
   );

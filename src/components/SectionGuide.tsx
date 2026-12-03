@@ -3,6 +3,7 @@ import { X, Wallet, ArrowLeftRight, TrendingUp, Gift, Gem } from 'lucide-react';
 import { t } from '../i18n';
 import type { TranslationKey } from '../i18n/en';
 import type { ActiveTab } from '../types/wallet';
+import { Portal } from './ui/Portal';
 
 export const OPEN_GUIDE_EVENT = 'cruoto-open-guide';
 const GUIDES_STORAGE_KEY = 'cruoto_guides_v1';
@@ -109,7 +110,7 @@ export const SectionGuide: React.FC<SectionGuideProps> = ({ tab, paused }) => {
   return (
     <>
       {open && (
-        <div
+        <Portal><div
           className="fixed inset-0 z-[85] flex items-center justify-center p-4 anim-fade"
           style={{ backgroundColor: 'var(--scrim)' }}
           onClick={close}
@@ -187,7 +188,7 @@ export const SectionGuide: React.FC<SectionGuideProps> = ({ tab, paused }) => {
               </div>
             </div>
           </div>
-        </div>
+        </div></Portal>
       )}
     </>
   );

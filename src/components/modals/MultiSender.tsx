@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { X, Layers } from 'lucide-react';
 import { useWallet } from '../../context/WalletContext';
 import { L } from '../../i18n';
-import { classifyAddress } from '../../services/addressing';
+import { classifyAddress, addressChecksumOk } from '../../services/addressing';
 
 export const MultiSender: React.FC = () => {
   const { closeModal, activeAccount, feeTier, recordTx, showToast } = useWallet();
@@ -16,7 +16,7 @@ export const MultiSender: React.FC = () => {
   const parsed = rows.map((r) => {
     const [addr = '', amt = ''] = r.split(/[,;\s]+/);
     const amount = Number(amt);
-    return { ok: classifyAddress(addr) === 'TON' && Number.isFinite(amount) && amount > 0, amount };
+    return { ok: classifyAddress(addr) === 'TON' && addressChecksumOk(addr) && Number.isFinite(amount) && amount > 0, amount };
   });
   const bad = parsed.filter((p) => !p.ok).length;
   const total = parsed.reduce((s, p) => s + (p.ok ? p.amount : 0), 0);
@@ -58,7 +58,7 @@ export const MultiSender: React.FC = () => {
 
       <div className="cru-card px-4 py-3 flex items-center justify-between text-[13px]">
         <span style={{ color: 'var(--tx2)' }}>
-          {L('{n} addresses · total with fee', { n: rows.length })}
+          {L('{n} addresses · total with fee', { n: rows.length - bad })}
         </span>
         <strong className="text-[15px] tabular-nums">{withFee.toFixed(2)} USDT</strong>
       </div>

@@ -12,6 +12,7 @@ import {
   CHECK_MIN_TON,
   type StoredCheck,
 } from '../../services/chains/tonCheck';
+import { copyWithToast } from '../../utils/clipboard';
 
 function openTelegramShare(url: string) {
   const tg = (window as unknown as { Telegram?: { WebApp?: { openTelegramLink?: (u: string) => void } } }).Telegram?.WebApp;
@@ -61,7 +62,7 @@ export const GiftEnvelope: React.FC = () => {
   const shareText = (n: number) => L('A crypto check for {n} TON in Cruoto. Open the link to claim it.', { n });
   const share = (link: string, n: number) => openTelegramShare(buildShareUrl(link, shareText(n)));
   const copy = (link: string) =>
-    navigator.clipboard?.writeText(link).then(() => showToast(L('Link copied')), () => showToast(L('Could not copy')));
+    copyWithToast(link, L('Link copied'), L('Could not copy'), showToast);
 
   const create = async () => {
     if (!ton || !canCreate) return;

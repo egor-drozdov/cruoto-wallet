@@ -7,6 +7,7 @@ import { TierBadge } from './TierBadge';
 import { TierLadder } from './TierLadder';
 import { CoinIcon } from './CoinIcon';
 import { t as tr, L } from '../i18n';
+import { copyWithToast } from '../utils/clipboard';
 
 function formatLeft(ms: number): string {
   const days = Math.ceil(ms / 86_400_000);
@@ -171,7 +172,7 @@ export const CruTab: React.FC = () => {
             value={amount}
             onChange={(e) => setAmount(e.target.value)}
             placeholder={tr('cru.stakeAmount')}
-            className="flex-1 cru-input px-3.5 h-12 text-[16px] font-bold tabular-nums"
+            className="flex-1 min-w-0 cru-input px-3.5 h-12 text-[16px] font-bold tabular-nums"
           />
           <button
             onClick={() => setAmount(String(availableCru))}
@@ -258,8 +259,7 @@ export const CruTab: React.FC = () => {
           {deployed && BRAND_CONFIG.CRU_JETTON_MASTER && (
             <button
               onClick={() => {
-                navigator.clipboard.writeText(BRAND_CONFIG.CRU_JETTON_MASTER ?? '');
-                showToast(tr('recv.copied'));
+                copyWithToast(BRAND_CONFIG.CRU_JETTON_MASTER ?? '', tr('recv.copied'), L('Could not copy'), showToast);
               }}
               className="tap text-[12px] font-bold inline-flex items-center gap-1"
               style={{ color: 'var(--ac2)' }}

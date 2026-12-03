@@ -746,4 +746,10 @@ export const thPhrases: Record<string, string> = {
   "Unlock and pay": "ปลดล็อกและชำระ",
   "Go to payment": "ไปที่การชำระเงิน",
   "Not now": "ไม่ใช่ตอนนี้",
+  "Line": "เส้น",
+  "Candles": "แท่งเทียน",
+  "${n} virtual": "${n} เสมือน",
+  "Open virtual {side} at ${price}": "เปิด {side} เสมือนที่ ${price}",
+  "Unverified custom token": "โทเคนที่ยังไม่ยืนยัน",
+  "{tier} tier · {fee}% fee": "ระดับ {tier} · ค่าธรรมเนียม {fee}%",
 };

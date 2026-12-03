@@ -1,9 +1,9 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { X, ShieldAlert, ShieldCheck, AlertTriangle, ArrowLeftRight, ChevronDown, Info, FlaskConical } from 'lucide-react';
 import { useWallet } from '../../context/WalletContext';
 import { detectCexDepositAddress } from '../../services/cryptoCore';
 import { resolveWeb3Domain, scanAddressRiskGoPlus, formatCurrency, type AddressRiskResult } from '../../services/blockchainRpc';
-import { classifyAddress, addressMismatch, chainFamily, FAMILY_LABEL } from '../../services/addressing';
+import { classifyAddress, addressChecksumOk, addressMismatch, chainFamily, FAMILY_LABEL } from '../../services/addressing';
 import { NETWORKS, networkLabel } from '../../services/chains/networks';
 import { planSend } from '../../services/txEngine';
 import { estimateTransferFee, type FeeEstimate } from '../../services/chains/fees';
@@ -74,7 +74,14 @@ export const SendModal: React.FC = () => {
   }, [recipient, accounts, contacts, txs]);
   const [poisonAck, setPoisonAck] = useState(false);
   useEffect(() => setPoisonAck(false), [recipient]);
-  const family = classifyAddress(recipient);
+  // The pre-sign summary opens below the fold on phones: bring it and the sign button into view.
+  const xrayRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (showXray) xrayRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }, [showXray]);
+  const shapeFamily = classifyAddress(recipient);
+  // A known shape with a broken checksum (one character mistyped) is treated as invalid, never "detected".
+  const family = shapeFamily && addressChecksumOk(recipient) ? shapeFamily : null;
   const isDomain = /\.(ton|eth)$/i.test(recipient.trim());
   // Neither a known address format nor a resolved .ton / .eth name: nothing can be sent there.
   const invalidAddress = Boolean(recipient.trim()) && !family && !(isDomain && resolvedDns);
@@ -485,7 +492,7 @@ export const SendModal: React.FC = () => {
             value={amountInput}
             onChange={(e) => setAmountInput(e.target.value)}
             placeholder={inputInFiat ? `0.00 ${currency}` : `0.00 ${sendToken.symbol}`}
-            className="flex-1 cru-input px-3.5 h-12 text-[18px] font-bold tabular-nums"
+            className="flex-1 min-w-0 cru-input px-3.5 h-12 text-[18px] font-bold tabular-nums"
           />
           <button
             type="button"
@@ -571,7 +578,7 @@ export const SendModal: React.FC = () => {
       </div>
 
       {showXray && (
-        <div className="cru-card p-4 text-[13px] space-y-1.5 anim-pop">
+        <div ref={xrayRef} className="cru-card p-4 text-[13px] space-y-1.5 anim-pop">
           <div className="font-bold">{tr('send.preSign')}</div>
           <div className="flex justify-between">
             <span style={{ color: 'var(--tx2)' }}>{tr('send.network')}</span>

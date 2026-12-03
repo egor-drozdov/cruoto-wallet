@@ -746,4 +746,10 @@ export const esPhrases: Record<string, string> = {
   "Unlock and pay": "Desbloquear y pagar",
   "Go to payment": "Ir al pago",
   "Not now": "Ahora no",
+  "Line": "Línea",
+  "Candles": "Velas",
+  "${n} virtual": "${n} virtuales",
+  "Open virtual {side} at ${price}": "Abrir {side} virtual a ${price}",
+  "Unverified custom token": "Token personalizado sin verificar",
+  "{tier} tier · {fee}% fee": "Nivel {tier} · comisión {fee}%",
 };

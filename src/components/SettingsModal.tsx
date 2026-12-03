@@ -15,8 +15,6 @@ import {
   Sparkles,
   Lock,
   FileText,
-  Eye,
-  EyeOff,
   KeyRound,
   AlertTriangle,
   FlaskConical,
@@ -33,6 +31,7 @@ import { OPEN_INTRO_EVENT } from './IntroTour';
 import { OPEN_LEGAL_EVENT } from './legalEvents';
 import type { DisplayCurrency, ThemeMode } from '../types/wallet';
 import type { BetaFlags } from '../config/brand';
+import { copyText, copyWithToast } from '../utils/clipboard';
 
 const CURRENCIES: DisplayCurrency[] = ['USD', 'EUR', 'KZT', 'TRY', 'GBP'];
 const THEMES: { id: ThemeMode; label: string; vip?: boolean }[] = [
@@ -111,8 +110,7 @@ export const SettingsModal: React.FC = () => {
     const ton = activeAccount?.tonAddress ?? 'REPLACE_WITH_YOUR_TON_W5_ADDRESS';
     const evm = activeAccount?.evmAddress ?? 'REPLACE_WITH_YOUR_EVM_ADDRESS';
     const snippet = `VITE_FEE_RECIPIENT_TON=${ton}\nVITE_FEE_RECIPIENT_EVM=${evm}`;
-    navigator.clipboard.writeText(snippet);
-    showToast(L('Copied your wallet addresses as .env Fee Config.'));
+    copyWithToast(snippet, L('Copied your wallet addresses as .env Fee Config.'), L('Could not copy'), showToast);
   };
 
   const handleExportKeyfile = async () => {
@@ -223,31 +221,28 @@ export const SettingsModal: React.FC = () => {
             <LanguagePicker variant="full" />
           </div>
 
-          <div className="grid grid-cols-2 gap-2 pt-1">
+          <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-2 pt-1">
             <button
               onClick={() => {
                 const idx = CURRENCIES.indexOf(currency);
                 setCurrency(CURRENCIES[(idx + 1) % CURRENCIES.length]);
               }}
-              className="tap h-10 px-3 rounded-[12px] flex items-center justify-between text-[13px] font-semibold"
+              className="tap h-10 px-3 min-w-0 gap-2 rounded-[12px] flex items-center justify-between text-[13px] font-semibold"
               style={{ backgroundColor: 'var(--elev)' }}
             >
-              <span style={{ color: 'var(--tx2)' }}>{tr('settings.currency')}</span>
-              <span className="tabular-nums">
+              <span className="truncate min-w-0" style={{ color: 'var(--tx2)' }}>{tr('settings.currency')}</span>
+              <span className="tabular-nums shrink-0">
                 {CURRENCY_RATES[currency].symbol} {currency}
               </span>
             </button>
 
             <button
               onClick={togglePrivacyMode}
-              className="tap h-10 px-3 rounded-[12px] flex items-center justify-between text-[13px] font-semibold"
+              className="tap h-10 px-3 min-w-0 gap-2 rounded-[12px] flex items-center justify-between text-[13px] font-semibold"
               style={{ backgroundColor: 'var(--elev)' }}
             >
-              <span style={{ color: 'var(--tx2)' }}>{tr('settings.privacy')}</span>
-              <span className="inline-flex items-center gap-1">
-                {privacyMode ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                {privacyMode ? tr('settings.hidden') : tr('settings.visible')}
-              </span>
+              <span className="truncate min-w-0" style={{ color: 'var(--tx2)' }}>{tr('settings.privacy')}</span>
+              <span className="shrink-0">{privacyMode ? tr('settings.hidden') : tr('settings.visible')}</span>
             </button>
           </div>
 
@@ -435,7 +430,7 @@ export const SettingsModal: React.FC = () => {
                 value={newSecret}
                 onChange={(e) => setNewSecret(e.target.value)}
                 placeholder={L('New password or 8+ digit PIN')}
-                className="flex-1 cru-input px-3 h-10 text-[13px]"
+                className="flex-1 min-w-0 cru-input px-3 h-10 text-[13px]"
               />
               <button
                 disabled={updatingPin || newSecret.length < 8 || newSecretStrength.score === 0}
@@ -518,7 +513,7 @@ export const SettingsModal: React.FC = () => {
               value={backupPass}
               onChange={(e) => setBackupPass(e.target.value)}
               placeholder={L('Backup password (10+ chars)')}
-              className="flex-1 cru-input px-3 h-10 text-[13px]"
+              className="flex-1 min-w-0 cru-input px-3 h-10 text-[13px]"
             />
             <button
               onClick={handleExportKeyfile}
@@ -543,11 +538,10 @@ export const SettingsModal: React.FC = () => {
               <div className="flex gap-2">
                 <button
                   onClick={async () => {
-                    try {
-                      await navigator.clipboard.writeText(backupText);
+                    if (await copyText(backupText)) {
                       showToast(L('Copied. Paste it into Saved Messages.'));
                       claimQuest('backup-keyfile');
-                    } catch {
+                    } else {
                       showToast(L('Could not copy. Select the text and copy it by hand.'));
                     }
                   }}

@@ -746,4 +746,10 @@ export const dePhrases: Record<string, string> = {
   "Unlock and pay": "Entsperren und zahlen",
   "Go to payment": "Zur Zahlung",
   "Not now": "Nicht jetzt",
+  "Line": "Linie",
+  "Candles": "Kerzen",
+  "${n} virtual": "${n} virtuell",
+  "Open virtual {side} at ${price}": "Virtuellen {side} zu ${price} eröffnen",
+  "Unverified custom token": "Nicht verifizierter Token",
+  "{tier} tier · {fee}% fee": "Stufe {tier} · Gebühr {fee}%",
 };

@@ -5,6 +5,7 @@ import { BRAND_CONFIG } from '../../config/brand';
 import { t as tr, L } from '../../i18n';
 import { INTRO_ART } from '../IntroArt';
 import { MarketList } from '../MarketList';
+import { Portal } from '../ui/Portal';
 
 interface Info {
   id: 'market' | 'learn' | 'create';
@@ -135,7 +136,7 @@ export const ExploreHome: React.FC = () => {
       )}
 
       {open && (
-        <div
+        <Portal><div
           className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4 anim-fade"
           style={{ backgroundColor: 'var(--scrim)' }}
           onClick={() => setOpen(null)}
@@ -179,7 +180,7 @@ export const ExploreHome: React.FC = () => {
               </button>
             </div>
           </div>
-        </div>
+        </div></Portal>
       )}
     </div>
   );

@@ -246,7 +246,7 @@ const AdjustSheet: React.FC<{
           value={val}
           onChange={(e) => { setVal(e.target.value); setErr(null); }}
           placeholder={`0 ${goal.symbol}`}
-          className="flex-1 cru-input px-3 h-11 text-[14px]"
+          className="flex-1 min-w-0 cru-input px-3 h-11 text-[14px]"
           autoFocus
         />
         <button onClick={() => setVal(String(max))} className="tap px-3 h-11 rounded-[12px] text-[13px] font-semibold" style={{ backgroundColor: 'var(--elev)' }}>

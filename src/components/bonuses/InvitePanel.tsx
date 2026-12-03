@@ -7,6 +7,7 @@ import {
   buildInviteLink, buildShareUrl, loadRefCode, loadRefName, renderInviteCard, saveRefName,
 } from '../../services/referral';
 import { useRewardsServer } from '../../services/rewardsSync';
+import { copyWithToast } from '../../utils/clipboard';
 
 function openTelegramShare(url: string) {
   const tg = (window as unknown as { Telegram?: { WebApp?: { openTelegramLink?: (u: string) => void } } }).Telegram?.WebApp;
@@ -28,7 +29,7 @@ export const InvitePanel: React.FC = () => {
   const text = `${title} — ${L('self-custodial wallet in Telegram')}`;
 
   const copy = () => {
-    navigator.clipboard?.writeText(link).then(() => showToast(L('Link copied')), () => showToast(L('Could not copy')));
+    copyWithToast(link, L('Link copied'), L('Could not copy'), showToast);
   };
 
   const shareImage = async () => {

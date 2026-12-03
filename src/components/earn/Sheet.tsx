@@ -1,9 +1,10 @@
 import React from 'react';
 import { X } from 'lucide-react';
 import { L } from '../../i18n';
+import { Portal } from '../ui/Portal';
 
 export const Sheet: React.FC<{ title: string; onClose: () => void; children: React.ReactNode }> = ({ title, onClose, children }) => (
-  <div
+  <Portal><div
     className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4"
     style={{ backgroundColor: 'var(--scrim)' }}
     onClick={onClose}
@@ -21,5 +22,5 @@ export const Sheet: React.FC<{ title: string; onClose: () => void; children: Rea
       </div>
       {children}
     </div>
-  </div>
+  </div></Portal>
 );

@@ -746,4 +746,10 @@ export const ruPhrases: Record<string, string> = {
   "Unlock and pay": "Разблокировать и оплатить",
   "Go to payment": "Перейти к оплате",
   "Not now": "Не сейчас",
+  "Line": "Линия",
+  "Candles": "Свечи",
+  "${n} virtual": "${n} виртуальных",
+  "Open virtual {side} at ${price}": "Открыть виртуальный {side} по ${price}",
+  "Unverified custom token": "Непроверенный токен",
+  "{tier} tier · {fee}% fee": "Уровень {tier} · комиссия {fee}%",
 };

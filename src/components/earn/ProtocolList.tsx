@@ -62,7 +62,7 @@ export const ProtocolList: React.FC<{ onOpened: () => void }> = ({ onOpened }) =
                   {protoDesc(p.id)}
                 </div>
               </div>
-              <div className="text-right shrink-0 w-[64px]">
+              <div className="text-right shrink-0 min-w-[64px]">
                 {y ? (
                   <>
                     <div className="text-[15px] font-bold" style={{ color: 'var(--ok)' }}>{y.apy.toFixed(1)}%</div>

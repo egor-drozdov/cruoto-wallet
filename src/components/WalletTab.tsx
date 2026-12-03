@@ -36,7 +36,7 @@ import { WalletStatus } from './WalletStatus';
 import { PINNED_TOKEN_IDS } from '../services/chains/catalog';
 import { fetchChainHistory } from '../services/chains/history';
 import { watchAsAccount } from '../services/chains/balances';
-import { classifyAddress } from '../services/addressing';
+import { classifyAddress, addressChecksumOk } from '../services/addressing';
 import type { TxRecord } from '../types/wallet';
 import { useSavingsGoals } from '../hooks/useSavingsGoals';
 import { totalEarmarked } from '../services/goals';
@@ -133,7 +133,7 @@ export const WalletTab: React.FC = () => {
   const addWhale = () => {
     const address = whaleAddr.trim();
     const chain = classifyAddress(address);
-    if (!chain) {
+    if (!chain || !addressChecksumOk(address)) {
       showToast(L('This does not look like a TON, EVM, TRON or Bitcoin address.'));
       return;
     }
@@ -141,7 +141,7 @@ export const WalletTab: React.FC = () => {
       showToast(L('This address is already on your list.'));
       return;
     }
-    addWatchOnly({ label: whaleLabel.trim().slice(0, 40) || L('Tracked wallet'), address, chain, cachedUsdValue: 0 });
+    addWatchOnly({ label: whaleLabel.trim().slice(0, 40), address, chain, cachedUsdValue: 0 });
     setWhaleLabel('');
     setWhaleAddr('');
     showToast(L('Added to Watch-Only Whale Watcher.'));
@@ -189,8 +189,9 @@ export const WalletTab: React.FC = () => {
               <div className="text-[12px] opacity-80">{tr('ui.tapUnlock')}</div>
             </div>
           </div>
+          {/* On very narrow phones the whole card is the button; the pill would squeeze the text. */}
           <span
-            className="px-3 py-1.5 rounded-xl text-[12px] font-bold shrink-0"
+            className="hidden min-[360px]:inline-block px-3 py-1.5 rounded-xl text-[12px] font-bold shrink-0"
             style={{ backgroundColor: 'var(--cta-dark-bg)', color: 'var(--cta-dark-fg)' }}
           >
             {tr('ui.unlock')}
@@ -201,7 +202,7 @@ export const WalletTab: React.FC = () => {
       {/* Centered Portfolio Hero (matches s-Wallet) */}
       <div className="text-center pt-2">
         <div className="text-[14px] font-medium flex items-center justify-center gap-1.5" style={{ color: 'var(--tx2)' }}>
-          <span>{activeWatchOnly ? `${tr('ui.watchOnly')} · ${activeWatchOnly.label}` : tr('wallet.totalBalance')}</span>
+          <span>{activeWatchOnly ? `${tr('ui.watchOnly')} · ${activeWatchOnly.label || L('Tracked wallet')}` : tr('wallet.totalBalance')}</span>
           {(pricesStale || networkUnavailable) && (
             <span
               className="text-[11px] font-semibold px-2 py-0.5 rounded-md"
@@ -453,7 +454,7 @@ export const WalletTab: React.FC = () => {
                   value={customContract}
                   onChange={(e) => setCustomContract(e.target.value)}
                   placeholder={L('Contract address (0x... or EQ...)')}
-                  className="flex-1 cru-input px-3 h-10 text-[12px] font-mono"
+                  className="flex-1 min-w-0 cru-input px-3 h-10 text-[12px] font-mono"
                 />
                 <button
                   onClick={() => {
@@ -461,7 +462,7 @@ export const WalletTab: React.FC = () => {
                     addCustomToken({
                       id: `custom-${Date.now()}`,
                       symbol: 'USDT*',
-                      name: 'Unverified Custom Token',
+                      name: L('Unverified custom token'),
                       chain: customContract.startsWith('0x') ? 'BASE' : 'TON',
                       contractAddress: customContract.trim(),
                       decimals: 6,
@@ -527,13 +528,14 @@ export const WalletTab: React.FC = () => {
                 }
               >
                 <div>
-                  <div className="text-[15px] font-semibold">{w.label}</div>
+                  <div className="text-[15px] font-semibold">{w.label || L('Tracked wallet')}</div>
                   <div className="text-[12px] font-mono mt-0.5" style={{ color: 'var(--tx2)' }}>
                     {w.address.slice(0, 6)}…{w.address.slice(-4)} · {w.chain}
                   </div>
                 </div>
                 <div className="text-[14px] font-bold" style={{ color: 'var(--ac2)' }}>
-                  {formatCurrency(w.cachedUsdValue, currency)}
+                  {/* The value is known only after the address was opened once; until then "—", not a fake $0.00. */}
+                  {w.cachedUsdValue > 0 ? formatCurrency(w.cachedUsdValue, currency) : '—'}
                 </div>
               </button>
               <button
@@ -564,7 +566,7 @@ export const WalletTab: React.FC = () => {
                 spellCheck={false}
                 autoComplete="off"
                 autoCapitalize="none"
-                className="flex-1 cru-input px-3 h-11 text-[13px] font-mono"
+                className="flex-1 min-w-0 cru-input px-3 h-11 text-[13px] font-mono"
               />
               <button
                 onClick={addWhale}

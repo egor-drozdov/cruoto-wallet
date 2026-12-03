@@ -75,7 +75,7 @@ export const Header: React.FC = () => {
   const hiddenAccounts = accounts.filter((a) => hiddenAcc.hidden.includes(a.index));
 
   const currentLabel = activeWatchOnly
-    ? activeWatchOnly.label
+    ? activeWatchOnly.label || L('Tracked wallet')
     : hasVault && !isUnlocked
     ? L('Vault Locked')
     : activeAccount
@@ -204,7 +204,7 @@ export const Header: React.FC = () => {
                 <div>
                   <h2 className="text-[17px] font-bold leading-tight">{L('Accounts & Controls')}</h2>
                   <p className="text-[12px]" style={{ color: 'var(--tx2)' }}>
-                    {feeTier.label} Tier · {feeTier.swapFeePct.toFixed(2)}% fee
+                    {L('{tier} tier · {fee}% fee', { tier: feeTier.label, fee: feeTier.swapFeePct.toFixed(2) })}
                   </p>
                 </div>
               </div>
@@ -358,7 +358,7 @@ export const Header: React.FC = () => {
                     value={newAccName}
                     onChange={(e) => setNewAccName(e.target.value)}
                     placeholder={L('New sub-account name...')}
-                    className="flex-1 cru-input px-3 h-11 text-[13px]"
+                    className="flex-1 min-w-0 cru-input px-3 h-11 text-[13px]"
                   />
                   <button
                     onClick={async () => {
@@ -433,7 +433,7 @@ export const Header: React.FC = () => {
                           : undefined
                       }
                     >
-                      <span className="font-semibold truncate">{w.label}</span>
+                      <span className="font-semibold truncate">{w.label || L('Tracked wallet')}</span>
                       <span className="text-[11px] font-semibold" style={{ color: 'var(--tx2)' }}>
                         {w.chain}
                       </span>

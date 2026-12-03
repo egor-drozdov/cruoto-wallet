@@ -10,6 +10,7 @@ import type { TranslationKey } from '../../i18n/en';
 import { Aura } from '../ui/Aura';
 import { buildPayLink, normalizeAmount, PAY_COMMENT_MAX } from '../../services/payLink';
 import { buildShareUrl } from '../../services/referral';
+import { copyWithToast } from '../../utils/clipboard';
 
 function openTelegramShare(url: string) {
   const tg = (window as unknown as { Telegram?: { WebApp?: { openTelegramLink?: (u: string) => void } } }).Telegram?.WebApp;
@@ -73,7 +74,7 @@ const PayMeLink: React.FC<{ address: string }> = ({ address }) => {
               </button>
               <button
                 disabled={!link}
-                onClick={() => link && navigator.clipboard?.writeText(link).then(() => showToast(L('Link copied')), () => showToast(L('Could not copy')))}
+                onClick={() => link && copyWithToast(link, L('Link copied'), L('Could not copy'), showToast)}
                 aria-label={L('Copy link')}
                 className="tap w-11 h-11 rounded-[14px] flex items-center justify-center disabled:opacity-45"
                 style={{ backgroundColor: 'var(--elev)' }}
@@ -239,8 +240,7 @@ export const ReceiveModal: React.FC = () => {
             disabled={!addr}
             onClick={() => {
               if (!addr) return;
-              navigator.clipboard.writeText(addr);
-              showToast(tr('recv.copied'));
+              copyWithToast(addr, tr('recv.copied'), L('Could not copy'), showToast);
             }}
             className="tap h-12 cru-btn-primary text-[14px] inline-flex items-center justify-center gap-1.5 disabled:opacity-40"
           >
@@ -253,8 +253,7 @@ export const ReceiveModal: React.FC = () => {
               if (navigator.share) {
                 navigator.share({ title: 'Cruoto Wallet Address', text: addr }).catch(() => {});
               } else {
-                navigator.clipboard.writeText(qrPayload);
-                showToast(tr('recv.copied'));
+                copyWithToast(qrPayload, tr('recv.copied'), L('Could not copy'), showToast);
               }
             }}
             className="tap h-12 cru-btn-outline text-[14px] inline-flex items-center justify-center gap-1.5 disabled:opacity-40"

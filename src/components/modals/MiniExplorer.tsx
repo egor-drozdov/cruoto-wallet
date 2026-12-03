@@ -4,8 +4,9 @@ import { useWallet } from '../../context/WalletContext';
 import { NETWORKS, networkLabel } from '../../services/chains/networks';
 import { checkTxStatus, isPlaceholderHash } from '../../services/chains/status';
 import { CoinIcon } from '../CoinIcon';
-import { t as tr } from '../../i18n';
+import { t as tr, L } from '../../i18n';
 import type { ChainId, TxRecord } from '../../types/wallet';
+import { copyWithToast } from '../../utils/clipboard';
 
 const POLL_MS = 4_000;
 const SLOW_AFTER_MS = 10 * 60 * 1000;
@@ -229,8 +230,7 @@ export const MiniExplorer: React.FC = () => {
           <span style={{ color: 'var(--tx2)' }}>{tr('txs.hash')}</span>
           <button
             onClick={() => {
-              navigator.clipboard.writeText(tx.hash);
-              showToast(tr('txs.copied'));
+              copyWithToast(tx.hash, tr('txs.copied'), L('Could not copy'), showToast);
             }}
             className="tap inline-flex items-center gap-1 tabular-nums text-[12px]"
           >
@@ -250,7 +250,7 @@ export const MiniExplorer: React.FC = () => {
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-2">
+      <div className={`grid gap-2 ${url && !simulated ? 'grid-cols-2' : 'grid-cols-1'}`}>
         <button onClick={closeModal} className="tap h-12 cru-btn-secondary text-[14px] font-semibold">
           {pending ? tr('txs.closeKeep') : tr('common.done')}
         </button>
@@ -263,9 +263,7 @@ export const MiniExplorer: React.FC = () => {
           >
             {tr('txs.openExplorer')} <ExternalLink className="w-4 h-4" />
           </a>
-        ) : (
-          <div />
-        )}
+        ) : null}
       </div>
     </>
   );

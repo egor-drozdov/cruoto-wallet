@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Check, Globe, X, ChevronDown } from 'lucide-react';
 import { useWallet } from '../context/WalletContext';
 import { AVAILABLE_LOCALES, t } from '../i18n';
+import { Portal } from './ui/Portal';
 
 interface LanguagePickerProps {
   /** compact: small pill for the header drawer; full: wide row for Settings. */
@@ -56,7 +57,7 @@ export const LanguagePicker: React.FC<LanguagePickerProps> = ({ variant = 'full'
       )}
 
       {open && (
-        <div
+        <Portal><div
           className="fixed inset-0 z-[95] flex items-center justify-center p-4 anim-fade"
           style={{ backgroundColor: 'var(--scrim)' }}
           onClick={() => setOpen(false)}
@@ -103,7 +104,7 @@ export const LanguagePicker: React.FC<LanguagePickerProps> = ({ variant = 'full'
               })}
             </div>
           </div>
-        </div>
+        </div></Portal>
       )}
     </>
   );

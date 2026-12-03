@@ -24,6 +24,7 @@ import { OPEN_LEGAL_EVENT } from './legalEvents';
 import { ShieldGuide } from './ShieldGuide';
 import { pickVerifyChoices, pickVerifyIndices } from '../services/phraseVerify';
 import { openKeyfile, parseImportPhrase } from '../services/phraseImport';
+import { copyWithToast } from '../utils/clipboard';
 
 /** Light tap feedback on phones (Telegram haptics, else the vibration API where it exists). */
 function tapHaptic() {
@@ -54,11 +55,11 @@ const KeypadKey: React.FC<{ k: string; onPress: () => void }> = ({ k, onPress })
       onPointerCancel={release}
       onClick={onPress}
       aria-label={k === 'back' ? L('Delete') : k}
-      className="h-[clamp(54px,8.2dvh,72px)] flex items-center justify-center select-none touch-manipulation outline-none"
+      className="h-[clamp(54px,8.2dvh,72px)] [@media(max-height:620px)]:h-[46px] flex items-center justify-center select-none touch-manipulation outline-none"
       style={{ color: 'var(--keypad-fg)', WebkitTapHighlightColor: 'transparent' }}
     >
       <span
-        className="kp-face relative w-[clamp(54px,8.2dvh,70px)] h-[clamp(54px,8.2dvh,70px)] rounded-full flex items-center justify-center text-[30px] font-semibold"
+        className="kp-face relative w-[clamp(54px,8.2dvh,70px)] h-[clamp(54px,8.2dvh,70px)] [@media(max-height:620px)]:w-[46px] [@media(max-height:620px)]:h-[46px] rounded-full flex items-center justify-center text-[30px] [@media(max-height:620px)]:text-[26px] font-semibold"
         data-pressed={pressed || undefined}
       >
         {ripple > 0 && <span key={ripple} className="kp-ripple" aria-hidden="true" />}
@@ -81,12 +82,9 @@ const PurpleKeypad: React.FC<{
   return (
     <div className={`sticky bottom-0 z-10 w-full mt-auto ${disabled ? 'opacity-40 pointer-events-none' : ''}`}>
       <div
-        className="relative grid grid-cols-3 rounded-[34px] px-4 pt-7 [@media(max-height:700px)]:pt-5"
-        style={{
-          backgroundColor: 'var(--keypad)',
-          // Room for the button plus the iPhone home indicator inside Telegram.
-          paddingBottom: ctaLabel ? 'calc(86px + env(safe-area-inset-bottom, 0px))' : 'calc(20px + env(safe-area-inset-bottom, 0px))',
-        }}
+        className={`relative grid grid-cols-3 rounded-[34px] px-4 pt-7 [@media(max-height:700px)]:pt-5 [@media(max-height:620px)]:pt-4 ${ctaLabel ? 'kp-pad-cta' : 'kp-pad'}`}
+        // Bottom room for the button plus the iPhone home indicator: .kp-pad-cta / .kp-pad in index.css.
+        style={{ backgroundColor: 'var(--keypad)' }}
       >
         {/* Top inverted notch */}
         <div
@@ -110,7 +108,7 @@ const PurpleKeypad: React.FC<{
               type="button"
               disabled={ctaDisabled}
               onClick={onCta}
-              className="tap w-full h-[58px] rounded-[18px] text-[17px] font-bold flex items-center justify-center disabled:opacity-45"
+              className="tap w-full h-[58px] [@media(max-height:620px)]:h-[50px] rounded-[18px] text-[17px] font-bold flex items-center justify-center disabled:opacity-45"
               style={{ backgroundColor: 'var(--ac)', color: 'var(--acfg)' }}
             >
               {ctaLabel}
@@ -428,16 +426,16 @@ export const OnboardingVaultModal: React.FC = () => {
             </button>
           </div>
 
-          <div className="text-center px-4 pt-4 pb-3 space-y-3">
+          <div className="text-center px-4 pt-4 [@media(max-height:700px)]:pt-1 pb-3 space-y-3 [@media(max-height:620px)]:space-y-2">
             <div
-              className="w-[64px] h-[64px] mx-auto rounded-[20px] flex items-center justify-center"
+              className="w-[64px] h-[64px] mx-auto rounded-[20px] flex items-center justify-center [@media(max-height:700px)]:hidden"
               style={{ backgroundColor: 'var(--surf)' }}
             >
               <Lock className="w-7 h-7 stroke-[1.8]" />
             </div>
             <div>
-              <h2 className="text-[26px] font-bold tracking-[-0.02em]">{L('Vault Locked')}</h2>
-              <p className="text-[14px] mt-0.5" style={{ color: 'var(--tx2)' }}>
+              <h2 className="text-[26px] [@media(max-height:700px)]:text-[22px] font-bold tracking-[-0.02em]">{L('Vault Locked')}</h2>
+              <p className="text-[14px] mt-0.5 [@media(max-height:620px)]:hidden" style={{ color: 'var(--tx2)' }}>
                 {L('Enter your PIN or password to unlock')}
               </p>
             </div>
@@ -750,8 +748,7 @@ export const OnboardingVaultModal: React.FC = () => {
 
               <button
                 onClick={() => {
-                  navigator.clipboard.writeText(mnemonic);
-                  showToast(L('Recovery phrase copied — clear clipboard after backup.'));
+                  copyWithToast(mnemonic, L('Recovery phrase copied — clear clipboard after backup.'), L('Could not copy'), showToast);
                 }}
                 className="tap w-full h-12 cru-btn-outline text-[15px] flex items-center justify-center gap-2"
               >

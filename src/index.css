@@ -351,10 +351,13 @@ input[type='range'].cru-slider::-webkit-slider-thumb {
   0% { transform: scale(0.85); opacity: 0.55; }
   100% { transform: scale(1.35); opacity: 0; }
 }
-.anim-fade { animation: fadeIn 0.22s ease-out both; }
-.anim-pop { animation: popIn 0.3s cubic-bezier(0.34, 1.2, 0.64, 1) both; }
-.anim-next { animation: slideFromRight 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.anim-prev { animation: slideFromLeft 0.38s cubic-bezier(0.22, 1, 0.36, 1) both; }
+/* Entrance animations use fill-mode "backwards": after they end no transform stays on the element. A leftover
+   transform makes the element the containing block for position:fixed children, and sheets opened inside a tab
+   (protocol details, goals) would be placed relative to the tab instead of the screen. */
+.anim-fade { animation: fadeIn 0.22s ease-out backwards; }
+.anim-pop { animation: popIn 0.3s cubic-bezier(0.34, 1.2, 0.64, 1) backwards; }
+.anim-next { animation: slideFromRight 0.38s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.anim-prev { animation: slideFromLeft 0.38s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 .orb-float { animation: orbFloat 3.4s ease-in-out infinite; }
 .orb-ring { animation: orbRing 2.4s ease-out infinite; }
 .orb-ring.delay { animation-delay: 1.2s; }
@@ -380,7 +383,7 @@ input[type='range'].cru-slider::-webkit-slider-thumb {
   animation: shimmerSweep 3.2s ease-in-out infinite;
 }
 @keyframes barGrow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.bar-grow { transform-origin: left; animation: barGrow 0.9s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.bar-grow { transform-origin: left; animation: barGrow 0.9s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 .platinum-border {
   box-shadow: 0 0 0 1.5px rgba(160, 214, 255, 0.8), 0 8px 30px rgba(120, 190, 255, 0.28);
 }
@@ -414,9 +417,9 @@ input[type='range'].cru-slider::-webkit-slider-thumb {
 .art-counter-spin { animation: artCounterSpin 22s linear infinite; }
 .art-swap-a { animation: artSwapA 4s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
 .art-swap-b { animation: artSwapB 4s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
-.art-rise { transform-box: view-box; animation: artRise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.art-strike { stroke-dasharray: 100; animation: artStrike 0.7s 0.3s ease-out both; }
-.chip-in { animation: chipIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.art-rise { transform-box: view-box; animation: artRise 0.8s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.art-strike { stroke-dasharray: 100; animation: artStrike 0.7s 0.3s ease-out backwards; }
+.chip-in { animation: chipIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 @media (prefers-reduced-motion: reduce) {
   .art-float, .art-pulse, .art-pulse-small, .art-twinkle, .art-orbit, .art-spin, .art-counter-spin,
   .art-swap-a, .art-swap-b, .art-rise, .art-strike, .chip-in { animation: none !important; }
@@ -477,19 +480,27 @@ input[type='range'].cru-slider::-webkit-slider-thumb {
 /* Address aura: slow drift on large placements, and a soft pop when it first appears */
 .aura-spin-inner { animation: auraSpin 28s linear infinite; }
 @keyframes auraSpin { to { transform: rotate(360deg); } }
-.aura-pop { animation: auraPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+.aura-pop { animation: auraPop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) backwards; }
 @keyframes auraPop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   .aura-spin-inner, .aura-pop { animation: none !important; }
 }
 
 /* Tab switch: content slides in from the side of the tapped tab; the active icon gives a small hop */
-.tab-in-right { animation: tabInRight 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
-.tab-in-left { animation: tabInLeft 0.28s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.tab-in-right { animation: tabInRight 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
+.tab-in-left { animation: tabInLeft 0.28s cubic-bezier(0.22, 1, 0.36, 1) backwards; }
 @keyframes tabInRight { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: none; } }
 @keyframes tabInLeft { from { opacity: 0; transform: translateX(-18px); } to { opacity: 1; transform: none; } }
 .nav-bounce { animation: navBounce 0.42s cubic-bezier(0.34, 1.56, 0.64, 1); }
 @keyframes navBounce { 0% { transform: translateY(0) scale(1); } 40% { transform: translateY(-4px) scale(1.12); } 100% { transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   .tab-in-right, .tab-in-left, .nav-bounce { animation: none !important; }
+}
+
+/* PIN keypad bottom room: the Continue/Unlock button plus the iPhone home indicator (smaller on short screens). */
+.kp-pad-cta { padding-bottom: calc(86px + env(safe-area-inset-bottom, 0px)); }
+.kp-pad { padding-bottom: calc(20px + env(safe-area-inset-bottom, 0px)); }
+@media (max-height: 620px) {
+  .kp-pad-cta { padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+  .kp-pad { padding-bottom: calc(12px + env(safe-area-inset-bottom, 0px)); }
 }

@@ -5,6 +5,7 @@ import { networkLabel } from '../../services/chains/networks';
 import type { TxRecord } from '../../types/wallet';
 import { TxRow } from './TxRow';
 import { chainsPresent, daysAgo, filterTxs, groupByDay, type HistoryFilter } from './historyUtils';
+import { Portal } from '../ui/Portal';
 
 interface Props {
   activity: TxRecord[];
@@ -47,7 +48,7 @@ export const HistorySheet: React.FC<Props> = ({ activity, onClose, onOpenTx }) =
 
   let rowIndex = 0;
   return (
-    <div className="fixed inset-0 z-40 flex justify-center" style={{ backgroundColor: 'var(--bg)' }} role="dialog" aria-modal="true" aria-label={L('History')}>
+    <Portal><div className="fixed inset-0 z-40 flex justify-center" style={{ backgroundColor: 'var(--bg)' }} role="dialog" aria-modal="true" aria-label={L('History')}>
       <div className="w-full max-w-[430px] flex flex-col sheetin h-full">
         <div className="flex items-center justify-between px-4 pt-4 pb-2">
           <div>
@@ -115,6 +116,6 @@ export const HistorySheet: React.FC<Props> = ({ activity, onClose, onOpenTx }) =
           )}
         </div>
       </div>
-    </div>
+    </div></Portal>
   );
 };

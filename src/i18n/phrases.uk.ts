@@ -746,4 +746,10 @@ export const ukPhrases: Record<string, string> = {
   "Unlock and pay": "Розблокувати й оплатити",
   "Go to payment": "Перейти до оплати",
   "Not now": "Не зараз",
+  "Line": "Лінія",
+  "Candles": "Свічки",
+  "${n} virtual": "${n} віртуальних",
+  "Open virtual {side} at ${price}": "Відкрити віртуальний {side} за ${price}",
+  "Unverified custom token": "Неперевірений токен",
+  "{tier} tier · {fee}% fee": "Рівень {tier} · комісія {fee}%",
 };

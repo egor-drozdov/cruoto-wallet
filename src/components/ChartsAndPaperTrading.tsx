@@ -14,6 +14,7 @@ import { downloadPnlShareCard } from '../services/soundAndExport';
 import { formatChangePct } from '../utils/format';
 import type { ChartStyle, ChartTimeframe } from '../types/wallet';
 import { L } from '../i18n';
+import { Portal } from './ui/Portal';
 
 const TIMEFRAMES: ChartTimeframe[] = ['24H', '1W', '1M', '3M', '6M', '1Y'];
 
@@ -97,7 +98,7 @@ export const TokenDetailAndPaperModal: React.FC = () => {
   const stepX = (w - 20) / Math.max(1, candles.length - 1);
 
   return (
-    <div
+    <Portal><div
       className="fixed inset-0 z-50 flex items-end sm:items-center justify-center sm:p-4"
       style={{ backgroundColor: 'var(--scrim)' }}
       onClick={closeModal}
@@ -233,14 +234,14 @@ export const TokenDetailAndPaperModal: React.FC = () => {
                 <button
                   key={s}
                   onClick={() => setStyle(s)}
-                  className="tap flex-1 py-1.5 rounded-[10px] text-[11px] font-semibold capitalize"
+                  className="tap flex-1 py-1.5 rounded-[10px] text-[11px] font-semibold"
                   style={
                     style === s
                       ? { backgroundColor: 'var(--ac2)', color: '#ffffff' }
                       : { backgroundColor: 'var(--elev)', color: 'var(--tx2)' }
                   }
                 >
-                  {s === 'ohlc' ? 'OHLC' : s}
+                  {s === 'ohlc' ? 'OHLC' : s === 'line' ? L('Line') : L('Candles')}
                 </button>
               ))}
             </div>
@@ -318,7 +319,7 @@ export const TokenDetailAndPaperModal: React.FC = () => {
                 {L('Paper Trading Sandbox')}
               </div>
               <span className="text-[12px] font-bold" style={{ color: 'var(--ok)' }}>
-                ${paperVirtualCashUsd.toFixed(0)} virtual
+                {L('${n} virtual', { n: paperVirtualCashUsd.toFixed(0) })}
               </span>
             </div>
             <p
@@ -394,7 +395,7 @@ export const TokenDetailAndPaperModal: React.FC = () => {
               className="tap w-full h-11 rounded-[14px] text-[13px] font-semibold flex items-center justify-center gap-1.5"
               style={{ backgroundColor: 'var(--ac2)', color: '#ffffff' }}
             >
-              <TrendingUp className="w-4 h-4" /> Open Virtual {paperSide} @ ${selectedToken.priceUsd.toFixed(4)}
+              <TrendingUp className="w-4 h-4" /> {L('Open virtual {side} at ${price}', { side: paperSide, price: selectedToken.priceUsd.toFixed(4) })}
             </button>
 
             {openPositionsForToken.length > 0 && (
@@ -464,6 +465,6 @@ export const TokenDetailAndPaperModal: React.FC = () => {
           </button>
         </div>
       </div>
-    </div>
+    </div></Portal>
   );
 };
