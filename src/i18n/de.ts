@@ -430,7 +430,7 @@ export const de: PartialDict = {
   'shield.progress': 'Bestätige alle 4, um fortzufahren ({n} von 4)',
 
   'ui.vaultLocked': 'Tresor gesperrt',
-  'ui.tapUnlock': 'Tippe, um deine PIN einzugeben und Transaktionen zu signieren',
+  'ui.tapUnlock': 'Tippe, um PIN oder Passwort einzugeben und Transaktionen zu signieren',
   'ui.unlock': 'Entsperren',
   'ui.strengthenPin': 'Du solltest deine PIN stärken',
   'ui.strengthenBody': 'Ein Passwort (8+ Zeichen) oder eine PIN mit 8+ Ziffern schützt besser gegen Offline-Raten.',

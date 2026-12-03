@@ -12,8 +12,8 @@ import { mnemonicToSeedSync } from '@scure/bip39';
 import { hmac } from '@noble/hashes/hmac.js';
 import { sha512 } from '@noble/hashes/sha2.js';
 import { keyPairFromSeed, type KeyPair } from '@ton/crypto';
-import { SendMode, internal } from '@ton/core';
-import { TonClient, WalletContractV5R1, fromNano } from '@ton/ton';
+import { SendMode, internal, fromNano } from '@ton/core';
+import { WalletContractV5R1, loadTonClient } from './tonWallet';
 import { Buffer } from 'buffer';
 import { BRAND_CONFIG } from '../../config/brand';
 
@@ -70,12 +70,11 @@ export function buildCheckLink(seed: Uint8Array): string {
   return `https://t.me/${BRAND_CONFIG.TELEGRAM_BOT_USERNAME}?startapp=${buildCheckParam(seed)}`;
 }
 
-const client = () => new TonClient({ endpoint: 'https://toncenter.com/api/v2/jsonRPC' });
 
 /** Balance of a check in TON. */
 export async function checkBalanceTon(address: string): Promise<number> {
   const { Address } = await import('@ton/core');
-  const nano = await client().getBalance(Address.parse(address));
+  const nano = await (await loadTonClient()).getBalance(Address.parse(address));
   return Number(fromNano(nano));
 }
 
@@ -85,7 +84,7 @@ export async function checkBalanceTon(address: string): Promise<number> {
  */
 export async function sweepCheck(seed: Uint8Array, to: string): Promise<void> {
   const { keyPair, wallet } = checkWallet(seed);
-  const contract = client().open(wallet);
+  const contract = (await loadTonClient()).open(wallet);
   const seqno = await contract.getSeqno();
   await contract.sendTransfer({
     seqno,

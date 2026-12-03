@@ -430,7 +430,7 @@ export const es: PartialDict = {
   'shield.progress': 'Confirma las 4 para continuar ({n} de 4)',
 
   'ui.vaultLocked': 'Bóveda bloqueada',
-  'ui.tapUnlock': 'Toca para introducir tu PIN y firmar transacciones',
+  'ui.tapUnlock': 'Toca para introducir tu PIN o contraseña y firmar transacciones',
   'ui.unlock': 'Desbloquear',
   'ui.strengthenPin': 'Conviene reforzar tu PIN',
   'ui.strengthenBody': 'Una contraseña (8+ caracteres) o un PIN de 8+ dígitos protege mejor contra los intentos sin conexión.',

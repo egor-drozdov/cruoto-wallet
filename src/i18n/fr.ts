@@ -430,7 +430,7 @@ export const fr: PartialDict = {
   'shield.progress': 'Confirmez les 4 pour continuer ({n} sur 4)',
 
   'ui.vaultLocked': 'Coffre verrouillé',
-  'ui.tapUnlock': 'Touchez pour saisir votre PIN et signer des transactions',
+  'ui.tapUnlock': 'Touchez pour saisir votre PIN ou mot de passe et signer des transactions',
   'ui.unlock': 'Déverrouiller',
   'ui.strengthenPin': 'Pensez à renforcer votre PIN',
   'ui.strengthenBody': 'Un mot de passe (8+ caractères) ou un PIN de 8+ chiffres protège mieux contre les tentatives hors ligne.',

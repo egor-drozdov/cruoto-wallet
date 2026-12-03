@@ -14,6 +14,7 @@ import { accountLabel } from '../../utils/labels';
 import { findLookalike } from '../../services/addressPoisoning';
 import { pastRecipients } from '../../services/chains/history';
 import type { TokenAsset } from '../../types/wallet';
+import { normalizeAddress } from '../../services/aura';
 import { Aura } from '../ui/Aura';
 import { takeSendDraft } from '../../services/sendDraft';
 
@@ -44,6 +45,8 @@ export const SendModal: React.FC = () => {
   const [amountInput, setAmountInput] = useState('');
   const [inputInFiat, setInputInFiat] = useState(false);
   const [memo, setMemo] = useState('');
+  // Name being typed for "Save contact" (null: the field is hidden).
+  const [contactName, setContactName] = useState<string | null>(null);
   const [riskResult, setRiskResult] = useState<AddressRiskResult | null>(null);
   const [resolvedDns, setResolvedDns] = useState<string | null>(null);
   const [showXray, setShowXray] = useState(false);
@@ -53,11 +56,12 @@ export const SendModal: React.FC = () => {
   useEffect(() => {
     const d = takeSendDraft();
     if (!d) return;
-    setSendTokenId('ton-native');
+    setSendTokenId(d.tokenId && sendable.some((t) => t.id === d.tokenId) ? d.tokenId : 'ton-native');
     setInputInFiat(false);
-    setRecipient(d.to);
+    if (d.to) setRecipient(d.to);
     if (d.amount) setAmountInput(d.amount);
     if (d.memo) setMemo(d.memo);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- read the one-shot draft only when the sheet opens
   }, []);
 
   const sendToken: TokenAsset = sendable.find((t) => t.id === sendTokenId) ?? sendable[0];
@@ -87,6 +91,19 @@ export const SendModal: React.FC = () => {
   const invalidAddress = Boolean(recipient.trim()) && !family && !(isDomain && resolvedDns);
   const mismatch = addressMismatch(recipient, sendToken.chain);
   const expectedFamily = chainFamily(sendToken.chain);
+  const savedContact = useMemo(() => {
+    if (!family) return null;
+    const key = normalizeAddress(recipient);
+    return contacts.find((c) => normalizeAddress(c.address) === key) ?? null;
+  }, [contacts, recipient, family]);
+  const saveContact = () => {
+    const nm = (contactName ?? '').trim();
+    if (!nm || !family) return;
+    if (addContact({ name: nm, address: recipient.trim(), chain: family, defaultMemo: memo || undefined })) {
+      showToast(tr('send.saved'));
+    }
+    setContactName(null);
+  };
   const chainRpcDown =
     networkUnavailable || rpcHealth.some((r) => r.chain === sendToken.chain && !r.healthy);
 
@@ -119,6 +136,7 @@ export const SendModal: React.FC = () => {
       cancelled = true;
       clearTimeout(timer);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- balance/price updates of the same token must not re-estimate the fee
   }, [sendToken.id, recipient, resolvedDns, tokenAmt, ownAddress]);
 
   // The network coin pays the fee: check there is enough of it (plus the amount when sending that coin).
@@ -283,24 +301,21 @@ export const SendModal: React.FC = () => {
           <label className="text-[12px] font-semibold" style={{ color: 'var(--tx2)' }}>
             {tr('send.to')}
           </label>
-          <button
-            type="button"
-            onClick={() => {
-              if (recipient.trim() && family) {
-                addContact({
-                  name: L('Contact {n}', { n: contacts.length + 1 }),
-                  address: recipient.trim(),
-                  chain: family,
-                  defaultMemo: memo || undefined,
-                });
-                showToast(tr('send.saved'));
-              }
-            }}
-            className="text-[12px] font-semibold"
-            style={{ color: 'var(--ac2)' }}
-          >
-            + {tr('send.saveContact')}
-          </button>
+          {savedContact ? (
+            <span className="text-[12px] font-semibold truncate max-w-[55%]" style={{ color: 'var(--ok)' }}>
+              ✓ {savedContact.name}
+            </span>
+          ) : (
+            <button
+              type="button"
+              disabled={!family || !!mismatch}
+              onClick={() => setContactName('')}
+              className="text-[12px] font-semibold disabled:opacity-40"
+              style={{ color: 'var(--ac2)' }}
+            >
+              + {tr('send.saveContact')}
+            </button>
+          )}
         </div>
         <input
           value={recipient}
@@ -312,6 +327,38 @@ export const SendModal: React.FC = () => {
                 autoCapitalize="none"
           className="w-full cru-input px-3.5 h-12 text-[13px] tabular-nums"
         />
+        {contactName !== null && family && !savedContact && (
+          <div className="flex gap-2 anim-fade">
+            <input
+              autoFocus
+              value={contactName}
+              onChange={(e) => setContactName(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && saveContact()}
+              maxLength={40}
+              placeholder={L('Contact name')}
+              aria-label={L('Contact name')}
+              className="flex-1 min-w-0 cru-input px-3 h-10 text-[14px]"
+            />
+            <button
+              type="button"
+              onClick={saveContact}
+              disabled={!contactName.trim()}
+              className="tap px-3.5 h-10 rounded-[10px] text-[13px] font-bold shrink-0 disabled:opacity-40"
+              style={{ backgroundColor: 'var(--ac)', color: 'var(--acfg)' }}
+            >
+              {L('Save')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setContactName(null)}
+              aria-label={L('Cancel')}
+              className="tap w-10 h-10 rounded-[10px] flex items-center justify-center shrink-0"
+              style={{ backgroundColor: 'var(--elev)', color: 'var(--tx2)' }}
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        )}
         {family && !mismatch && (
           <div className="flex items-center gap-2.5">
             <Aura key={recipient.trim()} address={recipient.trim()} size={34} className="aura-pop" />

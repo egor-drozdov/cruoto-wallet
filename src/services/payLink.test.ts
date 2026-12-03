@@ -40,6 +40,7 @@ describe('"Pay me" links', () => {
 
   it('strips control characters and caps the comment', () => {
     const r = parsePayParam(buildPayParam({ address: ADDR, amount: '1', comment: 'a\u0000b\nc' + 'x'.repeat(100) }))!;
+    // eslint-disable-next-line no-control-regex
     expect(r.comment).not.toMatch(/[\u0000-\u001f]/);
     expect(r.comment.length).toBeLessThanOrEqual(64);
   });

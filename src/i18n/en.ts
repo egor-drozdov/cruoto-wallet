@@ -454,7 +454,7 @@ export const en = {
 
   // Common screens
   'ui.vaultLocked': 'Vault locked',
-  'ui.tapUnlock': 'Tap to enter your PIN and sign transactions',
+  'ui.tapUnlock': 'Tap to enter your PIN or password and sign transactions',
   'ui.unlock': 'Unlock',
   'ui.strengthenPin': 'Consider strengthening your PIN',
   'ui.strengthenBody': 'A password (8+ characters) or an 8+ digit PIN protects better against offline guessing.',

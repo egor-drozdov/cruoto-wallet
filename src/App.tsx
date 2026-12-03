@@ -22,6 +22,7 @@ import { TelegramGate, isInsideTelegram } from './components/wallet/TelegramGate
 import { InviteWelcome } from './components/wallet/InviteWelcome';
 import { takeInvite } from './components/wallet/inviteParam';
 import { refreshRewards, syncWalletAddress } from './services/rewardsSync';
+import { bindTelegramBack } from './services/telegramApp';
 import type { ActiveTab } from './types/wallet';
 
 // Rarely opened screens are separate files, downloaded on first use.
@@ -42,7 +43,8 @@ const NAV_ITEMS: { id: ActiveTab; labelKey: 'nav.wallet' | 'nav.swap' | 'nav.ear
 ];
 
 export const App: React.FC = () => {
-  const { activeTab, setActiveTab, toast, toastCenter, locale, hasVault, openModal, activeModal, accounts, isUnlocked } = useWallet();
+  const { activeTab, setActiveTab, toast, toastCenter, locale, hasVault, openModal, activeModal, accounts, isUnlocked, closeModal, showLegalGate, setShowLegalGate } =
+    useWallet();
   // Tabs slide in from the side of the one you tapped; a light tick in Telegram.
   const [tabDir, setTabDir] = useState<'left' | 'right'>('right');
   const switchTab = (id: ActiveTab) => {
@@ -84,6 +86,12 @@ export const App: React.FC = () => {
     window.addEventListener(OPEN_INTRO_EVENT, open);
     return () => window.removeEventListener(OPEN_INTRO_EVENT, open);
   }, []);
+
+  // Telegram's own Back button closes the open sheet (or the legal shield) instead of leaving the app.
+  useEffect(
+    () => bindTelegramBack(Boolean(activeModal) || showLegalGate, () => (showLegalGate ? setShowLegalGate(false) : closeModal())),
+    [activeModal, showLegalGate, closeModal, setShowLegalGate],
+  );
 
   const tgBotUrl = `https://t.me/${BRAND_CONFIG.TELEGRAM_BOT_USERNAME}`;
 

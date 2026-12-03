@@ -68,7 +68,7 @@ export default defineConfig(({ mode }) => ({
     },
   },
   optimizeDeps: {
-    include: ['buffer'],
+    include: ['buffer', '@ton/ton/dist/wallets/v5r1/WalletContractV5R1'],
   },
   build: {
     target: 'es2022',
@@ -76,10 +76,19 @@ export default defineConfig(({ mode }) => ({
     chunkSizeWarningLimit: 800,
     rollupOptions: {
       output: {
-        manualChunks: {
-          'vendor-react': ['react', 'react-dom', 'lucide-react', 'qrcode.react'],
-          'vendor-ton': ['@ton/core', '@ton/crypto', '@ton/ton'],
-          'vendor-viem': ['viem', '@scure/bip39'],
+        // A function, not a map: a map only catches the bare package name, so react-dom/client
+        // (the 200 KB renderer) used to land in the main chunk.
+        manualChunks(id: string) {
+          // The Buffer polyfill gets its own chunk, imported first by the entry, so it runs before
+          // vendor-ton: the TON libraries read the global Buffer as soon as their chunk loads.
+          if (id.endsWith('/src/polyfills.ts') || /node_modules\/(buffer|base64-js|ieee754)\//.test(id)) return 'polyfills';
+          if (!id.includes('node_modules')) return undefined;
+          if (/node_modules\/(react|react-dom|scheduler|lucide-react|qrcode\.react)\//.test(id)) return 'vendor-react';
+          if (/node_modules\/@ton\/(core|crypto|crypto-primitives)\//.test(id)) return 'vendor-ton';
+          // Only the wallet contracts of @ton/ton go to the start bundle; its client (zod, axios) stays lazy.
+          if (/node_modules\/@ton\/ton\/dist\/wallets\//.test(id)) return 'vendor-ton';
+          if (/node_modules\/(viem|@scure\/bip39)\//.test(id)) return 'vendor-viem';
+          return undefined;
         },
       },
     },

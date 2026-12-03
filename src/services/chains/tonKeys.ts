@@ -2,7 +2,7 @@ import { mnemonicToSeedSync } from '@scure/bip39';
 import { hmac } from '@noble/hashes/hmac.js';
 import { sha512 } from '@noble/hashes/sha2.js';
 import { keyPairFromSeed, mnemonicToPrivateKey, type KeyPair } from '@ton/crypto';
-import { WalletContractV5R1 } from '@ton/ton';
+import { WalletContractV5R1 } from './tonWallet';
 import { Buffer } from 'buffer';
 
 /**

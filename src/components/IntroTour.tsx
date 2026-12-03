@@ -186,14 +186,14 @@ export const IntroTour: React.FC<IntroTourProps> = ({ locale, onFinish }) => {
           {index > 0 && (
             <button
               onClick={prev}
-              className="tap h-[56px] [@media(max-height:680px)]:h-[50px] px-6 cru-btn-secondary text-[16px] font-semibold"
+              className="tap h-[56px] [@media(max-height:680px)]:h-[50px] px-6 max-[359px]:px-4 cru-btn-secondary text-[16px] max-[359px]:text-[15px] font-semibold"
             >
               {t('common.back')}
             </button>
           )}
           <button
             onClick={next}
-            className="tap flex-1 h-[56px] [@media(max-height:680px)]:h-[50px] cru-btn-primary text-[16px] inline-flex items-center justify-center gap-1.5"
+            className="tap flex-1 h-[56px] [@media(max-height:680px)]:h-[50px] px-3 cru-btn-primary text-[16px] max-[359px]:text-[15px] inline-flex whitespace-nowrap items-center justify-center gap-1.5"
           >
             {last ? t('onb.cta') : t('common.next')}
             {!last && <ChevronRight className="w-5 h-5" />}

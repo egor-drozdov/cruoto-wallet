@@ -46,6 +46,15 @@ export function usePortfolio(params: {
   const [pricesStale, setPricesStale] = useState(false);
   const [networkUnavailable, setNetworkUnavailable] = useState(false);
   const [lastUpdatedAt, setLastUpdatedAt] = useState<number | null>(null);
+  // Which account's balances have been asked from the network at least once (success or not).
+  // Until then the UI shows placeholders instead of a misleading $0.00.
+  const balanceKey = activeWatchOnly
+    ? `w:${activeWatchOnly.id}`
+    : activeAccount && isUnlocked
+    ? `a:${activeAccount.tonAddress}:${activeAccount.evmAddress}`
+    : null;
+  const [loadedBalanceKey, setLoadedBalanceKey] = useState<string | null>(null);
+  const balancesReady = balanceKey === null || loadedBalanceKey === balanceKey;
 
   // Balances of the watched (read-only) address, read from the network. Never mixed into the user's own tokens.
   const [watchBalances, setWatchBalances] = useState<{ id: string; balances: BalanceMap } | null>(null);
@@ -65,6 +74,7 @@ export function usePortfolio(params: {
 
   const refreshLiveData = useCallback(async () => {
     setIsRefreshing(true);
+    const key = balanceKey;
     try {
       const [priceRes, gas] = await Promise.all([fetchLiveMarketPrices(), fetchLiveGasStatus()]);
       const now = Date.now();
@@ -106,7 +116,9 @@ export function usePortfolio(params: {
       setNetworkUnavailable(areAllRpcNodesDown() || (!priceRes.ok && !navigator.onLine));
     } finally {
       setIsRefreshing(false);
+      setLoadedBalanceKey(key);
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- balanceKey is derived from these same inputs
   }, [activeAccount, isUnlocked, activeWatchOnly, setTokens]);
 
   useEffect(() => {
@@ -138,6 +150,7 @@ export function usePortfolio(params: {
     gasStatus,
     rpcHealth,
     isRefreshing,
+    balancesReady,
     pricesStale,
     networkUnavailable,
     lastUpdatedAt,

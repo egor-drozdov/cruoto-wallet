@@ -1,3 +1,4 @@
+import { rememberSecretKind } from '../services/secretKind';
 import React, { useState } from 'react';
 import {
   X,
@@ -70,8 +71,6 @@ export const SettingsModal: React.FC = () => {
     setSoundEnabled,
     theme,
     setTheme,
-    locale,
-    setLocale,
     currency,
     setCurrency,
     privacyMode,
@@ -165,7 +164,10 @@ export const SettingsModal: React.FC = () => {
     setUpdatingPin(true);
     const ok = await changeVaultPin(newSecret);
     setUpdatingPin(false);
-    if (ok) setNewSecret('');
+    if (ok) {
+      rememberSecretKind(newSecret);
+      setNewSecret('');
+    }
   };
 
   return (

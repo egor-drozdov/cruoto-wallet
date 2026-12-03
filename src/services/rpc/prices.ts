@@ -1,5 +1,4 @@
-import { BRAND_CONFIG } from '../../config/brand';
-import type { DisplayCurrency, TokenAsset } from '../../types/wallet';
+import type { DisplayCurrency } from '../../types/wallet';
 import { getFxRate, refreshMarketSnapshot } from './market';
 
 export const CURRENCY_RATES: Record<DisplayCurrency, { symbol: string; rate: number; label: string }> = {

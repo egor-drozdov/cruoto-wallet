@@ -15,6 +15,7 @@ import { formatChangePct } from '../utils/format';
 import type { ChartStyle, ChartTimeframe } from '../types/wallet';
 import { L } from '../i18n';
 import { Portal } from './ui/Portal';
+import { setSendDraft } from '../services/sendDraft';
 
 const TIMEFRAMES: ChartTimeframe[] = ['24H', '1W', '1M', '3M', '6M', '1Y'];
 
@@ -58,6 +59,7 @@ export const TokenDetailAndPaperModal: React.FC = () => {
     return () => {
       cancelled = true;
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- refetch only when the coin or timeframe changes
   }, [selectedToken?.coingeckoId, tf]);
   const candles: HistoryPoint[] = useMemo(() => {
     if (!history || !selectedToken) return [];
@@ -458,7 +460,10 @@ export const TokenDetailAndPaperModal: React.FC = () => {
             {L('Swap')}
           </button>
           <button
-            onClick={() => openModal('send', true)}
+            onClick={() => {
+              setSendDraft({ tokenId: selectedToken.id });
+              openModal('send', true);
+            }}
             className="tap h-12 cru-btn-primary text-[15px]"
           >
             {L('Send')}

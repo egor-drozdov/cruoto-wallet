@@ -168,10 +168,10 @@ export function useVault(params: {
         const secs = Math.ceil((guard.lockoutUntil - now) / 1000);
         const mins = Math.floor(secs / 60);
         const rem = secs % 60;
-        const waitText = mins > 0 ? `${mins}m ${rem}s` : `${secs}s`;
+        const waitText = mins > 0 ? L('{m} min {s} s', { m: mins, s: rem }) : L('{s} s', { s: secs });
         return {
           ok: false,
-          error: `Too many attempts · try again in ${waitText}`,
+          error: L('Too many attempts. Try again in {time}.', { time: waitText }),
           lockoutUntil: guard.lockoutUntil,
         };
       }
@@ -190,13 +190,13 @@ export function useVault(params: {
           });
           const label =
             delayMs >= 3_600_000
-              ? '1 hour'
+              ? L('1 hour')
               : delayMs >= 60_000
-              ? `${Math.round(delayMs / 60_000)} min`
-              : `${Math.round(delayMs / 1000)}s`;
+              ? L('{n} min', { n: Math.round(delayMs / 60_000) })
+              : L('{s} s', { s: Math.round(delayMs / 1000) });
           return {
             ok: false,
-            error: `Too many failed attempts. Locked for ${label}.`,
+            error: L('Too many failed attempts. Locked for {time}.', { time: label }),
             lockoutUntil: until,
           };
         }

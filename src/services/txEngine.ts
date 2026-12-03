@@ -1,5 +1,5 @@
 import { Address, beginCell, internal, toNano, SendMode } from '@ton/core';
-import { TonClient, WalletContractV5R1 } from '@ton/ton';
+import { loadTonClient } from './chains/tonWallet';
 import { createWalletClient, erc20Abi, http, parseEther, parseUnits } from 'viem';
 import { mainnet, base, arbitrum, bsc, polygon } from 'viem/chains';
 import { mnemonicToAccount } from 'viem/accounts';
@@ -7,8 +7,6 @@ import { BRAND_CONFIG, type BetaFlags } from '../config/brand';
 import type { EvmChainId, TokenAsset } from '../types/wallet';
 import { deriveBitcoin, deriveTron } from './chains/derive';
 import { sendTrc20, sendTrx } from './chains/tron';
-import { sendBitcoin } from './chains/bitcoin';
-import { buildTonSwap } from './chains/stonfi';
 import { tonKeys } from './chains/tonKeys';
 
 export interface BroadcastResult {
@@ -64,7 +62,7 @@ export function planSend(token: TokenAsset, beta: BetaFlags): SendPlan {
 async function tonContext(mnemonic: string, accountIndex: number) {
   // Same scheme as the address shown in the app (see chains/tonKeys.ts).
   const { keyPair, wallet } = await tonKeys(mnemonic, accountIndex);
-  const client = new TonClient({ endpoint: 'https://toncenter.com/api/v2/jsonRPC' });
+  const client = await loadTonClient();
   const contract = client.open(wallet);
   const seqno = await contract.getSeqno();
   return { keyPair, wallet, client, contract, seqno };
@@ -198,6 +196,8 @@ export async function broadcastTransfer(params: {
 
   if (chain === 'BITCOIN') {
     const key = deriveBitcoin(mnemonic, accountIndex);
+    // Loaded on demand: the Bitcoin signer is only needed when a Bitcoin transfer is signed.
+    const { sendBitcoin } = await import('./chains/bitcoin');
     const res = await sendBitcoin({ privateKey: key.privateKey, from: key.address, to, amountBtc: amount });
     return {
       mode: 'on-chain',
@@ -228,6 +228,8 @@ export async function broadcastTonSwap(params: {
 }): Promise<{ hash: string; expectedOut: number; minOut: number; priceImpactPct: number }> {
   const { mnemonic, accountIndex, from, to, amount, slippage = 0.01, referral } = params;
   const { keyPair, wallet, client, contract, seqno } = await tonContext(mnemonic, accountIndex);
+  // Loaded on demand: the STON.fi SDK is only needed for a live TON swap.
+  const { buildTonSwap } = await import('./chains/stonfi');
   const built = await buildTonSwap({ client, owner: wallet.address, from, to, amount, slippage, referral });
   await contract.sendTransfer({
     seqno,

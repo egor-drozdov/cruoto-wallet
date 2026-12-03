@@ -64,7 +64,7 @@ export const probeNode: Probe = async (chain, url, timeoutMs) => {
   let block: number | null = null;
   const json = async (res: Response) => {
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return (await res.json()) as Record<string, any>;
+    return (await res.json()) as Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any -- free-form RPC JSON
   };
   const post = (body: unknown, path = '') =>
     fetchWithTimeout(

@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import type { ChainId, DerivedAccount, TokenAsset, TxRecord } from '../types/wallet';
+import type { DerivedAccount, TokenAsset, TxRecord } from '../types/wallet';
 import { broadcastTransfer, broadcastTonSwap, planSend } from '../services/txEngine';
 import { BRAND_CONFIG } from '../config/brand';
 import type { BetaFlags } from '../config/brand';

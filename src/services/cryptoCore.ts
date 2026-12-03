@@ -2,7 +2,6 @@ import { Buffer } from 'buffer';
 import { L } from '../i18n';
 import { generateMnemonic, validateMnemonic } from '@scure/bip39';
 import { wordlist } from '@scure/bip39/wordlists/english';
-import { WalletContractV5R1 } from '@ton/ton';
 import { mnemonicToAccount } from 'viem/accounts';
 import type { DerivedAccount, EncryptedVaultBlob } from '../types/wallet';
 import { addressMismatch, FAMILY_LABEL } from './addressing';

@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useEffect, useMemo, useState, useCallback, useRef } from 'react';
+import { normalizeAddress } from '../services/aura';
 import { BRAND_CONFIG, type FeeTierId, type BetaFlags } from '../config/brand';
 import { QUEST_CATALOG, QUEST_BY_ID } from '../config/quests';
 import { getFirstLaunch, getStreak, questStateAt, recordQuestClaim } from '../services/questSchedule';
@@ -69,6 +70,7 @@ export type ActiveModal =
   | 'explorer'
   | 'settings'
   | 'dapp-scanner'
+  | 'contacts'
   | 'token-detail'
   | 'onboarding';
 
@@ -118,6 +120,8 @@ interface WalletContextValue {
   gasStatus: GasStatus;
   rpcHealth: RpcHealthStatus[];
   isRefreshing: boolean;
+  /** False until the current account's balances were asked from the network once. */
+  balancesReady: boolean;
   pricesStale: boolean;
   networkUnavailable: boolean;
   lastUpdatedAt: number | null;
@@ -141,7 +145,9 @@ interface WalletContextValue {
   claimQuest: (questId: string) => void;
 
   contacts: AddressBookContact[];
-  addContact: (c: Omit<AddressBookContact, 'id'>) => void;
+  /** Returns false when this address is already in the book (any spelling of it). */
+  addContact: (c: Omit<AddressBookContact, 'id'>) => boolean;
+  updateContact: (id: string, patch: Partial<Pick<AddressBookContact, 'name' | 'defaultMemo'>>) => void;
   removeContact: (id: string) => void;
   addWatchOnly: (w: Omit<WatchOnlyAccount, 'id'>) => void;
   selectWatchOnly: (id: string | null) => void;
@@ -517,7 +523,7 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       // Ignore
     }
     window.location.reload();
-  }, [vault, transactions, setWatchOnlyAccounts, setContacts, setSavingsGoals, setPaperPositions, setLimitOrders, setQuests, setSettings]);
+  }, [vault, transactions, setWatchOnlyAccounts, setContacts, setSavingsGoals, setPaperPositions, setLimitOrders, setQuests, setStakes, setBetaState, setSettings]);
 
   const claimQuest = useCallback(
     (questId: string) => {
@@ -578,8 +584,26 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
     [setStakes]
   );
 
+  const contactsRef = useRef(contacts);
+  contactsRef.current = contacts;
   const addContact = useCallback(
-    (c: Omit<AddressBookContact, 'id'>) => setContacts((prev) => [...prev, { ...c, id: `ct-${Date.now()}` }]),
+    (c: Omit<AddressBookContact, 'id'>) => {
+      const key = normalizeAddress(c.address);
+      if (contactsRef.current.some((x) => normalizeAddress(x.address) === key)) return false;
+      const entry = { ...c, name: c.name.trim().slice(0, 40), address: c.address.trim(), id: `ct-${Date.now()}` };
+      setContacts((prev) => [...prev, entry]);
+      contactsRef.current = [...contactsRef.current, entry];
+      return true;
+    },
+    [setContacts]
+  );
+  const updateContact = useCallback(
+    (id: string, patch: Partial<Pick<AddressBookContact, 'name' | 'defaultMemo'>>) =>
+      setContacts((prev) =>
+        prev.map((c) =>
+          c.id === id ? { ...c, ...patch, ...(patch.name !== undefined ? { name: patch.name.trim().slice(0, 40) || c.name } : {}) } : c
+        )
+      ),
     [setContacts]
   );
   const removeContact = useCallback(
@@ -718,6 +742,7 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         gasStatus: portfolio.gasStatus,
         rpcHealth: portfolio.rpcHealth,
         isRefreshing: portfolio.isRefreshing,
+        balancesReady: portfolio.balancesReady,
         pricesStale: portfolio.pricesStale,
         networkUnavailable: portfolio.networkUnavailable,
         lastUpdatedAt: portfolio.lastUpdatedAt,
@@ -739,6 +764,7 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
         claimQuest,
         contacts,
         addContact,
+        updateContact,
         removeContact,
         addWatchOnly,
         selectWatchOnly,

@@ -430,7 +430,7 @@ export const th: PartialDict = {
   'shield.progress': 'ยืนยันครบ 4 ข้อเพื่อดำเนินการต่อ ({n} จาก 4)',
 
   'ui.vaultLocked': 'ห้องนิรภัยถูกล็อก',
-  'ui.tapUnlock': 'แตะเพื่อใส่ PIN และเซ็นธุรกรรม',
+  'ui.tapUnlock': 'แตะเพื่อใส่ PIN หรือรหัสผ่าน และเซ็นธุรกรรม',
   'ui.unlock': 'ปลดล็อก',
   'ui.strengthenPin': 'ควรเพิ่มความแข็งแรงให้ PIN',
   'ui.strengthenBody': 'รหัสผ่าน (8 ตัวขึ้นไป) หรือ PIN 8 หลักขึ้นไปป้องกันการเดาแบบออฟไลน์ได้ดีกว่า',

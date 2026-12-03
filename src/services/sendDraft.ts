@@ -1,6 +1,8 @@
-/** One-shot hand-over of a prepared transfer (from a "Pay me" link) to the Send sheet. */
+/** One-shot hand-over of a prepared transfer to the Send sheet ("Pay me" link, Send from a token page). */
 export interface SendDraft {
-  to: string;
+  /** Token to preselect; TON when missing (pay links are TON only). */
+  tokenId?: string;
+  to?: string;
   amount?: string;
   memo?: string;
 }

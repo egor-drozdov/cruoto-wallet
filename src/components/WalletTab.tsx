@@ -12,7 +12,6 @@ import {
   Smartphone,
   Plus,
   AlertTriangle,
-  RefreshCw,
   ChevronDown,
   ChevronUp,
   CheckCircle2,
@@ -22,15 +21,14 @@ import {
   ChevronRight,
   Target,
   Trash2,
+  BookUser,
 } from 'lucide-react';
 import { useWallet } from '../context/WalletContext';
-import { BRAND_CONFIG } from '../config/brand';
 import { formatCurrency } from '../services/blockchainRpc';
 import { formatAmount, formatChangePct } from '../utils/format';
 import { t as tr, L } from '../i18n';
 import { networkLabel } from '../services/chains/networks';
 import { CoinIcon } from './CoinIcon';
-import { MarketList } from './MarketList';
 import { ExploreHome } from './home/ExploreHome';
 import { WalletStatus } from './WalletStatus';
 import { PINNED_TOKEN_IDS } from '../services/chains/catalog';
@@ -45,15 +43,9 @@ import { GiftsPanel } from './wallet/GiftsPanel';
 import { TxRow } from './wallet/TxRow';
 import { mergeActivity } from './wallet/historyUtils';
 
-function getTokenTileStyle(symbol: string, verified: boolean): { bg: string; fg: string; glyph: string } {
-  if (!verified) return { bg: 'color-mix(in srgb, var(--bad) 16%, transparent)', fg: 'var(--bad)', glyph: '?' };
-  const s = symbol.toUpperCase();
-  if (s === 'TON') return { bg: 'var(--t2)', fg: '#0098ea', glyph: 'T' };
-  if (s === 'USDT' || s === 'USDC') return { bg: 'var(--t2)', fg: '#1aa37a', glyph: '$' };
-  if (s === 'ETH') return { bg: 'var(--t3)', fg: 'var(--ac2)', glyph: 'E' };
-  if (s === 'CRU') return { bg: 'var(--ac)', fg: 'var(--acfg)', glyph: 'C' };
-  return { bg: 'var(--t1)', fg: 'var(--ok)', glyph: s.slice(0, 1) };
-}
+
+/** Network history per account for this session, so returning to the tab shows it at once instead of reloading. */
+const historyCache = new Map<string, TxRecord[]>();
 
 export const WalletTab: React.FC = () => {
   const {
@@ -69,16 +61,13 @@ export const WalletTab: React.FC = () => {
     removeWatchOnly,
     nfts,
     txs,
-    gasStatus,
     totalPortfolioUsd,
     currency,
     privacyMode,
-    feeTier,
     questCruBalance,
-    isRefreshing,
+    balancesReady,
     pricesStale,
     networkUnavailable,
-    refreshLiveData,
     openModal,
     setActiveTab,
     setSelectedToken,
@@ -90,21 +79,34 @@ export const WalletTab: React.FC = () => {
 
   // While watching someone else's address, every number on this screen is about that address.
   const tokens = activeWatchOnly ? watchTokens : ownTokens;
+  // First balance request for this account still running and nothing known yet: placeholders, not $0.00.
+  const firstLoad = !balancesReady && totalPortfolioUsd === 0;
   const historyAccount = useMemo(
     () => (activeWatchOnly ? watchAsAccount(activeWatchOnly) : isUnlocked ? activeAccount : null),
     [activeWatchOnly, activeAccount, isUnlocked]
   );
   const [view, setView] = useState<'tokens' | 'nfts' | 'whales'>('tokens');
-  const [chainTxs, setChainTxs] = useState<TxRecord[]>([]);
+  const historyKey = historyAccount ? `${historyAccount.tonAddress}|${historyAccount.evmAddress}|${historyAccount.btcAddress ?? ''}` : '';
+  const [chainTxs, setChainTxs] = useState<TxRecord[]>(() => historyCache.get(historyKey) ?? []);
+  // True until the first network answer for this account (cached rows show at once on a return visit).
+  const [historyLoading, setHistoryLoading] = useState(() => !!historyAccount && !historyCache.has(historyKey));
   const [historyOpen, setHistoryOpen] = useState(false);
   const { goals } = useSavingsGoals();
   useEffect(() => {
-    setChainTxs([]);
+    setChainTxs(historyCache.get(historyKey) ?? []);
+    setHistoryLoading(!!historyAccount && !historyCache.has(historyKey));
     if (!historyAccount) return;
     let stopped = false;
     const load = async () => {
-      const rows = await fetchChainHistory(historyAccount);
-      if (!stopped) setChainTxs(rows.map((r) => ({ ...r, id: `chain-${r.chain}-${r.hash}-${r.symbol}` })));
+      try {
+        const rows = await fetchChainHistory(historyAccount);
+        if (stopped) return;
+        const mapped = rows.map((r) => ({ ...r, id: `chain-${r.chain}-${r.hash}-${r.symbol}` }));
+        historyCache.set(historyKey, mapped);
+        setChainTxs(mapped);
+      } finally {
+        if (!stopped) setHistoryLoading(false);
+      }
     };
     load();
     const timer = window.setInterval(load, 60_000);
@@ -112,7 +114,7 @@ export const WalletTab: React.FC = () => {
       stopped = true;
       window.clearInterval(timer);
     };
-  }, [historyAccount]);
+  }, [historyAccount, historyKey]);
   const activity = useMemo(() => mergeActivity(activeWatchOnly ? [] : txs, chainTxs), [txs, chainTxs, activeWatchOnly]);
 
   const [showMoreTools, setShowMoreTools] = useState(false);
@@ -165,8 +167,6 @@ export const WalletTab: React.FC = () => {
     ? tokens.reduce((sum, t) => sum + Math.min(t.balance, totalEarmarked(goals, t.id)) * t.priceUsd, 0)
     : 0;
   const delta24hPct = totalPortfolioUsd > 0 ? (delta24hUsd / totalPortfolioUsd) * 100 : 0;
-  const gasLabel =
-    gasStatus.level === 'low' ? L('Gas Low') : gasStatus.level === 'normal' ? L('Gas Normal') : L('Gas High');
 
   return (
     <div className="space-y-5">
@@ -215,11 +215,19 @@ export const WalletTab: React.FC = () => {
             </span>
           )}
         </div>
-        <div className="text-[42px] leading-[1.1] font-bold tracking-[-0.02em] mt-1">
-          {formatCurrency(totalPortfolioUsd, currency, privacyMode)}
-        </div>
+        {firstLoad ? (
+          <div className="flex justify-center mt-1" aria-busy="true" aria-label={L('Loading balances')}>
+            <div className="h-[46px] w-[190px] rounded-[14px] sk" />
+          </div>
+        ) : (
+          <div className="text-[42px] leading-[1.1] font-bold tracking-[-0.02em] mt-1 anim-fade">
+            {formatCurrency(totalPortfolioUsd, currency, privacyMode)}
+          </div>
+        )}
         <div className="text-[13px] font-semibold mt-1.5 flex items-center justify-center gap-1.5 tabular-nums">
-          {(() => {
+          {firstLoad ? (
+            <span className="h-4 w-24 rounded-md sk" />
+          ) : (() => {
             const ch = formatChangePct(delta24hPct);
             return (
               <>
@@ -305,6 +313,7 @@ export const WalletTab: React.FC = () => {
             { label: L('Crypto check'), icon: Gift, bg: 'var(--t3)', fg: 'var(--ac2)', action: () => openModal('gift', true) },
             { label: L('Split Bill'), icon: Users, bg: 'var(--t2)', fg: '#1aa37a', action: () => openModal('split', true) },
             { label: L('Multi-Send'), icon: Layers, bg: 'var(--t3)', fg: 'var(--ac2)', action: () => openModal('multisender', true) },
+            { label: L('Address book'), icon: BookUser, bg: 'var(--t2)', fg: '#0098ea', action: () => openModal('contacts', false) },
             { label: L('Dust to $CRU'), icon: Sparkles, bg: 'var(--t1)', fg: 'var(--ok)', action: () => setActiveTab('swap') },
             { label: L('Add to Home +50'), icon: Smartphone, bg: 'var(--t2)', fg: '#0098ea', action: handleInstallShortcut },
           ].map((tool) => (
@@ -356,12 +365,22 @@ export const WalletTab: React.FC = () => {
       {/* === TOKENS LIST === */}
       {view === 'tokens' && (
         <div className="space-y-2.5">
-          {isRefreshing && tokens.length === 0 ? (
-            <>
-              {[1, 2, 3].map((i) => (
-                <div key={i} className="h-[70px] rounded-[18px] sk" />
+          {firstLoad || tokens.length === 0 ? (
+            <div className="space-y-2.5" aria-busy="true" aria-label={L('Loading balances')}>
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="cru-card p-3 flex items-center gap-3">
+                  <div className="w-[46px] h-[46px] rounded-full sk shrink-0" />
+                  <div className="flex-1 space-y-2">
+                    <div className="h-3.5 w-16 rounded-md sk" />
+                    <div className="h-3 w-24 rounded-md sk" />
+                  </div>
+                  <div className="space-y-2 flex flex-col items-end">
+                    <div className="h-3.5 w-14 rounded-md sk" />
+                    <div className="h-3 w-10 rounded-md sk" />
+                  </div>
+                </div>
               ))}
-            </>
+            </div>
           ) : (
             tokens
               .filter((t) => t.balance > 0 || PINNED_TOKEN_IDS.has(t.id) || !t.coingeckoId)
@@ -596,7 +615,20 @@ export const WalletTab: React.FC = () => {
           )}
         </button>
 
-        {activity.length === 0 ? (
+        {activity.length === 0 && historyLoading ? (
+          <div className="space-y-2.5" aria-busy="true" aria-label={L('Loading history')}>
+            {[0, 1].map((i) => (
+              <div key={i} className="cru-card p-3 flex items-center gap-3">
+                <div className="w-10 h-10 rounded-full sk shrink-0" />
+                <div className="flex-1 space-y-2">
+                  <div className="h-3.5 w-20 rounded-md sk" />
+                  <div className="h-3 w-28 rounded-md sk" />
+                </div>
+                <div className="h-3.5 w-14 rounded-md sk" />
+              </div>
+            ))}
+          </div>
+        ) : activity.length === 0 ? (
           <div className="cru-card p-5 flex items-center gap-3.5">
             <div
               className="w-11 h-11 rounded-[14px] flex items-center justify-center shrink-0"

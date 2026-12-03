@@ -12,6 +12,7 @@ const load = {
   analytics: () => import('./PortfolioAnalytics').then((m) => ({ default: m.PortfolioAnalytics })),
   explorer: () => import('./MiniExplorer').then((m) => ({ default: m.MiniExplorer })),
   'dapp-scanner': () => import('./DappScanner').then((m) => ({ default: m.DappScanner })),
+  contacts: () => import('./AddressBook').then((m) => ({ default: m.AddressBook })),
 };
 const SendModal = lazy(load.send);
 const ReceiveModal = lazy(load.receive);
@@ -22,6 +23,7 @@ const MultiSender = lazy(load.multisender);
 const PortfolioAnalytics = lazy(load.analytics);
 const MiniExplorer = lazy(load.explorer);
 const DappScanner = lazy(load['dapp-scanner']);
+const AddressBook = lazy(load.contacts);
 
 /** Skeleton shown for the split second a sheet is still downloading. */
 const SheetSkeleton: React.FC = () => (
@@ -76,6 +78,7 @@ export const SuperAppModals: React.FC = () => {
         {activeModal === 'analytics' && <PortfolioAnalytics />}
         {activeModal === 'explorer' && <MiniExplorer />}
         {activeModal === 'dapp-scanner' && <DappScanner />}
+        {activeModal === 'contacts' && <AddressBook />}
         </Suspense>
       </div>
     </div>

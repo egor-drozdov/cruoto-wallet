@@ -1,3 +1,4 @@
+import { preferredUnlockMode, rememberSecretKind } from '../services/secretKind';
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   ShieldCheck,
@@ -302,7 +303,7 @@ export const OnboardingVaultModal: React.FC = () => {
 
   // A1: Secret mode: default 'password' (8+ chars) or 'pin' (6-12 digits)
   const [secretMode, setSecretMode] = useState<'password' | 'pin'>('password');
-  const [unlockMode, setUnlockMode] = useState<'pin' | 'password'>('pin');
+  const [unlockMode, setUnlockMode] = useState<'pin' | 'password'>(preferredUnlockMode);
   const [primaryPin, setPrimaryPin] = useState('');
   const [decoyPin, setDecoyPin] = useState('');
   // The secret is typed twice: one typo would otherwise lock the user out until they re-import the phrase.
@@ -338,6 +339,7 @@ export const OnboardingVaultModal: React.FC = () => {
       setDecoyPin('');
       setEnteringDecoy(false);
       setUnlockPin('');
+      setUnlockMode(preferredUnlockMode());
       setError('');
     }
   }, [activeModal]);
@@ -988,9 +990,9 @@ export const OnboardingVaultModal: React.FC = () => {
         {/* === MODE: SET PASSWORD OR PIN (s-Set-PIN, A1) === */}
         {mode === 'pin' && (
           <div className="flex-1 flex flex-col justify-between overflow-y-auto">
-            <div className="px-4 pt-2 pb-3 space-y-3">
+            <div className="px-4 pt-2 pb-3 space-y-3 [@media(max-height:620px)]:space-y-2">
               <div className="text-center">
-                <h2 className="text-[24px] font-bold tracking-[-0.02em]">
+                <h2 className="text-[24px] [@media(max-height:620px)]:text-[20px] font-bold tracking-[-0.02em]">
                   {confirmingPin
                     ? L('Repeat your PIN')
                     : enteringDecoy
@@ -999,7 +1001,7 @@ export const OnboardingVaultModal: React.FC = () => {
                     ? L('Set a vault password')
                     : L('Choose your primary PIN')}
                 </h2>
-                <p className="text-[13px] mt-1" style={{ color: 'var(--tx2)' }}>
+                <p className="text-[13px] mt-1 [@media(max-height:620px)]:hidden" style={{ color: 'var(--tx2)' }}>
                   {secretMode === 'password'
                     ? L('Recommended · 8+ characters')
                     : L('6–12 digits (8+ recommended)')}
@@ -1020,7 +1022,7 @@ export const OnboardingVaultModal: React.FC = () => {
                       setEnteringDecoy(false);
                       setError('');
                     }}
-                    className="px-3.5 py-1.5 rounded-[10px] text-[12px] font-semibold"
+                    className="px-3.5 max-[359px]:px-2.5 py-1.5 rounded-[10px] text-[12px] max-[359px]:text-[11px] font-semibold whitespace-nowrap"
                     style={
                       secretMode === 'password'
                         ? { backgroundColor: 'var(--ac)', color: 'var(--acfg)' }
@@ -1040,7 +1042,7 @@ export const OnboardingVaultModal: React.FC = () => {
                       setEnteringDecoy(false);
                       setError('');
                     }}
-                    className="px-3.5 py-1.5 rounded-[10px] text-[12px] font-semibold"
+                    className="px-3.5 max-[359px]:px-2.5 py-1.5 rounded-[10px] text-[12px] max-[359px]:text-[11px] font-semibold whitespace-nowrap"
                     style={
                       secretMode === 'pin'
                         ? { backgroundColor: 'var(--ac)', color: 'var(--acfg)' }
@@ -1209,7 +1211,8 @@ export const OnboardingVaultModal: React.FC = () => {
                       return;
                     }
                     setBusy(true);
-                    await setupNewVault(mnemonic, primaryPin, decoyPin || undefined);
+                    rememberSecretKind(primaryPin);
+                  await setupNewVault(mnemonic, primaryPin, decoyPin || undefined);
                     setBusy(false);
                   }}
                   className="tap w-full h-[54px] cru-btn-primary text-[16px] disabled:opacity-40"
@@ -1257,6 +1260,7 @@ export const OnboardingVaultModal: React.FC = () => {
                     return;
                   }
                   setBusy(true);
+                  rememberSecretKind(primaryPin);
                   await setupNewVault(mnemonic, primaryPin, decoyPin || undefined);
                   setBusy(false);
                 }}

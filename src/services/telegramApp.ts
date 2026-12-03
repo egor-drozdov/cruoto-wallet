@@ -12,6 +12,7 @@ interface TgWebApp {
   setBottomBarColor?: (c: string) => void;
   disableVerticalSwipes?: () => void;
   onEvent?: (e: string, cb: () => void) => void;
+  BackButton?: { show: () => void; hide: () => void; onClick: (cb: () => void) => void; offClick: (cb: () => void) => void };
 }
 
 export function tgWebApp(): TgWebApp | null {
@@ -68,3 +69,31 @@ export function telegramColorScheme(): 'light' | 'dark' | null {
 }
 
 export const TELEGRAM_READY_EVENT = 'cruoto-telegram-ready';
+
+/**
+ * Shows Telegram's own Back button while `active` and runs `onBack` when it is pressed
+ * (Bot API 6.1+). Outside Telegram it does nothing. Returns a cleanup function.
+ */
+export function bindTelegramBack(active: boolean, onBack: () => void): () => void {
+  const app = tgWebApp();
+  const bb = app?.BackButton;
+  if (!app || !bb || !atLeast(app, '6.1')) return () => undefined;
+  try {
+    if (!active) {
+      bb.hide();
+      return () => undefined;
+    }
+    bb.onClick(onBack);
+    bb.show();
+    return () => {
+      try {
+        bb.offClick(onBack);
+        bb.hide();
+      } catch {
+        /* WebView gone */
+      }
+    };
+  } catch {
+    return () => undefined;
+  }
+}

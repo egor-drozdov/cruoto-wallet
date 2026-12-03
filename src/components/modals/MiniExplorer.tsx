@@ -60,6 +60,7 @@ export const MiniExplorer: React.FC = () => {
       stopped = true;
       window.clearInterval(id);
     };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- restart polling only when this transfer's identity or status changes
   }, [tx?.id, tx?.status, tx?.hash, patchTx]);
 
   if (!tx) return null;
