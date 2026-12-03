@@ -13,7 +13,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { L } from '../i18n';
-import { OPEN_LEGAL_EVENT } from './LegalCenter';
+import { OPEN_LEGAL_EVENT } from './legalEvents';
 
 interface Section {
   id: string;

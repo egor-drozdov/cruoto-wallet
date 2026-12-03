@@ -26,7 +26,7 @@ export interface LegalSummary {
   items: [string, string][];
 }
 
-export const LEGAL_VERSION: string = enJson.version;
+export { LEGAL_VERSION } from './version';
 export const LEGAL_DOC_IDS = enJson.docs.map((d) => d.id);
 
 type DocLang = 'en' | 'ru';

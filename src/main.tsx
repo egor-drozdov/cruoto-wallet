@@ -5,6 +5,7 @@ import App from './App';
 import { WalletProvider } from './context/WalletContext';
 import './index.css';
 import { TELEGRAM_READY_EVENT } from './services/telegramApp';
+import { detectInitialLocale, isLocaleCode, loadLocale } from './i18n';
 
 // Register Offline PWA Service Worker with user-controlled update prompt (A2)
 if ('serviceWorker' in navigator && import.meta.env.PROD) {
@@ -79,10 +80,24 @@ function initTelegramIfPresent() {
 
 initTelegramIfPresent();
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
-  <React.StrictMode>
-    <WalletProvider>
-      <App />
-    </WalletProvider>
-  </React.StrictMode>
-);
+// Load the saved (or detected) language before the first paint, so the app never flashes English.
+function startupLocale() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('cruoto_settings_v1') || '{}').locale;
+    if (isLocaleCode(saved)) return saved;
+  } catch {
+    // no settings yet
+  }
+  return detectInitialLocale();
+}
+
+const render = () =>
+  ReactDOM.createRoot(document.getElementById('root')!).render(
+    <React.StrictMode>
+      <WalletProvider>
+        <App />
+      </WalletProvider>
+    </React.StrictMode>
+  );
+
+loadLocale(startupLocale()).then(render, render);

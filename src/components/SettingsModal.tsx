@@ -30,7 +30,7 @@ import { t as tr, L } from '../i18n';
 import { themeLabel, strengthLabel } from '../utils/labels';
 import { LanguagePicker } from './LanguagePicker';
 import { OPEN_INTRO_EVENT } from './IntroTour';
-import { OPEN_LEGAL_EVENT } from './LegalCenter';
+import { OPEN_LEGAL_EVENT } from './legalEvents';
 import type { DisplayCurrency, ThemeMode } from '../types/wallet';
 import type { BetaFlags } from '../config/brand';
 

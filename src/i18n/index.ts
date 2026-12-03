@@ -1,11 +1,4 @@
-import { en, type PartialDict, type TranslationDict, type TranslationKey } from './en';
-import { ru } from './ru';
-import { th } from './th';
-import { de } from './de';
-import { fr } from './fr';
-import { uk } from './uk';
-import { es } from './es';
-import { PHRASES } from './phrases';
+import { en, type PartialDict, type TranslationKey } from './en';
 
 export type LocaleCode = 'en' | 'ru' | 'th' | 'de' | 'fr' | 'uk' | 'es';
 
@@ -19,15 +12,39 @@ export const AVAILABLE_LOCALES: { id: LocaleCode; label: string; short: string }
   { id: 'th', label: 'ไทย', short: 'TH' },
 ];
 
-const DICTS: Record<LocaleCode, PartialDict> = {
-  en,
-  ru: ru as TranslationDict,
-  th,
-  de,
-  fr,
-  uk,
-  es,
+// English is built in. Other languages are separate files loaded on demand (loadLocale), so the
+// first screen does not download all seven languages.
+const DICTS: Partial<Record<LocaleCode, PartialDict>> = { en };
+const PHRASES: Partial<Record<LocaleCode, Record<string, string>>> = {};
+
+const LOADERS: Record<Exclude<LocaleCode, 'en'>, () => Promise<[PartialDict, Record<string, string>]>> = {
+  ru: () => Promise.all([import('./ru').then((m) => m.ru as PartialDict), import('./phrases.ru').then((m) => m.ruPhrases)]),
+  uk: () => Promise.all([import('./uk').then((m) => m.uk as PartialDict), import('./phrases.uk').then((m) => m.ukPhrases)]),
+  es: () => Promise.all([import('./es').then((m) => m.es as PartialDict), import('./phrases.es').then((m) => m.esPhrases)]),
+  de: () => Promise.all([import('./de').then((m) => m.de as PartialDict), import('./phrases.de').then((m) => m.dePhrases)]),
+  fr: () => Promise.all([import('./fr').then((m) => m.fr as PartialDict), import('./phrases.fr').then((m) => m.frPhrases)]),
+  th: () => Promise.all([import('./th').then((m) => m.th as PartialDict), import('./phrases.th').then((m) => m.thPhrases)]),
 };
+
+const pending: Partial<Record<LocaleCode, Promise<void>>> = {};
+
+export const isLocaleLoaded = (locale: LocaleCode): boolean => Boolean(DICTS[locale]);
+
+/** Downloads a language once. Resolves at once for English or a language already loaded. */
+export function loadLocale(locale: LocaleCode): Promise<void> {
+  if (locale === 'en' || DICTS[locale]) return Promise.resolve();
+  pending[locale] ??= LOADERS[locale]().then(
+    ([dict, phrases]) => {
+      DICTS[locale] = dict;
+      PHRASES[locale] = phrases;
+    },
+    (e) => {
+      delete pending[locale]; // offline: try again next time; English is shown meanwhile
+      throw e;
+    },
+  );
+  return pending[locale]!;
+}
 
 const LOCALE_IDS = AVAILABLE_LOCALES.map((l) => l.id) as string[];
 

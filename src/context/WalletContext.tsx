@@ -1,9 +1,9 @@
-import React, { createContext, useContext, useEffect, useMemo, useState, useCallback } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useState, useCallback, useRef } from 'react';
 import { BRAND_CONFIG, type FeeTierId, type BetaFlags } from '../config/brand';
 import { QUEST_CATALOG, QUEST_BY_ID } from '../config/quests';
 import { getFirstLaunch, getStreak, questStateAt, recordQuestClaim } from '../services/questSchedule';
 import { claimDailyOnServer } from '../services/rewardsSync';
-import { LEGAL_VERSION } from '../legal';
+import { LEGAL_VERSION } from '../legal/version';
 import { effectiveCruFor, tierFor, type Stake } from '../services/tiers';
 import type {
   ActiveTab,
@@ -28,7 +28,7 @@ import { usePersistedState } from '../hooks/usePersistedState';
 import { useVault } from '../hooks/useVault';
 import { usePortfolio } from '../hooks/usePortfolio';
 import { useTransactions } from '../hooks/useTransactions';
-import { setLocale as applyI18nLocale, detectInitialLocale, isLocaleCode, t as tr, L, type LocaleCode } from '../i18n';
+import { setLocale as applyI18nLocale, detectInitialLocale, isLocaleCode, loadLocale, t as tr, L, type LocaleCode } from '../i18n';
 import { paintTelegramChrome, setupTelegramApp, telegramColorScheme, tgWebApp, TELEGRAM_READY_EVENT } from '../services/telegramApp';
 
 interface PersistedSettings {
@@ -271,6 +271,14 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const activeWatchOnly = watchOnlyAccounts.find((w) => w.id === activeWatchOnlyId) ?? null;
 
+  // A sheet the person asked for while the wallet was locked or not created yet: opened right after unlock.
+  const pendingModalRef = useRef<ActiveModal>(null);
+  const openPendingModal = () => {
+    const next = pendingModalRef.current;
+    pendingModalRef.current = null;
+    if (next) setTimeout(() => setActiveModal(next), 0);
+  };
+
   // D23: Modular Vault Hook
   const vault = useVault({
     soundEnabled: settings.soundEnabled,
@@ -279,10 +287,12 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
       setActiveWatchOnlyId(null);
       setSettings((s) => ({ ...s, questCruBalance: s.questCruBalance === 0 ? 50 : s.questCruBalance }));
       setActiveModal(null);
+      openPendingModal();
     },
     onUnlocked: () => {
       setActiveWatchOnlyId(null);
       setActiveModal(null);
+      openPendingModal();
     },
   });
 
@@ -349,10 +359,16 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
 
   const setLocale = useCallback(
     (next: LocaleCode) => {
-      applyI18nLocale(next);
-      setSettings((s) => ({ ...s, locale: next }));
+      // The language file is downloaded first, so the switch happens in one step.
+      loadLocale(next).then(
+        () => {
+          applyI18nLocale(next);
+          setSettings((s) => ({ ...s, locale: next }));
+        },
+        () => showToast(L('Network unavailable. Try again in a minute.')),
+      );
     },
-    [setSettings]
+    [setSettings, showToast]
   );
 
   // Theme application. Re-run when Telegram becomes ready or changes its theme.
@@ -439,13 +455,19 @@ export const WalletProvider: React.FC<{ children: React.ReactNode }> = ({ childr
   const openModal = useCallback(
     (modal: ActiveModal, requireWallet = false) => {
       if (requireWallet) {
+        if (!vault.hasVault || !vault.isUnlocked) pendingModalRef.current = modal;
         requestWalletAction(() => setActiveModal(modal));
         return;
       }
       setActiveModal(modal);
     },
-    [requestWalletAction]
+    [requestWalletAction, vault.hasVault, vault.isUnlocked]
   );
+
+  // Closing the unlock sheet without unlocking cancels the remembered sheet.
+  useEffect(() => {
+    if (activeModal === null && !showLegalGate && !(vault.hasVault && vault.isUnlocked)) pendingModalRef.current = null;
+  }, [activeModal, showLegalGate, vault.hasVault, vault.isUnlocked]);
 
   const closeModal = useCallback(() => setActiveModal(null), []);
 

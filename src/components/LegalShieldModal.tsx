@@ -20,7 +20,7 @@ import {
 } from '../services/cryptoCore';
 import { t as tr, L } from '../i18n';
 import { strengthLabel } from '../utils/labels';
-import { OPEN_LEGAL_EVENT } from './LegalCenter';
+import { OPEN_LEGAL_EVENT } from './legalEvents';
 import { ShieldGuide } from './ShieldGuide';
 import { pickVerifyChoices, pickVerifyIndices } from '../services/phraseVerify';
 import { openKeyfile, parseImportPhrase } from '../services/phraseImport';

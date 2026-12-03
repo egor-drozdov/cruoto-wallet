@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, lazy, useEffect, useState } from 'react';
 import { Wallet, ArrowLeftRight, TrendingUp, Gift, Gem, ExternalLink, Plus } from 'lucide-react';
 import { QRCodeSVG } from 'qrcode.react';
 import { useWallet } from './context/WalletContext';
@@ -10,13 +10,11 @@ import { SwapTab } from './components/SwapTab';
 import { EarnTab } from './components/EarnTab';
 import { BonusesTab } from './components/BonusesTab';
 import { CruTab } from './components/CruTab';
-import { LegalCenter } from './components/LegalCenter';
 import { PendingTxWatcher } from './components/PendingTxWatcher';
 import { LegalShieldModal, OnboardingVaultModal } from './components/LegalShieldModal';
-import { TokenDetailAndPaperModal } from './components/ChartsAndPaperTrading';
-import { SettingsModal } from './components/SettingsModal';
 import { IntroTour, hasSeenIntro, OPEN_INTRO_EVENT } from './components/IntroTour';
 import { CheckClaim } from './components/wallet/CheckClaim';
+import { PayRequestSheet } from './components/wallet/PayRequestSheet';
 import { SectionGuide, markGuideSeen } from './components/SectionGuide';
 import { WeakPinModal } from './components/home/WeakPinModal';
 import { SuperAppModals } from './components/modals';
@@ -25,6 +23,13 @@ import { InviteWelcome } from './components/wallet/InviteWelcome';
 import { takeInvite } from './components/wallet/inviteParam';
 import { refreshRewards, syncWalletAddress } from './services/rewardsSync';
 import type { ActiveTab } from './types/wallet';
+
+// Rarely opened screens are separate files, downloaded on first use.
+const LegalCenter = lazy(() => import('./components/LegalCenter').then((m) => ({ default: m.LegalCenter })));
+const TokenDetailAndPaperModal = lazy(() =>
+  import('./components/ChartsAndPaperTrading').then((m) => ({ default: m.TokenDetailAndPaperModal })),
+);
+const SettingsModal = lazy(() => import('./components/SettingsModal').then((m) => ({ default: m.SettingsModal })));
 import { BrandLogo } from './components/BrandLogo';
 
 // C13: TrendingUp for Earn, Gift for Bonuses, permanent 11px labels
@@ -38,6 +43,20 @@ const NAV_ITEMS: { id: ActiveTab; labelKey: 'nav.wallet' | 'nav.swap' | 'nav.ear
 
 export const App: React.FC = () => {
   const { activeTab, setActiveTab, toast, toastCenter, locale, hasVault, openModal, activeModal, accounts, isUnlocked } = useWallet();
+  // Tabs slide in from the side of the one you tapped; a light tick in Telegram.
+  const [tabDir, setTabDir] = useState<'left' | 'right'>('right');
+  const switchTab = (id: ActiveTab) => {
+    if (id === activeTab) return;
+    const from = NAV_ITEMS.findIndex((n) => n.id === activeTab);
+    const to = NAV_ITEMS.findIndex((n) => n.id === id);
+    setTabDir(to < from ? 'left' : 'right');
+    try {
+      (window as unknown as { Telegram?: { WebApp?: { HapticFeedback?: { selectionChanged?: () => void } } } }).Telegram?.WebApp?.HapticFeedback?.selectionChanged?.();
+    } catch {
+      /* no haptics */
+    }
+    setActiveTab(id);
+  };
   const [introOpen, setIntroOpen] = useState<boolean>(() => !hasSeenIntro());
   const [invite, setInvite] = useState<{ code: string; name: string } | null>(() => takeInvite());
   const [swWaiting, setSwWaiting] = useState<ServiceWorker | null>(null);
@@ -100,11 +119,13 @@ export const App: React.FC = () => {
           style={{ paddingBottom: `calc(${hasVault ? 72 : 136}px + env(safe-area-inset-bottom, 0px) + 24px)` }}
         >
           <SectionGuide tab={activeTab} paused={introOpen || activeModal !== null} />
-          {activeTab === 'wallet' && <WalletTab />}
-          {activeTab === 'swap' && <SwapTab />}
-          {activeTab === 'earn' && <EarnTab />}
-          {activeTab === 'bonuses' && <BonusesTab />}
-          {activeTab === 'cru' && <CruTab />}
+          <div key={activeTab} className={tabDir === 'left' ? 'tab-in-left' : 'tab-in-right'}>
+            {activeTab === 'wallet' && <WalletTab />}
+            {activeTab === 'swap' && <SwapTab />}
+            {activeTab === 'earn' && <EarnTab />}
+            {activeTab === 'bonuses' && <BonusesTab />}
+            {activeTab === 'cru' && <CruTab />}
+          </div>
         </main>
 
         {/* C13: Clean Bottom Navigation Bar with permanent 11px labels */}
@@ -134,13 +155,19 @@ export const App: React.FC = () => {
               return (
                 <button
                   key={item.id}
-                  onClick={() => setActiveTab(item.id)}
+                  onClick={() => switchTab(item.id)}
                   aria-label={label}
-                  className="tap flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl"
+                  aria-current={active ? 'page' : undefined}
+                  className="tap relative flex flex-col items-center justify-center gap-1 py-1.5 rounded-2xl"
                   style={{ color: active ? 'var(--navact)' : 'var(--tx2)' }}
                 >
-                  <item.icon className="w-[22px] h-[22px] stroke-[2]" />
-                  <span className="text-[11px] leading-none font-semibold">{label}</span>
+                  <span
+                    className="absolute top-0.5 h-8 w-12 rounded-full transition-all duration-300 ease-out"
+                    style={{ backgroundColor: 'var(--t3)', opacity: active ? 1 : 0, transform: active ? 'scale(1)' : 'scale(0.6)' }}
+                    aria-hidden="true"
+                  />
+                  <item.icon key={active ? 'on' : 'off'} className={`relative w-[22px] h-[22px] stroke-[2] ${active ? 'nav-bounce' : ''}`} />
+                  <span className="relative text-[11px] leading-none font-semibold">{label}</span>
                 </button>
               );
             })}
@@ -188,6 +215,7 @@ export const App: React.FC = () => {
       )}
 
       {!introOpen && <CheckClaim />}
+      {!introOpen && <PayRequestSheet />}
 
       {invite && !introOpen && !hasVault && (
         <InviteWelcome
@@ -204,9 +232,11 @@ export const App: React.FC = () => {
       <LegalShieldModal />
       <OnboardingVaultModal />
       <WeakPinModal />
-      <TokenDetailAndPaperModal />
-      <SettingsModal />
-      <LegalCenter />
+      <Suspense fallback={null}>
+        <TokenDetailAndPaperModal />
+        <SettingsModal />
+        <LegalCenter />
+      </Suspense>
       <PendingTxWatcher />
       <SuperAppModals />
 

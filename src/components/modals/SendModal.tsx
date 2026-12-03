@@ -14,6 +14,8 @@ import { accountLabel } from '../../utils/labels';
 import { findLookalike } from '../../services/addressPoisoning';
 import { pastRecipients } from '../../services/chains/history';
 import type { TokenAsset } from '../../types/wallet';
+import { Aura } from '../ui/Aura';
+import { takeSendDraft } from '../../services/sendDraft';
 
 export const SendModal: React.FC = () => {
   const {
@@ -46,6 +48,17 @@ export const SendModal: React.FC = () => {
   const [resolvedDns, setResolvedDns] = useState<string | null>(null);
   const [showXray, setShowXray] = useState(false);
   const [showHow, setShowHow] = useState(false);
+
+  // Opened from a "Pay me" link: fill in the address, amount and comment once.
+  useEffect(() => {
+    const d = takeSendDraft();
+    if (!d) return;
+    setSendTokenId('ton-native');
+    setInputInFiat(false);
+    setRecipient(d.to);
+    if (d.amount) setAmountInput(d.amount);
+    if (d.memo) setMemo(d.memo);
+  }, []);
 
   const sendToken: TokenAsset = sendable.find((t) => t.id === sendTokenId) ?? sendable[0];
   const variants = sendable.filter((t) => t.symbol === sendToken.symbol);
@@ -293,8 +306,16 @@ export const SendModal: React.FC = () => {
           className="w-full cru-input px-3.5 h-12 text-[13px] tabular-nums"
         />
         {family && !mismatch && (
-          <div className="text-[12px] font-semibold" style={{ color: 'var(--ok)' }}>
-            ✓ {tr('send.detected', { family: FAMILY_LABEL[family] })}
+          <div className="flex items-center gap-2.5">
+            <Aura key={recipient.trim()} address={recipient.trim()} size={34} className="aura-pop" />
+            <div className="min-w-0">
+              <div className="text-[12px] font-semibold" style={{ color: 'var(--ok)' }}>
+                ✓ {tr('send.detected', { family: FAMILY_LABEL[family] })}
+              </div>
+              <div className="text-[11px] leading-[15px]" style={{ color: 'var(--tx2)' }}>
+                {L('Recipient aura. A look-alike address gets a different picture.')}
+              </div>
+            </div>
           </div>
         )}
         {resolvedDns && (
@@ -329,9 +350,10 @@ export const SendModal: React.FC = () => {
                     setRecipient(c.address);
                     if (c.defaultMemo) setMemo(c.defaultMemo);
                   }}
-                  className="tap px-3 h-8 rounded-[10px] text-[12px] font-semibold shrink-0"
+                  className="tap pl-1 pr-3 h-8 rounded-[10px] text-[12px] font-semibold shrink-0 inline-flex items-center gap-1.5"
                   style={{ backgroundColor: 'var(--surf)', color: 'var(--tx)' }}
                 >
+                  <Aura address={c.address} size={22} />
                   {c.name}
                 </button>
               ))}
@@ -563,7 +585,8 @@ export const SendModal: React.FC = () => {
           </div>
           <div className="flex justify-between gap-3">
             <span style={{ color: 'var(--tx2)' }}>{tr('send.recipient')}</span>
-            <span className="tabular-nums text-[12px]">
+            <span className="tabular-nums text-[12px] inline-flex items-center gap-1.5">
+              <Aura address={(resolvedDns ?? recipient).trim()} size={20} />
               {(resolvedDns ?? recipient).slice(0, 12)}…{(resolvedDns ?? recipient).slice(-6)}
             </span>
           </div>

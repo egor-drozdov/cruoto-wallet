@@ -11,7 +11,8 @@ import {
   type LegalDoc,
 } from '../legal';
 
-export const OPEN_LEGAL_EVENT = 'cruoto-open-legal';
+import { OPEN_LEGAL_EVENT } from './legalEvents';
+export { OPEN_LEGAL_EVENT };
 
 function assetUrl(path: string): string {
   return `${import.meta.env.BASE_URL ?? './'}${path}`;
